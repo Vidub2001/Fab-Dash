@@ -136,14 +136,23 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 .statbox{display:flex;flex-direction:column;gap:8px;padding:8px 12px 10px}
 .statbox .lede{flex-wrap:nowrap}
 .svcbox h2,.statbox h2{font-size:14.3px;font-family:var(--mono);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin:0 0 6px 2px}
-.svcbox .rows{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.svcbox .row{padding:5px 8px;border-radius:10px;gap:8px}.svcbox .name{font-size:14.3px}.svcbox .sub{font-size:11.6px;margin-top:1px}.svcbox .btn{padding:3px 10px;font-size:12.7px}
+.svcbox .rows{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Cases de services : le nom passe en priorité (le menu de variante ou de moteur rétrécit d'abord), rien ne déborde sur les boutons */
+/* Cases de services : 1re ligne = nom, menu et état (prêt, arrêté, tok/s) ; 2e ligne = note */
+.name .sti{font-family:var(--mono);font-size:11.6px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 0 auto;max-width:60%}
+.svcbox .row .sub:empty::after{content:"\00a0"}
+.svcbox .name{overflow:hidden}.svcbox .name .t{flex:0 0 auto;max-width:100%}.svcbox select.eng{font-size:11.5px;padding:1px 2px;flex:0 1 auto;min-width:62px;max-width:120px}.svcbox .acts{gap:4px}
+html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:11.5px}
+/* Bloc État GPU : largeur plafonnée, la phrase « GPU occupés par … » se coupe au lieu d'écraser les services */
+.statbox{max-width:28vw}.statbox h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.svcbox .row{padding:5px 8px;border-radius:10px;gap:8px}.svcbox .name{font-size:14.3px}.svcbox .sub{font-size:11.6px;margin-top:1px}.svcbox .btn{padding:3px 10px;font-size:12.7px}
 .eng{margin-left:8px;max-width:9em;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.7px;padding:1px 4px;cursor:pointer}.eng:disabled{opacity:.5;cursor:default}
-#models{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
+#models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
-#models .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub{margin-top:1px}#models .btn{padding:3px 10px}
-#llm{padding:12px 18px}#llm .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
-#models .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-#models .acts{justify-content:flex-start}
+#models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
+.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow>#llm{flex:1;min-width:0}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+#llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
+#models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#models .acts,.vmodels .acts{justify-content:flex-start}
 .panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
 .rows{display:grid;gap:8px}
@@ -245,12 +254,12 @@ nav{border-bottom:1px solid rgba(34,211,238,.18);box-shadow:0 1px 0 rgba(34,211,
 .tabs{background:rgba(8,17,29,.7);border-color:var(--line)}
 .tabs button[aria-selected=true]{background:rgba(34,211,238,.10);color:#a5f3fc;box-shadow:inset 0 0 0 1px rgba(34,211,238,.6),0 0 18px -4px rgba(34,211,238,.7)}
 /* blocs : couleur par rôle */
-.statbox{--k:#22d3ee}.svcbox{--k:#fb923c}.gpus>.gpucard:nth-child(1){--k:#3b82f6}.gpus>.gpucard:nth-child(2){--k:#a78bfa}.syscard{--k:#22d3ee}#llm{--k:#34d399}
+.statbox{--k:#22d3ee}.svcbox{--k:#fb923c}.gpus>.gpucard:nth-child(1){--k:#3b82f6}.gpus>.gpucard:nth-child(2){--k:#a78bfa}.syscard{--k:#22d3ee}#llm{--k:#34d399}.vpanel{--k:#f472b6}
 .panel,.svcbox,.statbox{--k2:color-mix(in oklab,var(--k,#22d3ee) 55%,transparent);
  border:1px solid var(--k2);border-radius:14px;
  background:linear-gradient(180deg,color-mix(in oklab,var(--k,#22d3ee) 9%,transparent),rgba(6,12,22,.6) 45%),var(--bg2);
  box-shadow:0 0 0 1px rgba(0,0,0,.4) inset,0 0 26px -12px var(--k,#22d3ee)}
-.gpucard,.syscard,#llm{--accent:var(--k)}
+.gpucard,.syscard,#llm,.vpanel{--accent:var(--k)}
 .panel h2,.svcbox h2,.statbox h2{font-family:var(--mono);font-size:15px!important;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--k,#22d3ee);text-shadow:0 0 14px color-mix(in oklab,var(--k,#22d3ee) 60%,transparent)}
 .panel-head .mono.dim,.panel-head>span.mono{letter-spacing:.14em}
 .num{color:#fff;font-weight:600;text-shadow:0 0 18px color-mix(in oklab,var(--k,#22d3ee) 45%,transparent)}
@@ -333,7 +342,7 @@ nav{border-bottom:1px solid var(--line2);background:#0a0c0e}
 .panel-head{border-bottom:1px dashed var(--line2);padding-bottom:6px}
 .panel h2,.svcbox h2,.statbox h2{font-size:13px!important;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .panel h2::before,.svcbox h2::before,.statbox h2::before{content:"▸ ";color:var(--mute)}
-h1{font-size:30px!important;font-weight:500;letter-spacing:0}h1 em{font-style:normal;color:var(--accent)}
+h1{font-size:clamp(18px,1.45vw,26px)!important;font-weight:500;letter-spacing:0}h1 em{font-style:normal;color:var(--accent)}
 .num{font-weight:600;color:#f2f4f6;letter-spacing:0}.num small{color:var(--mute)}
 .mono{font-size:11.5px;letter-spacing:.12em}
 .row{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--line2)}
@@ -398,11 +407,14 @@ nav{background:#eef0f2}
   <div class="grid gpus" id="gpus"></div>
   <div class="grid cols">
     <div class="grid" style="align-content:start">
+      <div class="llmrow">
       <section class="panel" id="llm" title="tok/s = dernière mesure faite ici (bouton « Bench »). Contexte, split et fichier viennent du config.yaml de llama-swap."><div class="panel-head"><div><div class="h2row"><h2>LLM · llama-swap</h2><a class="btn ls-open" href="#" target="_blank" rel="noopener" hidden>Ouvrir ↗</a></div><div class="mono dim" id="ls-sub"></div></div>
         <label class="excl" title="Avant de charger un modèle, arrête les services GPU ; avant de démarrer un service, décharge le modèle"><input type="checkbox" id="excl" checked> Mode exclusif · libère les autres GPU</label></div>
         <div class="rows" id="models"></div>
         <p class="note aux" id="auxmodels" hidden></p>
       </section>
+      <div id="vblocks"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -829,6 +841,21 @@ async function loadMetrics(){
   }catch{if(!metErr){metErr=true;renderBanner()}}
 }
 
+// Cartes des variantes d'un service (ex. Strata Normal / Inkling) dans le bloc LLM, comme les modèles de llama-swap :
+// en vert celle qui tourne ; Démarrer (ou bascule), Arrêter et Bench depuis la carte.
+function vblock(s){
+  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
+  return `<section class="panel vpanel" data-svc="${esc(s.id)}"><div class="panel-head"><div><div class="h2row"><h2>LLM · <span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):''}</div></div>${open}</div><div class="rows vmodels">${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
+}
+function variantCard(s,v){
+  const on=s.state==='running'&&s.variant===v.id,ready=on&&s.healthy;
+  const meta=[v.note,v.bench?v.bench.tps+' tok/s':''].filter(Boolean).join(' · ');
+  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
+  const acts=busy||(on?(v.can_bench&&ready?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')
+    :btn('svstartv:'+s.id+'|'+v.id,'Démarrer',cf));
+  return `<div class="row ${on?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span></div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}</div></div>`;
+}
 function modelRow(m){
   const tag=[m.vision?'<span class="badge acc">vision</span>':'',m.draft?'<span class="badge acc">draft</span>':''].join(' ');
   const b=m.bench?`${m.bench.tps} tok/s`:'';
@@ -848,10 +875,10 @@ function varRow(s){
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const sel=`<select class="eng" data-var="${esc(s.id)}" title="Variante" ${S.busy?'disabled':''}>${s.variants.map(v=>`<option value="${esc(v.id)}" ${v.id===choice?'selected':''} data-noi18n>${esc(v.name)}</option>`).join('')}</select>`;
-  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==cur?btn('svswitch:'+s.id,'Basculer',cf):(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('svstart:'+s.id,'Démarrer',cf));
-  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}</div><div class="sub">${esc(st)}${s.bench?' · '+s.bench.tps+' tok/s':''}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}<span class="sti">${esc(st)}</span></div><div class="sub"></div></div><div class="acts">${acts}</div></div>`;
 }
 function svcRow(s){
   if(s.virtual)return lsRow(s);
@@ -860,9 +887,9 @@ function svcRow(s){
   const run=s.state==='running',led=run?(s.healthy?'':'load'):'idle';
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
-  const acts=busy||(run?(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')+(s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'')
+  const acts=busy||(run?(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')+(s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'')
     :(['absent','erreur'].includes(s.state)||s.can_start===false?'':btn('sstart:'+s.id,'Démarrer',excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer')));
-  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span> ${s.gpu?'<span class="badge">gpu</span>':''}</div><div class="sub">${esc(st)}${s.bench?' · '+s.bench.tps+' tok/s':''}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span> ${s.gpu?'<span class="badge">gpu</span>':''}<span class="sti">${esc(st)}</span></div><div class="sub">${esc([s.bench?s.bench.tps+' tok/s':'',s.note||''].filter(Boolean).join(' · '))}</div></div><div class="acts">${acts}</div></div>`;
 }
 
 // Case CloudCLI : menu des moteurs à côté du nom, moteur actif en sous-titre. Arrêté : « Démarrer » lance le
@@ -875,19 +902,19 @@ function engRow(s){
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const sel=`<select class="eng" data-eng="${esc(s.id)}" title="Moteur de Claude Code" ${S.busy?'disabled':''}>${s.engines.map(e=>`<option value="${esc(e.id)}" ${e.id===choice?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`;
-  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const cf=excl()?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==s.engine?btn('sswitch:'+s.id,'Basculer',cf):btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('sstart:'+s.id,'Démarrer',cf));
-  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}</div><div class="sub">${esc(st)}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}<span class="sti">${esc(st)}</span></div><div class="sub">${esc(s.note||'')}</div></div><div class="acts">${acts}</div></div>`;
 }
 
 // Case llama-swap : pastille verte dès que llama-swap répond (même sans modèle chargé), case surlignée et
 // bouton Arrêter (= décharger) quand un modèle est chargé, Démarrer (= dernier modèle) sinon.
 function lsRow(s){
-  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const acts=busy||((s.loaded?btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'):s.can_start?btn('sstart:'+s.id,'Démarrer',s.down?'Confirmer · relance le conteneur':excl()?'Confirmer · libère les GPU':'Confirmer'):'')+open);
-  return `<div class="row ${s.loaded?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${up?'':'idle'}"></span><span class="t">${esc(s.name)}</span> <span class="badge">gpu</span></div><div class="sub">${esc(s.status)}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="row ${s.loaded?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${up?'':'idle'}"></span><span class="t">${esc(s.name)}</span> <span class="badge">gpu</span><span class="sti">${esc(s.loaded?'prêt':up?'en marche':s.status)}</span></div><div class="sub">${esc(up?'':s.note||'')}</div></div><div class="acts">${acts}</div></div>`;
 }
 function render(){
   if(!S)return;
@@ -908,13 +935,15 @@ function render(){
   for(const lo of document.querySelectorAll('.ls-open')){lo.hidden=!lsHref;if(lsHref)lo.href=lsHref}
   buildTabs();
   const ud=document.querySelector('[data-tab=updates] .udot');if(ud){ud.hidden=S.updates==null;ud.classList.toggle('ok',S.updates===0);ud.title=S.updates?S.updates+' service(s) à mettre à jour':'Tous les services sont à jour'}
-  $('#models').innerHTML=S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err">${esc(S.ls.error)}</span>`;
+  // Un bloc par service à variantes (ex. Strata), sous le bloc llama-swap
+  $('#vblocks').innerHTML=S.services.filter(s=>s.variants).map(vblock).join('');
+  $('#models').innerHTML=S.ls.disabled?'':S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err">${esc(S.ls.error)}</span>`;
   // Modèles annexes (embeddings, audio) : une ligne d'état, sans boutons (config.json → aux_models)
   const aux=S.ls.ok?S.ls.models.filter(m=>m.aux):[];$('#auxmodels').hidden=!aux.length;
   $('#auxmodels').innerHTML='Modèles annexes : '+aux.map(m=>`<span class="auxm" title="${esc([m.file,fmtCtx(m.ctx)&&'ctx '+fmtCtx(m.ctx)].filter(Boolean).join(' · ')||m.id)}"><span class="led ${m.running?'':'idle'}"></span>${esc(m.name)}</span>`).join(' · ');
-  $('#services').style.setProperty('--sc',Math.ceil(S.services.length/2));  // bloc Services sur deux lignes
+  $('#services').style.setProperty('--sc',Math.ceil(S.services.length/(S.services.length>8?3:2)));  // bloc Services sur deux lignes (trois au-delà de 8 cases)
   if(!document.activeElement?.matches?.('#services select'))  // menu de moteur ouvert : ne pas le refermer
-    $('#services').innerHTML=S.services.map(svcRow).join('')||'<span class="dim">Aucun service configuré.</span>';
+    $('#services').innerHTML=S.services.map(svcRow).join('')||'<span class="dim">Aucun service configuré.</span>';document.querySelectorAll('#services .row').forEach(e=>e.title=[e.querySelector('.sti')?.textContent,e.querySelector('.sub')?.textContent].filter(Boolean).join(' · '));
   const srcs=[['dash','actions'],['llama-swap','llama-swap'],...S.services.filter(s=>!s.virtual).flatMap(s=>s.variants?s.variants.map(v=>[s.id+':'+v.id,s.id+' · '+v.name]):[[s.id,s.id]])];
   if(!srcs.some(x=>x[0]===logSrc))logSrc='dash';
   $('#logbar').innerHTML=srcs.map(([k,l])=>`<button class="btn ${k===logSrc?'sel':''}" data-log="${esc(k)}"${k==='dash'?'':' data-noi18n'}>${esc(l)}</button>`).join('');
@@ -978,6 +1007,7 @@ document.addEventListener('click',e=>{
   if(verb==='unload')return post('api/unload');
   if(verb==='free')return post('api/free');
   if(verb==='cancel')return post('api/cancel');
+  if(verb==='svstartv'){const [sid,vid]=id.split('|');return post('api/svc/start',{service:sid,exclusive:excl(),variant:vid})}
   if(verb==='svstart'||verb==='svswitch'){const r=S.services.find(x=>x.id===id);return post('api/svc/start',{service:id,exclusive:excl(),variant:varSel[id]??r?.variant??r?.variant_last})}
   if(verb==='sstart'||verb==='sswitch'){const r=S.services.find(x=>x.id===id);
     return post('api/svc/start',r?.engines?{service:id,exclusive:excl(),engine:engSel[id]??r.engine??r.engines[0].id}:{service:id,exclusive:excl()})}

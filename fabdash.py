@@ -1654,7 +1654,9 @@ def snapshot():
                          "healthy": state == "running" and cached("h:" + s["id"], 3, lambda s=s: service_health(s)),
                          **({"variant": row_s["variant"] if state == "running" else None,
                              "variant_last": row_s["variant"],
-                             "variants": [{"id": v["id"], "name": v["name"]} for v in variants(s)]} if variants(s) else {})})
+                             "variants": [{"id": v["id"], "name": v["name"], "note": v.get("note", ""), "can_bench": bool(v.get("bench_model")),
+                                           "bench": Task.bench.get(s["id"] if k == 0 else f"{s['id']}:{v['id']}")}
+                                          for k, v in enumerate(variants(s))]} if variants(s) else {})})
     disks = []
     for d in CFG["disks"]:
         path, label = (d["path"], d.get("label")) if isinstance(d, dict) else (d, None)

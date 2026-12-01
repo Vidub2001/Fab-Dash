@@ -70,7 +70,7 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 .help td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}.help tr:last-child td{border-bottom:0}
 .help td:first-child{font-weight:500;color:var(--ink);white-space:nowrap}.help td.c1{color:var(--accent);font-weight:500}.help td.c2{color:var(--ink)}.help td.w{color:var(--dim);font-size:12.7px}
 .help td.n{font-family:var(--mono);font-size:12.1px;white-space:nowrap}.help .warn{color:var(--warn)}
-.help .bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}.help p{margin:4px 0;color:var(--dim);font-size:13.2px}.help code{font-family:var(--mono);font-size:.92em}.help td b,.help li b{color:var(--ink);font-weight:600}
+.help .bottom{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.help p{margin:4px 0;color:var(--dim);font-size:13.2px}.help code{font-family:var(--mono);font-size:.92em}.help td b,.help li b{color:var(--ink);font-weight:600}
 @media(max-width:1100px){.help .bottom{grid-template-columns:minmax(0,1fr)}.help td:first-child{white-space:normal}}
 .help ul{margin:0;padding-left:18px;color:var(--dim);font-size:13.2px;line-height:1.5}.help li+li{margin-top:3px}
 /* Onglet Aide en plein écran (au-delà de 1100 px, comme le tableau de bord) : la page occupe toute la hauteur de la
@@ -83,12 +83,12 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 #helpbody>.bottom{flex:1 1 auto;align-items:stretch}
 #helpbody>.bottom>div{display:flex;flex-direction:column}
 #helpbody>div:first-child>.tw,#helpbody>.bottom>div>.tw{flex:1 1 auto}
-#helpbody td{vertical-align:middle}
+#helpbody td{vertical-align:middle}#helpbody>div:first-child td:first-child{white-space:normal;min-width:15ch}
 /* police : taille de base jusqu'à 1000 px de haut, puis +1 px par 100 px de hauteur en plus (plafonnée) */
-.help table,.help ul,.help p{font-size:clamp(14.5px,calc(14.5px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17.6px)}
-.help td.w{font-size:clamp(14px,calc(14px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17px)}.help td.n{font-size:clamp(13.3px,calc(13.3px + min((100vh - 1000px) * .01, (100vw - 1920px) * .01)),16px)}
-.help th{font-size:clamp(12.1px,calc(12.1px + min((100vh - 1000px) * .008, (100vw - 1920px) * .008)),14.3px)}
-.help h3{font-size:clamp(16px,calc(16px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),19.3px)}
+.help table,.help ul,.help p{font-size:calc(var(--hs,1) * clamp(14.5px,calc(14.5px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17.6px))}
+.help td.w{font-size:calc(var(--hs,1) * clamp(14px,calc(14px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17px))}.help td.n{font-size:calc(var(--hs,1) * clamp(13.3px,calc(13.3px + min((100vh - 1000px) * .01, (100vw - 1920px) * .01)),16px))}
+.help th{font-size:calc(var(--hs,1) * clamp(12.1px,calc(12.1px + min((100vh - 1000px) * .008, (100vw - 1920px) * .008)),14.3px))}
+.help h3{font-size:calc(var(--hs,1) * clamp(16px,calc(16px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),19.3px))}
 /* police +10 % : espacements resserrés pour tenir sur un écran (cellules, interlignes, marges des titres) */
 .help{padding:8px 18px 10px}.help .panel-head{margin-bottom:0}
 .help table{line-height:1.2}.help td{padding:3px 10px}.help th{padding:4px 10px}
@@ -149,7 +149,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
-.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow>#llm{flex:1;min-width:0}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 #models .acts,.vmodels .acts{justify-content:flex-start}
@@ -427,9 +427,9 @@ nav{background:#eef0f2}
     <div id="updlist" class="upd"></div></section>
 </div>
 <div id="view-help" data-view="help" hidden>
-  <section class="panel help" style="margin-top:10px"><div class="panel-head"><h2>Aide</h2><span class="mono dim" id="helpdate"></span></div>
+  <section class="panel help" style="margin-top:10px"><div class="panel-head"><div style="display:flex;align-items:baseline;gap:12px"><h2>Aide</h2><span class="mono dim" id="helpdate"></span></div><span class="note" style="margin:0">Icône « Deep Learning » par <a href="https://icons8.com/icons/set/deep-learning--style-stickers" target="_blank" rel="noopener" style="text-decoration:underline">Icons8</a></span></div>
     <div id="helpbody"></div>
-    <p class="note" style="margin:10px 0 0">Icône « Deep Learning » par <a href="https://icons8.com/icons/set/deep-learning--style-stickers" target="_blank" rel="noopener" style="text-decoration:underline">Icons8</a></p></section>
+    </section>
 </div>
 <div id="view-settings" data-view="settings" hidden>
   <section class="panel" style="margin-top:14px"><div class="panel-head"><h2>Paramètres</h2><span class="mono dim" id="setmeta"></span></div>
@@ -519,8 +519,12 @@ async function renderHelp(){
 // alors la place libre entre les lignes. Recalculé à l'affichage et au redimensionnement de la fenêtre.
 function fitHelp(){
   const tws=[...document.querySelectorAll('#helpbody .tw')];if(!tws.length)return;
-  tws.forEach(w=>{const t=w.querySelector('table');if(t)t.style.height=''});
+  const hb=document.querySelector('.help'),de=document.documentElement;
+  tws.forEach(w=>{const t=w.querySelector('table');if(t)t.style.height=''});hb.style.setProperty('--hs',1);
   if($('#view-help').hidden||innerWidth<=1100)return;
+  // Texte réduit juste assez pour que l'aide tienne dans la fenêtre sans défilement (au plus 40 %)
+  const fits=()=>de.scrollHeight<=innerHeight;
+  if(!fits()){let lo=.6,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)/2;hb.style.setProperty('--hs',m);if(fits())lo=m;else hi=m}hb.style.setProperty('--hs',lo*.99)}
   requestAnimationFrame(()=>tws.forEach(w=>{const t=w.querySelector('table');if(t)t.style.height=(w.clientHeight-2)+'px'}));
 }
 function ensureFrame(){

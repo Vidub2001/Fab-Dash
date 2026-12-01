@@ -333,6 +333,25 @@ def validate_user_config(user):
             raise ConfigError(_("{0} : « compose_profiles » doit être une liste de noms de profils", w))
         if "includes" in sv and not (isinstance(sv["includes"], list) and all(isinstance(x, str) for x in sv["includes"])):
             raise ConfigError(_("{0} : « includes » doit être une liste d'identifiants", w))
+    for sv in cfg["services"]:
+        vs = sv.get("variants")
+        if vs is None:
+            continue
+        w = _("service « {0} »", sv.get('id') or '?')
+        if not isinstance(vs, list) or not vs or any(k in sv for k in ("engines", "start_cmd", "stop_cmd", "compose_service")):
+            raise ConfigError(_("{0} : « variants » doit être une liste non vide, sans engines, start_cmd, stop_cmd ni compose_service", w))
+        vids = []
+        for v in vs:
+            if not (isinstance(v, dict) and v.get("id") and v.get("name") and isinstance(v.get("compose_service"), str)
+                    and re.fullmatch(r"[A-Za-z0-9_.-]+", v["compose_service"])):
+                raise ConfigError(_("{0} : chaque variante doit avoir un « id », un « name » et un « compose_service »", w))
+            if "port" in v and not _port_ok(v["port"]):
+                raise ConfigError(_("{0} : « port » doit être un nombre entre 1 et 65535", w))
+            if "health" in v and not _is_url(v["health"]):
+                raise ConfigError(_("{0} : « health » doit être une URL http(s)", w))
+            vids.append(v["id"])
+        if len(set(vids)) != len(vids):
+            raise ConfigError(_("{0} : id de variante en double", w))
     check_services(cfg["services"])
     re.compile("|".join(re.escape(x) for x in cfg["aux_models"]) or r"(?!)")
     return cfg
@@ -519,6 +538,7 @@ class Task:
     log = deque(maxlen=300)
     bench = {}
     last_model = None
+    variants = {}     # dernière variante lancée par service (menu des services à variantes)
 
 
 # Point de contrôle : lève Cancelled si l'utilisateur a demandé l'annulation.
@@ -1023,6 +1043,38 @@ def ls_running():
 # ================================================================ 6. services (docker compose)
 # État d'un service : « docker compose ps » dans son dossier. Selon la version de Compose, la sortie JSON est
 # un tableau ou une ligne JSON par conteneur : on accepte les deux. Un seul conteneur en marche suffit.
+# Variantes (champ "variants") : un même service fab-dash (une case) qui peut lancer l'un ou l'autre de plusieurs
+# services compose d'un projet, choisi dans un menu (ex. Strata « Normal » ou « Inkling »). Chaque variante donne
+# son id, son nom, son compose_service (et compose_profiles, health, port, note, bench_model si besoin). Une seule
+# tourne à la fois : démarrer une autre variante arrête d'abord celle qui tourne.
+def variants(s):
+    return s.get("variants") or []
+
+
+def resolve_variant(s, v):
+    """Le service vu à travers une variante : les champs de la variante remplacent ceux du service."""
+    base = {k: x for k, x in s.items() if k != "variants"}
+    return {**base, **{k: x for k, x in v.items() if k not in ("id", "name")}, "variant": v["id"], "variant_name": v["name"]}
+
+
+def running_variant(s):
+    for v in variants(s):
+        r = resolve_variant(s, v)
+        if cached(f"svcv:{s['id']}:{v['id']}", 3, lambda r=r: compose_state(r)) == "running":
+            return v
+    return None
+
+
+def variant_of(s, vid=None):
+    """Variante demandée (vid), sinon celle qui tourne, sinon la dernière lancée, sinon la première."""
+    vs = variants(s)
+    if not vs:
+        return s
+    v = next((x for x in vs if x["id"] == vid), None) if vid else None
+    v = v or running_variant(s) or next((x for x in vs if x["id"] == Task.variants.get(s["id"])), None) or vs[0]
+    return resolve_variant(s, v)
+
+
 def compose_base(svc):
     """« docker compose » avec les profils du service (compose_profiles), pour viser un service sous profil."""
     return ["docker", "compose"] + [a for p in svc.get("compose_profiles", []) for a in ("--profile", p)]
@@ -1034,6 +1086,9 @@ def compose_target(svc):
 
 
 def compose_state(svc):
+    if variants(svc):
+        states = [compose_state(resolve_variant(svc, v)) for v in variants(svc)]
+        return "running" if "running" in states else next((x for x in states if x in ("absent", "erreur")), "stopped")
     d = Path(svc["dir"]).expanduser()
     if not d.exists():
         return "absent"
@@ -1056,6 +1111,8 @@ def compose_state(svc):
 # Santé applicative : un service peut être « lancé » sans être « prêt » (Strata charge son modèle pendant
 # 1 à 2 minutes). On interroge l'URL "health" ; si la réponse JSON contient "loaded", on s'y fie.
 def service_health(svc):
+    if variants(svc):
+        return service_health(variant_of(svc))
     url = svc.get("health")
     if not url:
         return True
@@ -1073,6 +1130,12 @@ def service_health(svc):
 
 # Commande de démarrage/arrêt : celle de la config (start_cmd/stop_cmd) si elle existe, sinon docker compose.
 def svc_cmd(svc, kind):
+    if variants(svc):
+        if kind == "start":
+            return svc_cmd(variant_of(svc), "start")
+        vs = [resolve_variant(svc, v) for v in variants(svc)]
+        profiles = sorted({p for v in vs for p in v.get("compose_profiles", [])})
+        return ["docker", "compose"] + [a for p in profiles for a in ("--profile", p)] + ["stop"] + [v["compose_service"] for v in vs]
     custom = svc.get(f"{kind}_cmd")
     if custom:
         return custom if isinstance(custom, list) else ["bash", "-lc", custom]
@@ -1278,10 +1341,17 @@ def act_unload():
 
 # Démarrage d'un service : libération des GPU si besoin, commande de démarrage, puis attente (toutes les 3 s,
 # interruptible) que le service réponde « prêt », dans la limite de start_timeout.
-def act_svc_start(sid, exclusive):
+def act_svc_start(sid, exclusive, variant=None):
     s = SERVICES[sid]
     if exclusive and s.get("gpu"):  # un service sans GPU (ex. CloudCLI) ne libère rien : il a besoin de llama-swap
         free_gpu(except_id=sid)
+    if variants(s):  # une seule variante à la fois : on arrête celle qui tourne si on en lance une autre
+        cur, s = running_variant(s), variant_of(s, variant)
+        if cur and cur["id"] != s["variant"]:
+            say(_("{0} : arrêt de la variante {1}…", s['name'], cur['name']))
+            svc_exec(resolve_variant(SERVICES[sid], cur), "stop")
+        Task.variants[sid] = s["variant"]
+        _cache.clear()
     say(_("{0} : démarrage…", s['name']))
     svc_exec(s, "start")
     deadline = time.time() + s.get("start_timeout", 300)
@@ -1468,7 +1538,9 @@ def svc_build(svc):
 
 
 def act_bench_svc(sid):
-    svc = SERVICES[sid]
+    svc = variant_of(SERVICES[sid])
+    first = not variants(SERVICES[sid]) or svc["variant"] == variants(SERVICES[sid])[0]["id"]
+    key = sid if first else f"{sid}:{svc['variant']}"
     if compose_state(svc) != "running" or not service_health(svc):
         raise RuntimeError(_("{0} doit être démarré et prêt pour le bench", svc['name']))
     n = max(1, int(CFG.get("bench_runs", 2)))
@@ -1482,16 +1554,16 @@ def act_bench_svc(sid):
     img, ver = svc_build(svc)
     rec = {"tps": tps, "tokens": toks, "runs": runs, "date": f"{datetime.now():%Y-%m-%d %H:%M}", "source": src,
            "mode": "long", "image": img, "server": ver, "service": True}
-    Task.bench[sid] = rec
+    Task.bench[key] = rec
     save_bench()
     try:
         with open(DATA / "bench-history.jsonl", "a") as f:
-            f.write(json.dumps({"model": sid, **rec, "prompt": bench_prompt()}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"model": key, **rec, "prompt": bench_prompt()}, ensure_ascii=False) + "\n")
         write_bench_report()
     except OSError as e:
         say(_("Bench : historique non écrit ({0})", e))
-    say(f"{svc['name']} : {tps} tok/s retenus ({src}, essais : {' / '.join(map(str, runs))})")
-    ch = update_aide(svc["name"], tps, table_prefix=True)
+    say(_("{0} : {1} tok/s retenus ({2}, essais : {3})", svc['name'], tps, src, ' / '.join(map(str, runs))))
+    ch = update_aide(svc["name"], tps, table_prefix=True) if first else None  # aide.md : variante principale seulement
     if ch:
         say(_("Aide : débit de {0} mis à jour dans aide.md (~{1} → ~{2} tok/s)", svc['name'], ch[0], ch[1]))
 
@@ -1518,7 +1590,7 @@ def act_bench(model, exclusive):
         write_bench_report()
     except OSError as e:
         say(_("Bench : historique non écrit ({0})", e))
-    say(f"{model} : {tps} tok/s retenus ({src}, essais : {' / '.join(map(str, runs))})")
+    say(_("{0} : {1} tok/s retenus ({2}, essais : {3})", model, tps, src, ' / '.join(map(str, runs))))
     ch = update_aide(model, tps)
     if ch:
         say(_("Aide : débit de {0} mis à jour dans aide.md (~{1} → ~{2} tok/s)", model, ch[0], ch[1]))
@@ -1573,10 +1645,16 @@ def snapshot():
         if engines(s):
             services.append(engine_row(s, state))
             continue
-        services.append({"id": s["id"], "name": s["name"], "note": s.get("note", ""), "gpu": s.get("gpu", False),
-                         "port": s.get("port"), "state": state, "can_bench": bool(s.get("bench_model")),
-                         "bench": Task.bench.get(s["id"]),
-                         "healthy": state == "running" and cached("h:" + s["id"], 3, lambda s=s: service_health(s))})
+        row_s = s
+        if variants(s):  # service à variantes : la case montre la variante en marche (ou celle qui sera lancée)
+            row_s = variant_of(s)
+        services.append({"id": s["id"], "name": s["name"], "note": row_s.get("note", ""), "gpu": s.get("gpu", False),
+                         "port": row_s.get("port"), "state": state, "can_bench": bool(row_s.get("bench_model")),
+                         "bench": Task.bench.get(s["id"] if not variants(s) or row_s["variant"] == variants(s)[0]["id"] else f"{s['id']}:{row_s['variant']}"),
+                         "healthy": state == "running" and cached("h:" + s["id"], 3, lambda s=s: service_health(s)),
+                         **({"variant": row_s["variant"] if state == "running" else None,
+                             "variant_last": row_s["variant"],
+                             "variants": [{"id": v["id"], "name": v["name"]} for v in variants(s)]} if variants(s) else {})})
     disks = []
     for d in CFG["disks"]:
         path, label = (d["path"], d.get("label")) if isinstance(d, dict) else (d, None)
@@ -1606,7 +1684,14 @@ def get_logs(src):
         rc, out = run(["docker", "logs", "--tail", "120", CFG["llama_swap"]["container"]])
         return out
     if src in SERVICES:
-        rc, out = run(compose_base(SERVICES[src]) + ["logs", "--tail", "120", "--no-color"] + compose_target(SERVICES[src]),
+        sv = SERVICES[src]
+        if variants(sv):
+            vs = [resolve_variant(sv, v) for v in variants(sv)]
+            cmd = (["docker", "compose"] + [a for p in sorted({p for v in vs for p in v.get("compose_profiles", [])}) for a in ("--profile", p)]
+                   + ["logs", "--tail", "120", "--no-color"] + [v["compose_service"] for v in vs])
+        else:
+            cmd = compose_base(sv) + ["logs", "--tail", "120", "--no-color"] + compose_target(sv)
+        rc, out = run(cmd,
                       cwd=Path(SERVICES[src]["dir"]).expanduser(), timeout=20)
         return out
     return ""
@@ -2763,7 +2848,7 @@ class H(BaseHTTPRequestHandler):
             if model not in ids:
                 return self.reply(400, {"error": _("modèle inconnu")})
         if path in ("/api/svc/start", "/api/svc/stop") and sid not in SERVICES and sid != LS_SID:
-            return self.reply(400, {"error": "service inconnu"})
+            return self.reply(400, {"error": _("service inconnu")})
         if sid == LS_SID:  # ligne llama-swap : démarrer = dernier modèle, arrêter = décharger
             act_start, act_stop = (act_ls_start, (excl,)), (act_unload, ())
         elif sid in SERVICES and engines(SERVICES[sid]):  # CloudCLI : moteur choisi dans le menu de la case
@@ -2772,13 +2857,18 @@ class H(BaseHTTPRequestHandler):
                 cur = current_engine(SERVICES[sid])
                 eid = (cur or engines(SERVICES[sid])[0])["id"]
             if path == "/api/svc/start" and not engine_by_id(SERVICES[sid], eid):
-                return self.reply(400, {"error": "moteur inconnu"})
+                return self.reply(400, {"error": _("moteur inconnu")})
             act_start, act_stop = (act_engine_start, (sid, eid, excl)), (act_engine_stop, (sid,))
+        elif sid in SERVICES and variants(SERVICES[sid]):  # service à variantes : variante choisie dans le menu
+            vid = body.get("variant")
+            if vid is not None and not any(v["id"] == vid for v in variants(SERVICES[sid])):
+                return self.reply(400, {"error": _("variante inconnue")})
+            act_start, act_stop = (act_svc_start, (sid, excl, vid)), (act_svc_stop, (sid,))
         else:
             act_start, act_stop = (act_svc_start, (sid, excl)), (act_svc_stop, (sid,))
         # Table des actions : route -> (nom affiché, objet visé, fonction, arguments).
         jobs = {
-            "/api/load": ("chargement", model, act_load, (model, excl)),
+            "/api/load": (_("chargement"), model, act_load, (model, excl)),
             "/api/bench": ("bench", sid, act_bench_svc, (sid,)) if svc_bench else ("bench", model, act_bench, (model, excl)),
             "/api/unload": (_("déchargement"), None, act_unload, ()),
             "/api/free": (_("libération des GPU"), None, act_free, ()),

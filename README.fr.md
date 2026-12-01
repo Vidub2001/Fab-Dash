@@ -127,7 +127,7 @@ Tout se règle dans l'onglet ⚙ **Paramètres** : il écrit `config.json`, gard
 | `bind`, `port` | `127.0.0.1`, `8095` | adresse et port d'écoute |
 | `llama_swap.url` | `http://127.0.0.1:8080` | adresse de llama-swap ; vide = pas de bloc LLM |
 | `llama_swap.config`, `.container`, `.dir` | | `config.yaml` lu pour le détail des modèles, nom du conteneur, dossier compose |
-| `services` | `[]` | services Docker Compose : `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`… ; `compose_service` et `compose_profiles` pour viser un service d'un projet qui en contient plusieurs |
+| `services` | `[]` | services Docker Compose : `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`… ; `compose_service` et `compose_profiles` pour viser un service d'un projet qui en contient plusieurs ; `variants` pour un menu dans la case qui lance l'un ou l'autre service compose (par exemple deux modèles d'un même moteur) |
 | `disks` | `["/"]` | points de montage affichés dans la carte machine |
 | `tabs` | llama-swap | applications web intégrées : `id`, `name`, `port` + `path` ou `url`, `external` |
 | `aux_models` | embed, bge, whisper… | motifs des modèles annexes (sans boutons) |

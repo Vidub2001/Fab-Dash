@@ -521,6 +521,7 @@ function ensureFrame(){
 // une clé absente garde la valeur par défaut de fab-dash (affichée dans le champ, copiée dans CF à la 1re modification).
 let cfgLast=['',true],CF=null,CD=null,CE=null,cfgDirty=false,cfgJson=false,cfgInfo={},cfgFound=[],cfgFoundErr='';
 const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+function cfgList(path){const p=path.split('.');if(p.length===1)return cfgTop(p[0]);let o=cfgTop(p[0]);for(const k of p.slice(1,-1))o=o[k];const last=p[p.length-1];if(!Array.isArray(o[last]))o[last]=[];return o[last]}
 function cfgTop(k){if(CF[k]===undefined)CF[k]=clone(CD[k]);else if(CD[k]&&typeof CD[k]==='object'&&!Array.isArray(CD[k]))CF[k]={...clone(CD[k]),...CF[k]};return CF[k]}
 function cfgGet(path){const p=path.split('.');let o=CF[p[0]]!==undefined?CF[p[0]]:CD[p[0]];
   if(p.length>1&&o&&!Array.isArray(o)&&typeof o==='object'&&CF[p[0]]!==undefined&&o[p[1]]===undefined&&CD[p[0]])o={...CD[p[0]],...o};
@@ -557,6 +558,8 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${fld(`services.${i}.dir`,'Dossier compose','text',{w:'w2',ph:'~/docker/mon-service',title:'Dossier du docker-compose.yml'})}${fld(`services.${i}.port`,'Port','num',{title:'Port du bouton Ouvrir ↗'})}
   ${fld(`services.${i}.health`,'URL de santé','text',{w:'w2',ph:'http://127.0.0.1:8188/',title:'Testée pour savoir si le service est prêt ; vide = conteneur lancé suffit'})}
   ${fld(`services.${i}.note`,'Note')}${fld(`services.${i}.start_timeout`,'Délai démarrage (s)','num',{ph:'300'})}${fld(`services.${i}.gpu`,'GPU (mode exclusif)','bool',{title:'Le service utilise les GPU : il entre dans le mode exclusif'})}</div>
+  <div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Variantes</b> <span class="dim" style="font-size:12px">menu dans la case : un seul service compose du dossier à la fois</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button></span></div>
+  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>
   <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','engines','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
   ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
   ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
@@ -619,11 +622,11 @@ document.addEventListener('input',e=>{if(e.target.id==='cfgjson'){cfgDirty=true;
 document.addEventListener('click',e=>{
   if(!e.target.closest('#view-settings'))return;
   const g=(a)=>e.target.closest('['+a+']')?.getAttribute(a);let v;
-  if((v=g('data-cadd'))!=null){const L=cfgTop(v);
-    L.push(v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
+  if((v=g('data-cadd'))!=null){const L=cfgList(v);
+    L.push(v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
     cfgDirty=true;renderSettings();return}
-  if((v=g('data-cdel'))!=null){const [k,i]=v.split(':');cfgTop(k).splice(+i,1);cfgDirty=true;renderSettings();return}
-  if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgTop(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];cfgDirty=true;renderSettings();return}
+  if((v=g('data-cdel'))!=null){const [k,i]=v.split(':'),L=cfgList(k);L.splice(+i,1);if(!L.length&&k.includes('.'))cfgSet(k,undefined);cfgDirty=true;renderSettings();return}
+  if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgList(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];cfgDirty=true;renderSettings();return}
   if((v=g('data-cfound'))!=null){const p=cfgFound.filter(x=>!x.known)[+v];if(!p)return;const L=cfgTop('services');
     let id=p.project.toLowerCase().replace(/[^a-z0-9_-]+/g,'-');while(L.some(s=>s.id===id))id+='-2';
     const s={id,name:p.project,dir:p.dir_display};if(p.ports.length){s.port=p.ports[0];s.health=`http://127.0.0.1:${p.ports[0]}/`}if(p.gpu)s.gpu=true;
@@ -828,9 +831,25 @@ function modelRow(m){
   return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span> ${tag}</div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}</div></div>`;
 }
 
+// Case d'un service à variantes (ex. Strata « Normal » / « Inkling ») : menu des variantes à côté du nom, comme
+// les moteurs de CloudCLI. Arrêté : « Démarrer » lance la variante choisie. En marche : choisir une autre variante
+// remplace « Arrêter » par « Basculer » (arrêt de la variante en cours, puis démarrage de la nouvelle).
+const varSel={};
+function varRow(s){
+  if(varSel[s.id]===s.variant)delete varSel[s.id];
+  const run=s.state==='running',cur=s.variant,choice=varSel[s.id]??cur??s.variant_last??s.variants[0].id,led=run?(s.healthy?'':'load'):'idle';
+  const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
+  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const sel=`<select class="eng" data-var="${esc(s.id)}" title="Variante" ${S.busy?'disabled':''}>${s.variants.map(v=>`<option value="${esc(v.id)}" ${v.id===choice?'selected':''} data-noi18n>${esc(v.name)}</option>`).join('')}</select>`;
+  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
+  const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==cur?btn('svswitch:'+s.id,'Basculer',cf):(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('svstart:'+s.id,'Démarrer',cf));
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}</div><div class="sub">${esc(st)}${s.bench?' · '+s.bench.tps+' tok/s':''}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+}
 function svcRow(s){
   if(s.virtual)return lsRow(s);
   if(s.engines)return engRow(s);
+  if(s.variants)return varRow(s);
   const run=s.state==='running',led=run?(s.healthy?'':'load'):'idle';
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
@@ -951,10 +970,12 @@ document.addEventListener('click',e=>{
   if(verb==='unload')return post('api/unload');
   if(verb==='free')return post('api/free');
   if(verb==='cancel')return post('api/cancel');
+  if(verb==='svstart'||verb==='svswitch'){const r=S.services.find(x=>x.id===id);return post('api/svc/start',{service:id,exclusive:excl(),variant:varSel[id]??r?.variant??r?.variant_last})}
   if(verb==='sstart'||verb==='sswitch'){const r=S.services.find(x=>x.id===id);
     return post('api/svc/start',r?.engines?{service:id,exclusive:excl(),engine:engSel[id]??r.engine??r.engines[0].id}:{service:id,exclusive:excl()})}
   if(verb==='sstop')return post('api/svc/stop',{service:id});
 });
+document.addEventListener('change',e=>{const m=e.target.closest('[data-var]');if(!m)return;varSel[m.dataset.var]=m.value;armed=null;m.blur();render()});
 document.addEventListener('change',e=>{const m=e.target.closest('[data-eng]');if(!m)return;engSel[m.dataset.eng]=m.value;armed=null;m.blur();render()});
 const navH=()=>{const n=document.querySelector('nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')};
 // Présentation : Classique, Néon (bloc theme-neon), Technique sombre (bloc theme-tech) ou clair (theme-tech + theme-tech-light).

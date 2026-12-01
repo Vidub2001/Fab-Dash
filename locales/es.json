@@ -190,7 +190,16 @@
   "enregistrement désactivé : ajoutez DASH_SETTINGS_PASSWORD=<mot de passe> (ou DASH_SETTINGS_OPEN=1 pour enregistrer sans mot de passe) dans .env, puis sudo systemctl restart fab-dash": "guardado desactivado: añade DASH_SETTINGS_PASSWORD=<contraseña> (o DASH_SETTINGS_OPEN=1 para guardar sin contraseña) en .env y luego sudo systemctl restart fab-dash",
   "occupé : {0} ; réessayez à la fin de l'action": "ocupado: {0}; vuelve a intentarlo al terminar la acción",
   "{0} : « compose_service » doit être un nom de service compose": "{0}: «compose_service» debe ser el nombre de un servicio compose",
-  "{0} : « compose_profiles » doit être une liste de noms de profils": "{0}: «compose_profiles» debe ser una lista de nombres de perfiles"
+  "{0} : « compose_profiles » doit être une liste de noms de profils": "{0}: «compose_profiles» debe ser una lista de nombres de perfiles",
+  "{0} : {1} tok/s retenus ({2}, essais : {3})": "{0}: {1} tok/s conservados ({2}, pruebas: {3})",
+  "service inconnu": "servicio desconocido",
+  "moteur inconnu": "motor desconocido",
+  "chargement": "carga",
+  "{0} : arrêt de la variante {1}…": "{0}: deteniendo la variante {1}…",
+  "variante inconnue": "variante desconocida",
+  "{0} : « variants » doit être une liste non vide, sans engines, start_cmd, stop_cmd ni compose_service": "{0}: «variants» debe ser una lista no vacía, sin engines, start_cmd, stop_cmd ni compose_service",
+  "{0} : chaque variante doit avoir un « id », un « name » et un « compose_service »": "{0}: cada variante necesita un «id», un «name» y un «compose_service»",
+  "{0} : id de variante en double": "{0}: id de variante duplicado"
  },
  "ui": {
   "Tableau de bord": "Panel",
@@ -418,6 +427,10 @@
   "Vous pouvez déjà préparer et vérifier vos changements.": "Ya puedes preparar y comprobar tus cambios.",
   "Icône « Deep Learning » par": "Icono «Deep Learning» de",
   "Service compose (si plusieurs dans le dossier)": "Servicio compose (si hay varios en la carpeta)",
-  "Profils compose": "Perfiles compose"
+  "Profils compose": "Perfiles compose",
+  "Variantes": "Variantes",
+  "menu dans la case : un seul service compose du dossier à la fois": "menú en la casilla: un solo servicio compose de la carpeta a la vez",
+  "+ Variante": "+ Variante",
+  "Variante": "Variante"
  }
 }

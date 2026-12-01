@@ -327,6 +327,10 @@ def validate_user_config(user):
         for k in ("start_cmd", "stop_cmd"):
             if k in sv and not _cmd_ok(sv[k]):
                 raise ConfigError(_("{0} : « {1} » doit être une commande (texte) ou une liste d'arguments", w, k))
+        if "compose_service" in sv and not (isinstance(sv["compose_service"], str) and re.fullmatch(r"[A-Za-z0-9_.-]+", sv["compose_service"])):
+            raise ConfigError(_("{0} : « compose_service » doit être un nom de service compose", w))
+        if "compose_profiles" in sv and not (isinstance(sv["compose_profiles"], list) and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_.-]+", x) for x in sv["compose_profiles"])):
+            raise ConfigError(_("{0} : « compose_profiles » doit être une liste de noms de profils", w))
         if "includes" in sv and not (isinstance(sv["includes"], list) and all(isinstance(x, str) for x in sv["includes"])):
             raise ConfigError(_("{0} : « includes » doit être une liste d'identifiants", w))
     check_services(cfg["services"])
@@ -1019,11 +1023,21 @@ def ls_running():
 # ================================================================ 6. services (docker compose)
 # État d'un service : « docker compose ps » dans son dossier. Selon la version de Compose, la sortie JSON est
 # un tableau ou une ligne JSON par conteneur : on accepte les deux. Un seul conteneur en marche suffit.
+def compose_base(svc):
+    """« docker compose » avec les profils du service (compose_profiles), pour viser un service sous profil."""
+    return ["docker", "compose"] + [a for p in svc.get("compose_profiles", []) for a in ("--profile", p)]
+
+
+def compose_target(svc):
+    """Service compose visé (compose_service), ou [] pour tout le projet."""
+    return [svc["compose_service"]] if svc.get("compose_service") else []
+
+
 def compose_state(svc):
     d = Path(svc["dir"]).expanduser()
     if not d.exists():
         return "absent"
-    rc, out = run(["docker", "compose", "ps", "--all", "--format", "json"], cwd=d)
+    rc, out = run(compose_base(svc) + ["ps", "--all", "--format", "json"], cwd=d)
     if rc != 0:
         return "erreur"
     txt, items = out.strip(), []
@@ -1034,6 +1048,8 @@ def compose_state(svc):
             items = [json.loads(l) for l in txt.splitlines() if l.strip().startswith("{")]
     except Exception:  # noqa: BLE001
         return "erreur"
+    if svc.get("compose_service"):  # plusieurs services fab-dash dans un même projet compose (ex. Strata et Strata · Inkling)
+        items = [i for i in items if i.get("Service") == svc["compose_service"]]
     return "running" if any(i.get("State") == "running" for i in items) else "stopped"
 
 
@@ -1060,7 +1076,7 @@ def svc_cmd(svc, kind):
     custom = svc.get(f"{kind}_cmd")
     if custom:
         return custom if isinstance(custom, list) else ["bash", "-lc", custom]
-    return ["docker", "compose", "up", "-d"] if kind == "start" else ["docker", "compose", "stop"]
+    return compose_base(svc) + (["up", "-d"] if kind == "start" else ["stop"]) + compose_target(svc)
 
 
 # Exécute la commande dans le dossier du service, en mode annulable, et lève une erreur si elle échoue.
@@ -1590,7 +1606,7 @@ def get_logs(src):
         rc, out = run(["docker", "logs", "--tail", "120", CFG["llama_swap"]["container"]])
         return out
     if src in SERVICES:
-        rc, out = run(["docker", "compose", "logs", "--tail", "120", "--no-color"],
+        rc, out = run(compose_base(SERVICES[src]) + ["logs", "--tail", "120", "--no-color"] + compose_target(SERVICES[src]),
                       cwd=Path(SERVICES[src]["dir"]).expanduser(), timeout=20)
         return out
     return ""

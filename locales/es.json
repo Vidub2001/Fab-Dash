@@ -188,7 +188,9 @@
   "Refus de démarrer : écoute sur %s sans DASH_PASSWORD. Définissez un mot de passe (ou DASH_ALLOW_OPEN=1 si vous acceptez le risque).": "Arranque rechazado: escucha en %s sin DASH_PASSWORD. Define una contraseña (o DASH_ALLOW_OPEN=1 si asumes el riesgo).",
   "aucun modèle utilisé jusqu'ici : chargez-en un depuis le bloc LLM": "ningún modelo usado hasta ahora: carga uno desde el bloque LLM",
   "enregistrement désactivé : ajoutez DASH_SETTINGS_PASSWORD=<mot de passe> (ou DASH_SETTINGS_OPEN=1 pour enregistrer sans mot de passe) dans .env, puis sudo systemctl restart fab-dash": "guardado desactivado: añade DASH_SETTINGS_PASSWORD=<contraseña> (o DASH_SETTINGS_OPEN=1 para guardar sin contraseña) en .env y luego sudo systemctl restart fab-dash",
-  "occupé : {0} ; réessayez à la fin de l'action": "ocupado: {0}; vuelve a intentarlo al terminar la acción"
+  "occupé : {0} ; réessayez à la fin de l'action": "ocupado: {0}; vuelve a intentarlo al terminar la acción",
+  "{0} : « compose_service » doit être un nom de service compose": "{0}: «compose_service» debe ser el nombre de un servicio compose",
+  "{0} : « compose_profiles » doit être une liste de noms de profils": "{0}: «compose_profiles» debe ser una lista de nombres de perfiles"
  },
  "ui": {
   "Tableau de bord": "Panel",
@@ -414,6 +416,8 @@
   "Si l’erreur est « Failed to initialize NVML », recréez le conteneur :": "Si el error es «Failed to initialize NVML», recrea el contenedor:",
   "Enregistrement désactivé : ajoutez": "Guardado desactivado: añade",
   "Vous pouvez déjà préparer et vérifier vos changements.": "Ya puedes preparar y comprobar tus cambios.",
-  "Icône « Deep Learning » par": "Icono «Deep Learning» de"
+  "Icône « Deep Learning » par": "Icono «Deep Learning» de",
+  "Service compose (si plusieurs dans le dossier)": "Servicio compose (si hay varios en la carpeta)",
+  "Profils compose": "Perfiles compose"
  }
 }

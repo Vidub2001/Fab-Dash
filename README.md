@@ -127,7 +127,7 @@ Everything can be set from the ⚙ **Settings** tab; it writes `config.json`, ke
 | `bind`, `port` | `127.0.0.1`, `8095` | listen address and port |
 | `llama_swap.url` | `http://127.0.0.1:8080` | llama-swap address; empty = no LLM block |
 | `llama_swap.config`, `.container`, `.dir` | | `config.yaml` read for model details, container name, compose folder |
-| `services` | `[]` | Docker Compose services: `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`… |
+| `services` | `[]` | Docker Compose services: `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`…; `compose_service` and `compose_profiles` to target one service of a project that holds several |
 | `disks` | `["/"]` | mount points shown in the machine card |
 | `tabs` | llama-swap | embedded web apps: `id`, `name`, `port` + `path` or `url`, `external` |
 | `aux_models` | embed, bge, whisper… | patterns of side models (no buttons) |

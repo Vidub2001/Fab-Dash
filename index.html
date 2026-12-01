@@ -557,9 +557,10 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${fld(`services.${i}.dir`,'Dossier compose','text',{w:'w2',ph:'~/docker/mon-service',title:'Dossier du docker-compose.yml'})}${fld(`services.${i}.port`,'Port','num',{title:'Port du bouton Ouvrir ↗'})}
   ${fld(`services.${i}.health`,'URL de santé','text',{w:'w2',ph:'http://127.0.0.1:8188/',title:'Testée pour savoir si le service est prêt ; vide = conteneur lancé suffit'})}
   ${fld(`services.${i}.note`,'Note')}${fld(`services.${i}.start_timeout`,'Délai démarrage (s)','num',{ph:'300'})}${fld(`services.${i}.gpu`,'GPU (mode exclusif)','bool',{title:'Le service utilise les GPU : il entre dans le mode exclusif'})}</div>
-  <details><summary>Options avancées${['start_cmd','stop_cmd','includes','engines','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
+  <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','engines','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
   ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
   ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
+  ${fld(`services.${i}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.compose_profiles`,'Profils compose','list',{ph:'profil1, profil2'})}
   ${fld(`services.${i}.includes`,'Services pilotés avec lui','list',{ph:'id1, id2'})}${fld(`services.${i}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}
   ${fld(`services.${i}.update_steps`,'Updates : commandes propres (une par ligne)','lines',{w:'w2'})}${fld(`services.${i}.update_repos`,'Updates : dépôts git suivis (un par ligne, relatifs au dossier)','lines',{w:'w2'})}
   ${fld(`services.${i}.update_replace`,'Ces commandes remplacent pull + relance','bool')}${fld(`services.${i}.update_note`,'Updates : note')}

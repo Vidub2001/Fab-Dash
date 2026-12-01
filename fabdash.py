@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fab-dash : tableau de bord web pour une machine d'IA locale (GPU NVIDIA, llama-swap, services Docker Compose).
 
-Un seul fichier, bibliothèque standard uniquement (Python 3.9+). Inspiré de RigUp (MIT).
+Un seul fichier, bibliothèque standard uniquement (Python 3.9+). Inspiré de RigUp (MIT) : https://github.com/guscanales/rigup
 Licence : GPL-3.0-or-later. https://github.com/Vidub2001/Fab-Dash
 
 Vue d'ensemble

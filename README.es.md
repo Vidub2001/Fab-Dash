@@ -180,8 +180,12 @@ Fab-Dash se desarrolla con una ayuda importante de la IA generativa: gran parte 
 
 ## Agradecimientos
 
-Inspirado en RigUp. Construido en torno a [llama-swap](https://github.com/mostlygeek/llama-swap), de mostlygeek.
+Inspirado en [RigUp](https://github.com/guscanales/rigup), de guscanales (MIT). Construido en torno a [llama-swap](https://github.com/mostlygeek/llama-swap), de mostlygeek.
+
+## Créditos
+
+Icono de la aplicación: [«Deep Learning» de Icons8](https://icons8.com/icons/set/deep-learning--style-stickers), usado según la [licencia gratuita de Icons8](https://icons8.com/license) (enlace de atribución).
 
 ## Licencia
 
-Fab-Dash es software libre, publicado bajo la Licencia Pública General de GNU, versión 3 o (a tu elección) cualquier versión posterior: ver [LICENSE](LICENSE).
+Fab-Dash es software libre, publicado bajo la Licencia Pública General de GNU, versión 3 o (a tu elección) cualquier versión posterior: ver [LICENSE](LICENSE). El icono no está cubierto por esta licencia (ver Créditos).

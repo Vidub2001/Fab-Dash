@@ -413,6 +413,7 @@
   "Vérifiez :": "Comprueba:",
   "Si l’erreur est « Failed to initialize NVML », recréez le conteneur :": "Si el error es «Failed to initialize NVML», recrea el contenedor:",
   "Enregistrement désactivé : ajoutez": "Guardado desactivado: añade",
-  "Vous pouvez déjà préparer et vérifier vos changements.": "Ya puedes preparar y comprobar tus cambios."
+  "Vous pouvez déjà préparer et vérifier vos changements.": "Ya puedes preparar y comprobar tus cambios.",
+  "Icône « Deep Learning » par": "Icono «Deep Learning» de"
  }
 }

@@ -439,6 +439,8 @@
   "Fichier <profil>.env dans le dossier du service": "Archivo <perfil>.env en la carpeta del servicio",
   "Service moteur (id)": "Servicio motor (id)",
   "Id d'un service fab-dash ; ou laisser vide et donner un modèle llama-swap": "Id de un servicio fab-dash; o déjalo vacío e indica un modelo de llama-swap",
-  "ou modèle llama-swap": "o modelo de llama-swap"
+  "ou modèle llama-swap": "o modelo de llama-swap",
+  "Menu dans la case": "Menú en la casilla",
+  "facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)": "opcional: variantes (un servicio compose de la carpeta a elegir) o motores (un perfil .env y un servicio o modelo de llama-swap, como CloudCLI)"
  }
 }

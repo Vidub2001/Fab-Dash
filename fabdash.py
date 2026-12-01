@@ -2848,7 +2848,7 @@ class H(BaseHTTPRequestHandler):
             return self.reply(400, {"error": _("« exclusive » doit valoir true ou false")})
         model, sid = body.get("model"), body.get("service")
         svc_bench = path == "/api/bench" and sid is not None
-        if svc_bench and not (sid in SERVICES and SERVICES[sid].get("bench_model")):
+        if svc_bench and not (sid in SERVICES and variant_of(SERVICES[sid]).get("bench_model")):  # variante en cours pour un service à variantes
             return self.reply(400, {"error": _("service inconnu ou sans « bench_model »")})
         if path == "/api/load" or (path == "/api/bench" and not svc_bench):
             ids = model_ids()

@@ -439,6 +439,8 @@
   "Fichier <profil>.env dans le dossier du service": "<profile>.env file in the service folder",
   "Service moteur (id)": "Engine service (id)",
   "Id d'un service fab-dash ; ou laisser vide et donner un modèle llama-swap": "Id of a fab-dash service; or leave empty and give a llama-swap model",
-  "ou modèle llama-swap": "or llama-swap model"
+  "ou modèle llama-swap": "or llama-swap model",
+  "Menu dans la case": "Menu in the tile",
+  "facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)": "optional: variants (one compose service of the folder to choose) or engines (a .env profile and a service or llama-swap model, like CloudCLI)"
  }
 }

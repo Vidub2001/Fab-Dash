@@ -1,0 +1,25 @@
+{
+  "lang": "en",
+  "title": "",
+  "subtitle": "GPU · LLM",
+  "bind": "127.0.0.1",
+  "port": 8095,
+  "llama_swap": {
+    "url": "http://127.0.0.1:8080",
+    "config": "~/docker/llama-swap-config/config.yaml",
+    "container": "llama-swap",
+    "dir": "~/docker/llama-swap"
+  },
+  "disks": ["/"],
+  "services": [
+    {
+      "id": "comfyui", "name": "ComfyUI", "note": "images",
+      "dir": "~/docker/comfyui",
+      "health": "http://127.0.0.1:8188/", "port": 8188,
+      "gpu": true, "start_timeout": 300
+    }
+  ],
+  "tabs": [
+    {"id": "llama-swap", "name": "llama-swap", "port": 8080, "path": "/ui/"}
+  ]
+}

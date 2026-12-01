@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>fab-dash</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='7' rx='1.5' fill='%237DF9FF'/%3E%3Crect x='9' width='7' height='7' rx='1.5' fill='%23e8ebee' opacity='.5'/%3E%3Crect y='9' width='7' height='7' rx='1.5' fill='%23e8ebee' opacity='.5'/%3E%3Crect x='9' y='9' width='7' height='7' rx='1.5' fill='%23e8ebee' opacity='.8'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0b0d;--bg2:#0f1115;--ink:#e8ebee;--dim:#a0a6ad;--mute:#6b7078;--line:rgba(232,235,238,.09);--line2:rgba(232,235,238,.18);
+--card:rgba(255,255,255,.025);--hi:rgba(255,255,255,.045);--accent:#7DF9FF;--ok:#5BE59B;--bad:#FF6B6B;--warn:#F5C451;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--pad:clamp(16px,2vw,32px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-size:13.3px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.dim{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px var(--pad);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;display:flex;align-items:center;gap:10px}.brand b{color:var(--accent);font-weight:600}
+/* Nom + sous-titre (toutes présentations ; le sous-titre vient de config.json, masqué s'il est vide) */
+.brand{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center}
+.brand img{grid-row:1/3}.brand #host{align-self:end}
+.brand::after{content:attr(data-sub);grid-column:2;align-self:start;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.brand[data-sub=""]::after,.brand:not([data-sub])::after{display:none}.brand[data-sub=""] #host,.brand:not([data-sub]) #host{align-self:center}
+.tabs .tabext{padding:7px 18px;border-radius:999px;font-size:15.4px;color:var(--dim);text-decoration:none;transition:.2s}.tabs .tabext:hover{color:var(--ink)}
+/* Sélecteur de présentation (Classique / Néon), à gauche de la date */
+.navr{display:flex;align-items:center;gap:8px}
+@media(max-width:2199px){nav{column-gap:12px}nav .tabs button,nav .tabs .tabext{padding:7px 11px}}
+/* écrans de 1999 px et moins (ex. 1920 avec une barre latérale, 1866) : bandeau sur une ligne */
+@media(max-width:1999px){nav{column-gap:8px}nav .tabs button,nav .tabs .tabext{padding:6px 8px!important;font-size:14.3px}html[data-theme^=tech] nav .tabs button,html[data-theme^=tech] nav .tabs .tabext{font-size:12.5px;padding:6px 8px!important}.navr{gap:6px}#clock{padding-left:9px;padding-right:9px}}
+.themesel{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:4px 8px;cursor:pointer}.themesel:hover{color:var(--ink)}.themesel option{background:var(--bg2);color:var(--ink)}
+.themesw{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.themesw button{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:999px;color:var(--dim);transition:.2s}.themesw button:hover{color:var(--ink)}
+.themesw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}.tabs button{padding:7px 18px;border-radius:999px;font-size:15.4px;color:var(--dim);transition:.2s}.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+#view-logs pre{max-height:none;height:calc(100vh - 230px);min-height:320px;font-size:13.8px}
+main{padding:0 var(--pad) 16px;max-width:2560px;margin:0 auto}
+h1{font-size:clamp(31px,4.40vw,57px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:28px 0 12px}
+h1 em{font-style:italic;font-weight:300;color:var(--accent)}
+h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
+.lede{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14.3px}
+.pill.act{cursor:pointer;transition:.25s}.pill.act:hover:not(:disabled){border-color:var(--warn);color:var(--warn)}.pill.act.arm{border-color:var(--warn);color:var(--warn)}.pill:disabled{opacity:.5;cursor:default}
+.led{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px color-mix(in oklab,var(--ok) 70%,transparent);flex:none}
+.led.idle{background:var(--mute);box-shadow:none}.led.load{background:var(--warn);box-shadow:0 0 10px color-mix(in oklab,var(--warn) 70%,transparent)}
+.grid{display:grid;gap:16px}
+.gpus{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.gpus .gpucard{grid-column:1}.gpus .syscard{grid-column:2;grid-row:1/span var(--n,1)}
+.gpus:not(:has(.gpucard)) .syscard{grid-column:1/-1}
+@media(max-width:1100px){.gpus{grid-template-columns:minmax(0,1fr)}.gpus .gpucard,.gpus .syscard{grid-column:auto;grid-row:auto}}
+.io .v{font-family:var(--mono);font-size:12.1px;color:var(--dim);white-space:nowrap}.io .v b{font-weight:500}.io .rd{color:var(--accent)}.io .wr{color:var(--warn)}
+.spark .line.wr{stroke:var(--warn)}
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:8px;vertical-align:middle;box-shadow:0 0 8px var(--bad)}.udot[hidden]{display:none}.udot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.upd{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}@media(max-width:1100px){.upd{grid-template-columns:minmax(0,1fr)}}.upd>.note{grid-column:1/-1}.upd .ug{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px}
+.upd .ug.update{border-color:color-mix(in oklab,var(--bad) 55%,var(--line))}
+.upd .uh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.upd .uh b{font-size:16px;font-weight:500}
+.upd .st{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.upd .st.update{color:var(--bad);border-color:var(--bad)}.upd .st.ok{color:var(--ok);border-color:color-mix(in oklab,var(--ok) 50%,transparent)}.upd .st.error,.upd .st.restart,.upd .st.rebuild{color:var(--warn);border-color:var(--warn)}.upd .st.newer{color:var(--accent);border-color:var(--accent)}.upd .ug.rebuild,.upd .ug.restart{border-color:color-mix(in oklab,var(--warn) 55%,var(--line))}
+.upd .uc{font-family:var(--mono);font-size:12.1px;color:var(--dim);margin-top:6px;display:grid;gap:2px}
+.upd pre{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-height:none;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.upd .us{border-top:1px solid var(--line);padding-top:6px}.upd .us b{display:inline-block;width:12px;text-align:center}.upd .us b.ok{color:var(--ok)}.upd .us b.update,.upd .us b.error{color:var(--bad)}.upd .us b.rebuild{color:var(--warn)}
+.upd .un{font-size:12.7px;color:var(--mute);margin-top:6px}
+/* Onglet Aide : tableaux de choix du modèle, compacts pour tenir sur un écran sans défilement (comme le tableau de bord) */
+.help{padding:12px 18px 14px}.help .panel-head{margin-bottom:4px}
+.help h3{font-size:14.5px;font-weight:600;margin:14px 0 6px}.help h3:first-of-type{margin-top:6px}
+.help .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.help table{width:100%;border-collapse:collapse;font-size:13.2px;line-height:1.35}
+.help th{text-align:left;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--bg2);padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.help td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}.help tr:last-child td{border-bottom:0}
+.help td:first-child{font-weight:500;color:var(--ink);white-space:nowrap}.help td.c1{color:var(--accent);font-weight:500}.help td.c2{color:var(--ink)}.help td.w{color:var(--dim);font-size:12.7px}
+.help td.n{font-family:var(--mono);font-size:12.1px;white-space:nowrap}.help .warn{color:var(--warn)}
+.help .bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}.help p{margin:4px 0;color:var(--dim);font-size:13.2px}.help code{font-family:var(--mono);font-size:.92em}.help td b,.help li b{color:var(--ink);font-weight:600}
+@media(max-width:1100px){.help .bottom{grid-template-columns:minmax(0,1fr)}.help td:first-child{white-space:normal}}
+.help ul{margin:0;padding-left:18px;color:var(--dim);font-size:13.2px;line-height:1.5}.help li+li{margin-top:3px}
+/* Onglet Aide en plein écran (au-delà de 1100 px, comme le tableau de bord) : la page occupe toute la hauteur de la
+   fenêtre ; le tableau « Selon le travail » et ceux du bas s'étirent (lignes plus hautes), la police suit la hauteur. */
+@media(min-width:1101px){
+#view-help:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - var(--navh,57px) - 26px)}
+#view-help>.help{flex:1 1 auto;display:flex;flex-direction:column}
+#helpbody{flex:1 1 auto;display:flex;flex-direction:column}
+#helpbody>div:first-child{flex:1.7 1 auto;display:flex;flex-direction:column}
+#helpbody>.bottom{flex:1 1 auto;align-items:stretch}
+#helpbody>.bottom>div{display:flex;flex-direction:column}
+#helpbody>div:first-child>.tw,#helpbody>.bottom>div>.tw{flex:1 1 auto}
+#helpbody td{vertical-align:middle}
+/* police : taille de base jusqu'à 1000 px de haut, puis +1 px par 100 px de hauteur en plus (plafonnée) */
+.help table,.help ul,.help p{font-size:clamp(14.5px,calc(14.5px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17.6px)}
+.help td.w{font-size:clamp(14px,calc(14px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17px)}.help td.n{font-size:clamp(13.3px,calc(13.3px + min((100vh - 1000px) * .01, (100vw - 1920px) * .01)),16px)}
+.help th{font-size:clamp(12.1px,calc(12.1px + min((100vh - 1000px) * .008, (100vw - 1920px) * .008)),14.3px)}
+.help h3{font-size:clamp(16px,calc(16px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),19.3px)}
+/* police +10 % : espacements resserrés pour tenir sur un écran (cellules, interlignes, marges des titres) */
+.help{padding:8px 18px 10px}.help .panel-head{margin-bottom:0}
+.help table{line-height:1.2}.help td{padding:3px 10px}.help th{padding:4px 10px}
+.help h3{margin:8px 0 4px}.help h3:first-of-type{margin-top:2px}
+.help ul{line-height:1.35}.help li+li{margin-top:1px}
+#helpbody>.bottom ul{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-around}
+}
+/* Cartes GPU et machine compactes : tout le tableau de bord tient sur un écran */
+.cpt{padding:12px 18px}.cpt .panel-head{margin-bottom:4px}.cpt h2{font-size:20px;margin:0}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.cpt .dial{width:clamp(154px,9.35vw,189px)}
+.mrow{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:14px}.mrow>div{min-width:0}.mrow .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpt .num{font-size:21px}.cpt .bar{margin-top:5px}
+.srow{display:grid;grid-template-columns:repeat(var(--s,2),minmax(0,1fr));gap:18px;margin-top:6px}
+.cpt .sl{margin-top:6px}.cpt .spark{height:28px;margin-top:3px}.cpt .cores{height:16px;margin-top:3px}
+.cpt .procs{border:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 22px;min-width:0}.cpt .proc{gap:8px}
+.io{display:grid;gap:6px}
+.sysv{display:flex;flex-direction:column;gap:4px}.sysv .panel-head{margin-bottom:0}.sysv .top{margin:0;gap:22px}.sysv .stack{gap:10px}
+.sysv .spark{height:20px}.sysv .cores{height:30px;margin-top:4px}.sysv .sl{margin-top:2px}.sysv .mrow .num{font-size:20px}
+/* Remplissage de l'écran : le tableau de bord occupe toute la hauteur de la fenêtre ; l'espace libre agrandit
+   les cartes GPU et machine (leurs courbes s'étirent), le reste garde sa taille. */
+@media(min-width:1101px){
+#view-main{display:flex;flex-direction:column;min-height:calc(100vh - var(--navh,57px) - 16px)}#view-main[hidden]{display:none}
+#view-main>.gpus{flex:1 1 auto;grid-auto-rows:1fr}
+.gpucard{display:flex;flex-direction:column}.gpucard>.crow{flex:1 1 auto;align-items:stretch}.gpucard>.crow>.dial{align-self:center}
+.gpucard>.crow>div:last-child{display:flex;flex-direction:column}.gpucard .srow{flex:1 1 auto}
+.gpucard .srow>div{display:flex;flex-direction:column}.gpucard .srow .spark{flex:1 1 auto;min-height:28px}
+.sysv .top>div:last-child{display:flex;flex-direction:column}.sysv .top{flex:1 1 auto;align-items:stretch}.sysv .top>.dial{align-self:center}
+.sysv .top .spark{flex:1 1 0;min-height:20px}.sysv .top .cores{flex:1 1 0;height:auto;min-height:22px}.sysv .ramc{flex:.7 1 auto;display:flex;flex-direction:column}.sysv .ramc .spark{flex:1 1 auto;min-height:20px}
+.sysv .io{flex:2 1 auto}
+}
+/* Carte machine (mise en page verticale) : prend la hauteur des cartes GPU ; les courbes de débit s'étirent */
+.sysv .io{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}.sysv .io>div{flex:1 1 auto;display:flex;flex-direction:column}
+.sysv .io .spark{flex:1 1 0;height:auto;min-height:14px;margin-top:2px}
+.io .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.io .sl{gap:8px}.io .v{overflow:hidden;text-overflow:ellipsis}.io .ft{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px 20px;min-width:0}
+.panel-head{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+.num{font-size:28.6px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}.num small{font-size:.5em;color:var(--mute)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),color-mix(in oklab,var(--accent) 50%,white))}
+.bar.hot i{background:var(--warn)}.bar.crit i{background:var(--bad)}
+.procs{border-top:1px solid var(--line);padding-top:10px;font-size:13.2px;color:var(--dim);display:grid;gap:4px}
+.proc{display:flex;justify-content:space-between;gap:10px}.proc b{font-weight:500;color:var(--ink)}
+.cols{grid-template-columns:minmax(0,1fr)}
+.svcbox,.statbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 10px;min-width:0}
+.statbox{display:flex;flex-direction:column;gap:8px;padding:8px 12px 10px}
+.statbox .lede{flex-wrap:nowrap}
+.svcbox h2,.statbox h2{font-size:14.3px;font-family:var(--mono);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin:0 0 6px 2px}
+.svcbox .rows{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.svcbox .row{padding:5px 8px;border-radius:10px;gap:8px}.svcbox .name{font-size:14.3px}.svcbox .sub{font-size:11.6px;margin-top:1px}.svcbox .btn{padding:3px 10px;font-size:12.7px}
+.eng{margin-left:8px;max-width:9em;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.7px;padding:1px 4px;cursor:pointer}.eng:disabled{opacity:.5;cursor:default}
+#models{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
+@media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
+#models .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub{margin-top:1px}#models .btn{padding:3px 10px}
+#llm{padding:12px 18px}#llm .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
+#models .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#models .acts{justify-content:flex-start}
+.panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);transition:.25s}
+.row.on{border-color:var(--accent);background:color-mix(in oklab,var(--accent) 7%,var(--bg2))}
+.name{display:flex;align-items:center;gap:8px;font-weight:500;font-size:16.5px;min-width:0}.name span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-family:var(--mono);font-size:12.8px;color:var(--mute);margin-top:4px;padding-left:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.btn{font-size:12.7px;padding:6px 11px;border:1px solid var(--line2);border-radius:999px;transition:.25s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.btn.arm{border-color:var(--warn);color:var(--warn)}.btn:disabled{opacity:.4;cursor:default}
+.badge{font-family:var(--mono);font-size:10.9px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line2);border-radius:999px;color:var(--dim);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:color-mix(in oklab,var(--ok) 40%,transparent)}.badge.warn{color:var(--warn);border-color:color-mix(in oklab,var(--warn) 40%,transparent)}.badge.acc{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 40%,transparent)}
+.busy{color:var(--warn);font-family:var(--mono);font-size:13.3px}
+.excl{display:flex;align-items:center;gap:8px;font-size:13.2px;color:var(--dim);margin:0 0 12px;cursor:pointer}
+.excl input{accent-color:var(--accent)}
+.lsbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 10px}
+.fframe{display:block;width:100%;height:calc(100vh - 140px);min-height:420px;border:1px solid var(--line);border-radius:18px;background:var(--bg2)}
+.h2row{display:flex;align-items:center;gap:12px}.h2row .btn{padding:3px 10px}
+.logbar{display:flex;gap:6px;flex-wrap:wrap}.logbar .btn.sel{border-color:var(--accent);color:var(--accent)}
+pre{margin:12px 0 0;font-family:var(--mono);font-size:13.2px;line-height:1.6;color:var(--dim);white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
+.err{color:var(--bad)}
+.spark{display:block;width:100%;height:38px;margin-top:10px}.spark .fill{fill:color-mix(in oklab,var(--c,var(--accent)) 14%,transparent)}.spark .line{fill:none;stroke:var(--c,var(--accent));stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spark.ok{--c:var(--ok)}.spark.warn{--c:var(--warn)}
+.sl{display:flex;justify-content:space-between;margin-top:12px}
+.cores{display:flex;gap:2px;align-items:flex-end;height:34px;margin-top:10px}.cores i{flex:1;background:color-mix(in oklab,var(--accent) 14%,transparent);border:1.5px solid var(--accent);border-bottom:0;box-sizing:border-box;border-radius:1px 1px 0 0;min-height:2px;transition:height .5s}
+/* Icône d'attente animée (bouton Rafraîchir de l'onglet Updates) */
+.spin{display:inline-block;width:.9em;height:.9em;margin-right:.45em;vertical-align:-.12em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;margin-bottom:6px}
+.stack{display:grid;gap:12px}.stack .num{font-size:24.2px}
+.dial{display:block;width:clamp(168px,10.9vw,228px);height:auto;flex:none}
+.dial .zn{stroke:var(--card);stroke-width:1.2;stroke-linejoin:round}
+.dial .needle line{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;shape-rendering:geometricPrecision}.dial .hub{fill:var(--bg2);stroke:var(--ink);stroke-width:2}
+.dial .tl{font-family:var(--sans);font-size:6.5px;fill:var(--dim)}
+.dial text{font-family:var(--sans);fill:var(--ink);text-anchor:middle}
+.dial .big{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.dial .lbl{font-family:var(--mono);font-size:6px;letter-spacing:.08em;fill:var(--dim);text-transform:uppercase}
+.headrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:16px;margin:10px 0 10px}.headrow .lede{margin:0}
+@media(max-width:1100px){.headrow{grid-template-columns:minmax(0,1fr)}.statbox .lede{flex-wrap:wrap}}.headrow h1{font-size:clamp(16px,1.65vw,21px);line-height:1.2;letter-spacing:-.01em;margin:0}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.25}}
+.note.aux[hidden]{display:none}.note.aux{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.auxm{display:inline-flex;align-items:center;gap:6px;color:var(--dim)}
+.note{font-size:13.2px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+/* Onglet Paramètres (toutes présentations : n'utilise que les variables de couleur du thème actif) */
+.gear{font-size:14px;padding:5px 10px}.gear[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+#view-settings .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:1100px){#view-settings .set{grid-template-columns:minmax(0,1fr)}}
+#view-settings .set>.full{grid-column:1/-1}
+#view-settings .sec{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px;min-width:0}
+#view-settings .sec>h3{font-size:14px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#view-settings .sec>h3 .acts{margin-left:auto}
+#view-settings .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px}
+#view-settings label.fl{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--dim);min-width:0}
+#view-settings label.fl.w2{grid-column:span 2}#view-settings label.fl.wf{grid-column:1/-1}
+#view-settings label.ck{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding-top:16px}
+#view-settings input[type=text],#view-settings input[type=number],#view-settings input[type=password],#view-settings textarea{
+  font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+#view-settings textarea{min-height:64px;resize:vertical}
+#view-settings select[data-k]{font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:5px 6px;width:100%}
+#view-settings input:focus,#view-settings textarea:focus{outline:none;border-color:var(--accent)}
+#view-settings input.bad,#view-settings textarea.bad{border-color:var(--bad)}
+#view-settings .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--card)}
+#view-settings .item .ih{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#view-settings .item .ih b{font-size:14px;font-weight:500}#view-settings .item .ih .acts{margin-left:auto;display:flex;gap:4px}
+#view-settings details{margin-top:8px}#view-settings summary{cursor:pointer;font-size:12px;color:var(--dim)}
+#view-settings details .f{margin-top:8px}
+#view-settings .hint{font-size:11.5px;color:var(--mute);margin:4px 0 0;line-height:1.45}
+#view-settings .rst{color:var(--warn);font-size:10.5px;margin-left:4px}
+#view-settings .found{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#view-settings .found .pill{font-size:12px;padding:4px 10px;gap:8px}
+#view-settings .savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;
+  padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg2);box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+#view-settings .savebar input[type=password]{width:220px}
+#view-settings .savebar .msg{font-size:13px}#view-settings .savebar .msg.ok{color:var(--ok)}#view-settings .savebar .msg.err{color:var(--bad)}
+#view-settings .savebar .dirty{color:var(--warn);font-size:12.5px}
+#view-settings .warnbox{border:1px solid var(--warn);color:var(--ink);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px;background:color-mix(in oklab,var(--warn) 8%,transparent)}
+#view-settings #cfgjson{min-height:60vh;font-size:12.5px}
+#view-settings .lrow{display:grid;gap:8px 10px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+#view-settings .drow{grid-template-columns:minmax(0,2fr) auto}#view-settings .drow:has(label+label){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+#view-settings .trow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 90px minmax(0,.8fr) minmax(0,2fr) auto auto}
+#view-settings .lrow label.ck{padding:0 0 7px}#view-settings .lrow .acts{display:flex;gap:4px;padding-bottom:2px}
+@media(max-width:1100px){#view-settings .trow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* libellés sur une ligne (texte complet en info-bulle), champs alignés par le bas */
+#view-settings .f{align-items:end}
+#view-settings label.fl>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-settings label.ck{padding:0 0 7px;white-space:nowrap}
+#view-settings .f{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#view-settings .f.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1300px){#view-settings .f.g4{grid-template-columns:repeat(2,minmax(0,1fr))}#view-settings .f.g4 .w2{grid-column:1/-1}}
+#view-settings .rst{font-size:12px}
+</style>
+<style id="theme-neon">
+/* Thème « néon » (inspiré d'Arclume) : uniquement de l'habillage, aucun bouton ni comportement modifié.
+   Chaque bloc a sa couleur (--k) : bordure lumineuse, dégradé de fond, titres espacés, chiffres en relief. */
+:root{--bg:#050a13;--bg2:#08111d;--card:rgba(10,22,38,.55);--line:rgba(120,170,255,.12);--line2:rgba(120,170,255,.24);
+--ink:#e9f1ff;--dim:#93a4bd;--mute:#5f708a;--accent:#22d3ee;--ok:#34d399;--warn:#fb923c;--bad:#f43f5e}
+html,body{background:radial-gradient(1200px 600px at 15% -10%,rgba(34,211,238,.08),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(139,92,246,.07),transparent 60%),var(--bg) fixed}
+nav{border-bottom:1px solid rgba(34,211,238,.18);box-shadow:0 1px 0 rgba(34,211,238,.06),0 8px 30px -20px rgba(34,211,238,.5)}
+.brand{letter-spacing:.32em;text-transform:uppercase;font-size:15px;font-weight:700;color:#7dd3fc}
+.tabs{background:rgba(8,17,29,.7);border-color:var(--line)}
+.tabs button[aria-selected=true]{background:rgba(34,211,238,.10);color:#a5f3fc;box-shadow:inset 0 0 0 1px rgba(34,211,238,.6),0 0 18px -4px rgba(34,211,238,.7)}
+/* blocs : couleur par rôle */
+.statbox{--k:#22d3ee}.svcbox{--k:#fb923c}.gpus>.gpucard:nth-child(1){--k:#3b82f6}.gpus>.gpucard:nth-child(2){--k:#a78bfa}.syscard{--k:#22d3ee}#llm{--k:#34d399}
+.panel,.svcbox,.statbox{--k2:color-mix(in oklab,var(--k,#22d3ee) 55%,transparent);
+ border:1px solid var(--k2);border-radius:14px;
+ background:linear-gradient(180deg,color-mix(in oklab,var(--k,#22d3ee) 9%,transparent),rgba(6,12,22,.6) 45%),var(--bg2);
+ box-shadow:0 0 0 1px rgba(0,0,0,.4) inset,0 0 26px -12px var(--k,#22d3ee)}
+.gpucard,.syscard,#llm{--accent:var(--k)}
+.panel h2,.svcbox h2,.statbox h2{font-family:var(--mono);font-size:15px!important;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--k,#22d3ee);text-shadow:0 0 14px color-mix(in oklab,var(--k,#22d3ee) 60%,transparent)}
+.panel-head .mono.dim,.panel-head>span.mono{letter-spacing:.14em}
+.num{color:#fff;font-weight:600;text-shadow:0 0 18px color-mix(in oklab,var(--k,#22d3ee) 45%,transparent)}
+.mono{color:#8fa3bf}
+.bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px}
+.bar i{background:linear-gradient(90deg,color-mix(in oklab,var(--k,#22d3ee) 70%,#000),var(--k,#22d3ee));box-shadow:0 0 10px var(--k,#22d3ee)}
+.bar.hot i{background:linear-gradient(90deg,#c2410c,var(--warn));box-shadow:0 0 10px var(--warn)}.bar.crit i{background:linear-gradient(90deg,#9f1239,var(--bad));box-shadow:0 0 10px var(--bad)}
+.spark .line{stroke-width:1.8;filter:drop-shadow(0 0 3px var(--c,var(--accent)))}.spark .fill{fill:color-mix(in oklab,var(--c,var(--accent)) 22%,transparent)}
+/* Barres par thread : même rendu que les courbes (aplat translucide + trait lumineux en haut), sans dégradé */
+.cores i{position:relative;background:color-mix(in oklab,var(--k,#22d3ee) 22%,transparent);border:0;box-shadow:none;opacity:1}
+/* contour haut + côtés seulement (pas de bas, comme l'aplat de la courbe), halo néon identique au trait de la courbe */
+.cores i::before{content:"";position:absolute;inset:0;border:1.6px solid var(--k,#22d3ee);border-bottom:0;filter:drop-shadow(0 0 3px var(--k,#22d3ee));pointer-events:none}
+/* Jauges de charge (GPU, CPU) : zones aux couleurs du thème (vert des courbes mémoire, orange, rouge), sans halo ; aiguille
+   à halo blanc, chiffre éclairé par la couleur du bloc (--k), moyeu cerclé de la même couleur. Les couleurs en ligne des zones sont remplacées. */
+.dial{overflow:visible}
+.dial .zn{stroke:rgba(5,10,19,.9);stroke-width:1.4}
+.dial path.zn:nth-of-type(1){fill:color-mix(in oklab,var(--ok) 82%,transparent)!important}
+.dial path.zn:nth-of-type(2){fill:color-mix(in oklab,var(--warn) 85%,transparent)!important}
+.dial path.zn:nth-of-type(3){fill:color-mix(in oklab,var(--bad) 88%,transparent)!important}
+.dial .needle line{stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(255,255,255,.6))}
+.dial .hub{fill:#050a13;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(255,255,255,.6))}
+.dial .big{fill:#fff;filter:drop-shadow(0 0 6px color-mix(in oklab,var(--k,#22d3ee) 80%,transparent))}
+.dial .lbl{fill:color-mix(in oklab,var(--k,#22d3ee) 60%,#8fa3bf)}
+.dial .tl{fill:#6f86a3}
+/* lignes services et modèles */
+.row{background:rgba(6,14,26,.75);border-color:var(--line)}
+.row.on{border-color:var(--k,#22d3ee);background:linear-gradient(90deg,color-mix(in oklab,var(--k,#22d3ee) 14%,transparent),rgba(6,14,26,.75));box-shadow:0 0 16px -6px var(--k,#22d3ee)}
+.btn{border-color:var(--line2);background:rgba(255,255,255,.02)}
+.btn:hover:not(:disabled){border-color:var(--k,#22d3ee);color:var(--k,#22d3ee);box-shadow:0 0 12px -4px var(--k,#22d3ee)}
+.pill{border-color:var(--line2);background:rgba(8,17,29,.8)}
+.badge.acc{color:#a5f3fc;border-color:rgba(34,211,238,.5)}
+.led{box-shadow:0 0 10px var(--ok),0 0 2px var(--ok)}
+.statbox .lede+div,.statbox>div:last-child{font-size:1.02em}
+/* Bandeau du haut : logo dans un écrin lumineux, nom de la machine en dégradé avec un sous-titre, horloge « en direct »,
+   liseré aux couleurs des blocs qui défile lentement sous le bandeau. */
+nav{position:relative;background:radial-gradient(520px 90px at 120px 50%,rgba(34,211,238,.10),transparent 70%),linear-gradient(180deg,rgba(14,30,52,.75),rgba(5,10,19,.4));border-bottom:1px solid rgba(34,211,238,.14)}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#22d3ee,#3b82f6,#a78bfa,#fb923c,#34d399,#22d3ee,transparent);background-size:200% 100%;
+ animation:navscan 14s linear infinite;opacity:.75;filter:drop-shadow(0 0 4px rgba(34,211,238,.6))}
+@keyframes navscan{to{background-position:-200% 0}}
+.brand{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:14px;row-gap:1px;align-items:center;letter-spacing:normal;font-size:inherit}
+.brand img{grid-row:1/3;width:36px;height:36px;padding:3px;border-radius:12px;background:rgba(34,211,238,.06);
+ box-shadow:0 0 0 1px rgba(34,211,238,.45),0 0 22px -4px rgba(34,211,238,.75);box-sizing:content-box}
+.brand #host{align-self:end;font-family:var(--sans);font-size:17px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+ background:linear-gradient(90deg,#a5f3fc,#22d3ee 45%,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 10px rgba(34,211,238,.35))}
+.brand::after{content:attr(data-sub);text-transform:uppercase;align-self:start;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#5b86a8;white-space:nowrap}
+.tabs button:hover{color:#cffafe}
+@media(max-width:2199px){nav .tabs button,nav .tabs .tabext{padding:7px 10px}}
+.themesw{background:rgba(8,17,29,.7)}
+.themesw button[aria-pressed=true]{background:rgba(34,211,238,.10);color:#a5f3fc;box-shadow:inset 0 0 0 1px rgba(34,211,238,.6),0 0 14px -4px rgba(34,211,238,.7)}
+#clock{position:relative;white-space:nowrap;padding:6px 13px;border:1px solid rgba(52,211,153,.35);border-radius:999px;background:rgba(6,20,22,.6);
+ color:#c7f9e4;letter-spacing:.14em;box-shadow:0 0 18px -8px rgba(52,211,153,.8)}
+/* le point de l'onglet Updates pulse seulement en rouge (mise à jour disponible) ; vert : fixe */
+.udot:not(.ok){animation:navlive 2s ease-in-out infinite}
+@keyframes navlive{50%{opacity:.35;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){nav::after,.udot:not(.ok){animation:none}}
+@media(max-width:700px){.brand::after{display:none}.brand #host{font-size:15px;letter-spacing:.2em}}
+</style>
+<style id="theme-tech" disabled>
+/* Thème « Technique » : banc de mesure / instrumentation. Graphite mat, angles vifs, monospace, ambre pour les mesures,
+   grille d'oscilloscope dans les courbes, barres segmentées, repères d'angle sur les blocs. Aucun halo. */
+:root{--bg:#0c0e10;--bg2:#111417;--card:#121519;--ink:#d9dee3;--dim:#8b949e;--mute:#5d666f;--line:#232a31;--line2:#323b44;
+ --accent:#ffb000;--ok:#3ddc84;--warn:#ff8a00;--bad:#ff4d4d;--tc:#4fd1e8;
+ --sans:"JetBrains Mono","IBM Plex Mono","DejaVu Sans Mono",ui-monospace,monospace;--mono:var(--sans)}
+html,body{background:var(--bg) linear-gradient(var(--bg),var(--bg));font-size:14px}
+body{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:24px 24px}
+*{border-radius:0!important}
+nav{border-bottom:1px solid var(--line2);background:#0a0c0e}
+.brand b{color:var(--accent)}
+.tabs,.themesw{background:transparent;border-color:var(--line2);gap:0;padding:0}
+.tabs button,.tabs .tabext{font-size:13px;letter-spacing:.04em;padding:7px 12px;border-right:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#111}
+.themesw button[aria-pressed=true]{background:var(--ink);color:#111}
+#clock{color:var(--accent)}
+.panel,.svcbox,.statbox{position:relative;background:var(--card);border:1px solid var(--line2)}
+.panel::before,.svcbox::before,.statbox::before,.panel::after,.svcbox::after,.statbox::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none}
+.panel::before,.svcbox::before,.statbox::before{top:-1px;left:-1px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}
+.panel::after,.svcbox::after,.statbox::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent)}
+.panel-head{border-bottom:1px dashed var(--line2);padding-bottom:6px}
+.panel h2,.svcbox h2,.statbox h2{font-size:13px!important;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.panel h2::before,.svcbox h2::before,.statbox h2::before{content:"▸ ";color:var(--mute)}
+h1{font-size:30px!important;font-weight:500;letter-spacing:0}h1 em{font-style:normal;color:var(--accent)}
+.num{font-weight:600;color:#f2f4f6;letter-spacing:0}.num small{color:var(--mute)}
+.mono{font-size:11.5px;letter-spacing:.12em}
+.row{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--line2)}
+.row.on{background:color-mix(in oklab,var(--ok) 6%,var(--bg2));border-color:var(--line);border-left-color:var(--ok)}
+.led{width:7px;height:7px;box-shadow:none!important}
+.btn,.pill{border:1px solid var(--line2);background:#0e1114;font-size:12px;letter-spacing:.03em}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.badge{border-color:var(--accent);color:var(--accent)}
+/* barres : segmentées comme un vu-mètre */
+.bar{height:6px;background:repeating-linear-gradient(90deg,#1c2228 0 4px,transparent 4px 6px)}
+.bar i{background:var(--tc);-webkit-mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px)}
+.bar.hot i{background:var(--warn)}.bar.crit i{background:var(--bad)}
+/* courbes : grille d'oscilloscope, trait ambre fin, aplat léger */
+.spark{background-color:#0a0d10;border:1px solid var(--line);
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:10% 25%}
+.spark .line{stroke:var(--c,var(--accent));stroke-width:1.3}
+.spark .fill{fill:color-mix(in oklab,var(--c,var(--accent)) 10%,transparent)}
+.spark.ok{--c:var(--tc)}
+.io .rd{color:var(--accent)}.io .wr{color:var(--tc)}.spark .line.wr{stroke:var(--tc)}
+/* barres par thread : contour ambre, sans bas, sur grille */
+.cores{gap:1px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 25%;border-bottom:1px solid var(--line2)}
+.cores i{background:color-mix(in oklab,var(--accent) 12%,transparent);border:1px solid var(--accent);border-bottom:0;opacity:1}
+/* jauges : zones à plat, aiguille ambre */
+.dial path.zn:nth-of-type(1){fill:#1f3b2c!important}.dial path.zn:nth-of-type(2){fill:#4a3412!important}.dial path.zn:nth-of-type(3){fill:#4d1a1a!important}
+.dial .needle line{stroke:var(--accent);stroke-width:2}
+.dial .hub{fill:var(--bg);stroke:var(--accent)}
+.dial .big{fill:#f2f4f6;font-family:var(--mono)}
+:root{--g-ok:#3ddc84;--g-warn:#ffb000;--g-bad:#ff4d4d;--g-off:#20262d}
+.tdial .big{font-family:var(--mono);font-size:19px;font-weight:700;text-anchor:middle}
+.tdial .lbl{fill:var(--dim);font-family:var(--mono);font-size:6.5px;text-anchor:middle;letter-spacing:.14em;text-transform:uppercase}
+</style>
+<style id="theme-tech-light" disabled>
+/* variante claire : gris « papier » atténué (pas de blanc pur, contraste doux pour les yeux) */
+:root{--bg:#e6e9ec;--bg2:#eceef1;--card:#f1f3f5;--ink:#1f252b;--dim:#4f5963;--mute:#78828c;--line:#d3d8dd;--line2:#bcc3ca;
+ --accent:#b06c00;--ok:#1d8a4b;--warn:#c95f00;--bad:#c23636;--tc:#1a7d93;--g-ok:#2a9d5c;--g-warn:#d29200;--g-bad:#cf4242;--g-off:#d8dce0;color-scheme:light}
+body{background-image:linear-gradient(rgba(0,0,0,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.03) 1px,transparent 1px)}
+nav{background:#eef0f2}
+.num{color:#161b20}
+.spark{background-color:#f4f5f7}
+.bar{background:repeating-linear-gradient(90deg,#d8dce0 0 4px,transparent 4px 6px)}
+.tabs button[aria-selected=true]{color:#fff}
+.btn,.pill{background:#f4f5f7}
+.row{background:#f4f5f7}.row.on{background:#e6f0e9}
+#view-settings input[type=text],#view-settings input[type=number],#view-settings input[type=password],#view-settings textarea,#view-settings select[data-k]{background:#f7f8f9}
+.upd pre{background:#f4f5f7}
+.tdial .big{font-weight:700}
+.themesw button[aria-pressed=true]{background:var(--accent);color:#fff}
+</style>
+<script>try{const t=localStorage.getItem('fabdash.theme')||'neon',d=document;d.documentElement.dataset.theme=t;d.getElementById('theme-neon').disabled=t!=='neon';d.getElementById('theme-tech').disabled=!t.startsWith('tech');d.getElementById('theme-tech-light').disabled=t!=='tech-light'}catch{}</script>
+
+</head>
+<body>
+<nav><span class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAwUklEQVR42u2deZxcVZn3v+ecu1Td2ro7na2zQBYSICwCAQRkiewCir6QAZfRYcZldMbdGVwTdNxedXQERRRccRgCg4CooEjYIQkEs5N9IVun00ttt6rucs77x63qdCBAJwScd/R8Ppcuqju3bp3nnGf5Pb/nOfDX8dfx1/HX8Wcb4n/KgxhjRPN5hj6TAYwQwrzCex3Qff7Xjzlz5khjjNWcsJeaUGmMUcP4O2GMUS93n7/4HdCcSCmEiIe8NyIIgq44jtubzxVJKftc190phOgf8ncK0M9fzcYY1bqfMcYGDg/DsCOKIizLqti2vUkI0ftS9/iLEMDQifJ9f6KU8q1a60uA1xljRjiOgxACrTWNRsNIKXdZlvUE8CvHce4SQhRbq1kIoYfes1wuj3Yc50NxHP+NMWaa67oYY4iiCKBHCDFfa32d53mPtBbCX5Raam3/LVu2dDQajW/UarV+Y4zRWhvf902pVDLFYjFuXaVSydRqNdMajUZjS71e/2TrPk21pADK5fI7gyDY2fw7UywWh95L+75vjDEmCALj+/63d+zYkWmqLPkXsQOMMZYQIurv7z87nU7/yHXdSdVqlTiOIyCZCMNey1EITPJTaGMMruuqVCpFEAQLgyD4h1wutwygVCq9N5fL/bBer9NoNCIhhDQGaYxp3QchhDHGaCGEyOfz0vf9ezzPe5sQIhy6m/5XCqA1+QMDA+/zPO8HxhhRq9UiIYQChNYGx7FwXBulJAKBwRBHmkYjIAxjpBTNW5k4n89bURT1hmF4kRDCcV334VqtFsdxLIQQUmuNm3JwXRuBIIwian6jKQyBMSbM5/P2wMDAPVEUvX/kyJHb/1zqyHqNdH5ULBbfmclkbqjX6zqKIiOltOJYk0o5uCmb7p19rF+3nZ3b+6jXA7xMinHjO5kytYsRIwr4foMgCIVS0iqVSrHneSPiOL4PqAO0Jt8YyOY8NqzfxrI/baDRCJkydRzHHjeVWGuiMEIIYZfL5SiXy128dOnSh4vF4oVz585db4zhtRbCq7oD5s2bp2bPnh1Xq9UTLMt6PIoiK4oiWqs0n8+wYcN2bvvPB3niseX09hSJwxhjErVhOzajx7Zz5tnH8X/+5ixGjW6jXPJRSqK1NrZtCyEEYRi2VjaplMsvfnIvN//sfvzmqldScNrpM/jU595ONusRhREAruuGO3bssNetW/eH88477zyttfhfI4CWqwnIcrm8yPO8YyuVSiylVFobcrk0d93xKN//jzspDVRwvRSxJTFCIBCAQRiDCGMafoOx4zr5+NWzOf2sYykVqyglMU0lL4QQcazJFzLcdst8vvbFm2nvyGOiEBNrrHSK3t0lZp17HF/55vsIGmEiGKWo1WrRk08+KUeNGvWmk08++b6hXtprMeSrOPlO0zV8by6XO7ZSqUTJ5Gty+TQ/u+levjz3F8RhjNOWxbEUx6G4VNhcKWwuweZIFMq2SHdkKfaVufrjN/C7exaQL2SIY41oDgDLUhT7y9x+y4Pk8hkwMZ0nnsKEi98CyqazM88Tj6xk8aI1eF4KYwxaa1KplEin07K7u/sTxhh37ty55rV0TqxXSefHQMMYU6hWq58MgkALIWQcJ2rn/vue4vpr76K9LUfVaI7XgstUmvFSocyevRliWKdjbo3qrHctPEvy9S/9knFdHcw4ZjK+X0dKidaGdNpm86ZudveVkToiO3k609/1biwPpLLYfPftaARrV2/l1DcchTFgjEEpJQGq1epJQOGaa67Z1TTI/9/tANGa/OXLlzu1Wu2f6vX6AqXUpHq9LkBI27bo7S3yg2vvIu06+MZwNjYftTzGCUnNGCo0L2MIDEwTFlfbGY7TkoYl0WHMdf9xZ9MzkoNupjHJLlBCgJSENZ+w4hMH0CgOIIUEY7Ad1YSG9gytNXEc5++///7Rr7V7Lg+Wyml6EHGlUjl/6tSpC1Kp1LVSyumNRsMIIYTWmnTa5ff3LmLr5l2QcjgMyTutFEHTlZHPuwTgYxDAVXaaURrsbIrlSzbw2CNLyWRS6EQVEQQhEyaOZOLEkQQRBLt2sOx7/87Sa6+j+/FHkI6L49gc87qpBEGEEAIhBHEci1qtZizLEqVSKQNw2223/f8jgGYQY5rb+Kuu696rlHpdqVSK6vW6FkKKONZIKRESHn94OZZtYbTmYulgIYhe4kEUEAAFIblAOjRMEq09Mn/pC1ax41hc9Y8XAdAIDbVt2yguXwJAz+4BLrviTI448hBqtYBko0iq1SrVahWlFH+OYEwehMnXPT09uXq9fo/neVf7vq+r1aoWQlhaG2lZkkJbBttWLHxiFZvW70C6FqMQTBUWDQxqGA8ZGMMMadNmBNKxWL9uG+VyDWUlXyGZzAavP3UG//c772fioaNBWciURyrt8uFPXMb7P3QJvt9oBXXYts2OHTtMGIbCGBN3dHT0A6xYscL8jxdACxo2xmQ8z7snlUq9qVQqhUIImQREhkIhQ7ni84uf/J4P/v2/c/VHf0BQC0BKCoAHDGfJCSAG8gjaEBglKBd9KpUaSilakIOUgnLJ5w1nHMcHP/wWgiDEr/ic9cZj+fv3vZl6PRz8W6UUAwMDbNiwwTiOY1zX3XnmmWfuBmh6Qi3VKl4OBn/NBTAETtaVSuU2z/POKJVKoZTC1lpjWRbpdIo7bnuYD7z7W1z3rTtYu3obkZJUBPhGMwUL1QJ7hjkUpum2CeJYE8cvdNelFIRRoxXxDr4f62CIwTZIKenp6aFUKpl0Oi3a2truBgbmz59vAaqlWltXM5dgzZkz56C67gfqhkohRFwsFr+YzWYvbE1+HGlSaYdKpc4XP/sT/viHxWQ8l1R7BrRmIpLDhc0UIZghbRqY/VsBgr08GGPM4DX0vX25kEPfa0XPhx56qPE8T61evXr39OnTvwnIWbNmRUMxrOYi1UKIqLVhD2awZh3A6ldCiNj3/dMty/p8tVqNhBAJrpN26O0tcfXHb+DZ5Ztp68hRjWOOigXnW2mmC4uMEGgDDQyvVNFalsKyrCZ0IQaNsaUslFJ7TbgUyVdNHIJBD4jx48ebrq6uQGsdNr/XIVLKK7XW51ar1UO01pZSKqrX6+ullH8Iw/C/hBBbD1Y+wToA1WOMMW65XP6ebdvEcSwAYdsW1UqDT3/8h6xd+Ry5jhxxFPO3yuWNykEZQb3p3x8c/9dQKvk4tkUYxXsJIIojKtU96GcQRFQqCXyRy3n4fp0wjJBSimq1qguFQlelUrmjVCr9Wkr5cdd1C8YYwjAc/DTHcaYA52mtP+v7/rfuueeerwoh4le6G/bLuMyfP9+aNWtWVKlU3p3JZH5aLBYHsZ1MJsUXrr6J++99ilxHDivU/JOd4hhhU26u9lc66UIYvhr6bDSalAAvm0Y+T92Ypp6PwphaLWh6Owov49LWnuPkU47k0stOp6MjR7Vax7IUcRybVColXNfF932iJIUmmsFlS7gGMEopK5PJUKvV7t69e/cVEydOrL2SfILY3x2wYsUKe+LEiUtTqdS0Wq1mtDayUMhw968e48tf+Dm5jhwmjPmY7XG0UJSavvxBCbWHCMAFarWgqf/3pfNBJigDRhu0MSglaTQCJkwYxRf+7T0cdcwkqtUaUkqayRrdzLAJYwy2baGUJI41YRAh5KAgonw+b9fr9buFEJ9KpVJrDlQIYn91f7lcPjudTt9frVY1IJWS1GoB7/+7b7J7Zz+hY/FO6XKxcBgQB2/y9xZATEpIRo9tR1lqLyP8/O1gSFZwFMVs39qbvA4jcvkM37vxY3SNG0EQhIMqzGiDZStSKZfunX0Ui1Xa2rKMGtNOrdYgbqq7VlJn1apVS3zfP3PmzJnFA7EJ1gEI6wqllEnUrZG5fJp77nyCrZu6cduyHBHDOdKlNIwA60C3rI4NbsbmK996HyNHthE+z+Xc9wKCdau38u1v3MbW53bR11vkphvuYe5XriKuNZqgXpIgKpd9vv1/5/Hk46uo1QK8tMNpZxzNP3zgIrxMqvV5tu/74YgRI47dsGHDzcaYdwkh9lsIcriqRwgRGWNcY8zZQRCIJPgU1GsN/viHxdi2jTaa8y0X6wVw1x79fFCFIcSgR7PndfJJe/LBrd/BCScdzhe/fhWelyKVdlm04Fl2dffR3p4nnXYotGWJwphPf/yH/PetD1MuVgn9GqVilf+6+Y987l9vbBlvMBDHsZ3JZKJ8Pn/xwoULP2qMUbfddtt+mTq5P6u/Xq9PEEJMDIIAY4x0Uw6bNu5k/ZqtiJTNOKM4Qihqz/PvjTbItEN22jhMFMNBhHqHap8oSoC5tJcim03jODY61oN2oq+vyOTJXZx86pE06gGNesAff7+YxU8/y4InVrL0mbX88Pq7WLpkA52dOayUS9v0aSjXYeSoAgueeJZf3/kEmWyKWCf3tSxL2rZttm/f/mEgN3v27Hh/ImdrfwSgtT7C8zxVqVRiY1CObbF29Vb8Sg2Z9zgcSQZJdagAhIAoxsqmyR83mcrabaDNQQd8tTZkc2kq5Tqrnl5LrRYwbvxIDp08hnqtQQsQNMbQ1p4l1gbHsbnx+nsGgzfTfKxCwSMIYqb/3VWMPul17HjsKdb/8ie4rsOiBauYfeVZe2yGMTKdTptqtVpYuHDh8cAf586dK4a74fdXAJObGLxpze2WzTsTDwOYIKx9zqvBIGwLZ0wb6Ykj8ddsR6adRBAHcfIfe2gZ13/3LrZt2402kErZnH3ucXzwI2/FdiziRjgIRbSeP441URQn72twU04CVdg2ufGHIB3IjZ+AUBZCxASNkFjrvTaxZVmx67qW1vpy4I8zZsw46DsAY4ysVqupvYyhMfT1lhBCoIB2AfGLCF4YkJGmcPwU/E27DurkZzIpnnryWT7zyR8ipMRRoKMYoxXz/vNByiWfuV+5ioBwLzc1DDXHnziNMV3tBI0YN2WzavlmNm3Yia1i1vznzxhzyklsf/RxhIkJw4hDJo3BdR3qtWDQ/tRqNYQQdHd3V4wxorkDDq4AhBC6WCx2DN0TRkOjHmGEQAJuk5D8fIhNSElUrRHW6qTHdtB2/BT6Hn8WO5PCaP0KDTFEseanN92HNuA5knTXIXijR7F76TOMHJXngfuf4U1vXslJpxyJ1nuMc6MecNnfnMmZs04gCOo4TooVK9bxj+/5FqEWVDeuYc3qlViORT2EXDbNW972BoJGuFfk3WgkUbfv+5EQwjz11FPimmuuOThGeAiv5/Wu636w6f+rFnXE8xL+pRYQNXXo81izCEsSDlQI+6uJDp55GN5hY4n8OkLKV2CAk2Bp184+tmzeiWNJ7PZOjvjAP3PE+97D+PMuJqo1MAiWLtmAZcm9YgYhBDW/QRgFVCs1+vr6mT59Al/4t3eTzaYoV0NqMZSqIW1tHnO+/B6mThtHvd4YXP1RFHHUUUeJ0047jZkzZx4OMHPmzHC4lEdrmNhPp+/7tyqlsvV6XUspRSujVKsHWEIQG0Mfep82QEiBCQ3Fp9bhvOkEQDP6/OPp1k9TW78T5bkvdGn2YwckCfZE8kJKlG0hJFi2QytONtrs0yxKKVBKIqVEqiSpM+uc4zl8xqE88ehydvcUGTW6nVPeMINRo9upVuqDuehBmFwplc/n9ciRI9/i+/7v+/r6rhRC9A4HJ3o5FdSCnb+Tz+cnFovFSClpRZGmUMjyw+/fzQO/f5pMzqM/jrCsfXv7xiQTYIRBByEIiZCCURfNpP+xVVSWbEqwIsfaL0EIIQjCmFGj2xk3rpOVxc0Eu7tZ9aPryXR10b3gCZy0ix/4HHHUIcRa0yRBvPgXloJKpcaIEXkuu+KsQZpkzW9QrdQGA7ahjyilQGstwzDUhULh3I6Ojj9Uq9WLhRDb58yZI6+55hq93wJoSa9Wq82yLOsd5XIlkrI5+W0Z7vzvR7jx+t9QyHtU4piLlcuJ0qb2fL0mBLoRkj9hMp1nHZ3AA1pjBJhY03nGUXgTR9G/aC3B9j7AIB172G6q0RrXdXjHe87h6o/9kFApiqtX0L98Cbbn0dNf5oxZx3DqaTPwK3Xa2rMvr5elJAwjGo1wr0luUWAymXSizpq/86t1okijlJTFYjHK5/PHlUqlx9euXfv26dOnP/5SOJH10hrIiHK5/G+O42CMFsaA56VYtWIz137rdnLZNFVjuEA5/K1KU3v+6hcCXQ/JTB/LqHNeR31bL9X1Own6K1j5NNkjJ2DnM2QOH4c3bSz153qortxGdd12dKSHFa9JKalUapx+1rF84d/+lhuuu5tKpYGVShNHMedfeBKf+PTs/Y7EhRAoJfbaxUKAl0ki6KcWrKZeD5g8dQxnnXM8uWyaWi1AKdXirh5SqVTuWLFixZlCiNUvJgTrZYC3N6bT6VMrlYpOmMwJm+zab/83DT9A5FKcoBXvUGn8JuQs9vYRkWmbjjOOpn/RWvoeWYEO44R6aAzl5Vtwuzpw2jNIx8LEhqhaawZG+xHOS0GlXOOiN59O58gCn/rIDYS1OqedeQxf+/cPUK36hGHMgZKtEhadwbItvvXVW7nz9kfRTfuj45jbbnmQuV/5OyZP6WoyLoSKoiju6OgYvXz58luNMRcKIXbuCyfap0K87bbbWi8/YlmWEULoONbkcgmrbfGCNbi5NB0RvMtKEe1r8puqJ3NYF/Wtvez+/Z8QUmKlHWTKRnoORDG19TspLlpH/2PP0v/Es/gbuiE+EGMsaAQ1bNtGysTmuCmbKI6HBda92IhjjVKKtrYC/3XzA9xy8wPk8mmyrsSzBG15jw3rd/ClL/wC328M2pg4jlU+nw/T6fSxCxcuvLI58fJld0Bzq8TVanVcMy0njDFKKYlfq3HHvIdxHIuG1rzdchmJpPxiyKeSyJRN/6LVyJSdVFy0ArBm5kS6e/S9aNlfc2BBWstADsWgmsUZBxzk5QsZtj23iztue5jbb3mQjo4cURwy7twLyIyfyKa776QArF29lccfXc4FF51EqegDGsdxlDFGb9u27Uqt9fVCiNrzd4H1IrGBNsacl81m06VSKTLGWJlMiiceW8HqVVuwPJfxWvB6aeO/2OQbg7Qt6tv60OU6Qsl9T6zZ4x4ejNj4YHE6tTZksil+dfvD/Oh7v6a/r0w2n8GEAbkp05j81ktRKYjrddbd/BOEFGzZ1J1QIPc8iwQIguD4rVu3jgfW8rxQSb4Yaqy1Prv12pgku/ToQ8uIo4hQwKnSIoN4WV5PuLv0KjFqxKBnklxi8OcrRfriOGFw33bLfL4y92YaQYRt2wSNEGXb1Ht7KG/aTjAQUly7BmkpjDZks+l9CFIbY4xctmzZiKZ6Fy+pglqJ5nK5PDOKIgFIy5KUSz7Ll25EOQ4ZDUcrm5DXvszSkCyGRhDw2U/diGWrQaZzkp8I9nIR97Wyh0bD+/r/dNrl2VVbuOG6u2lry+L7Dc45/3j6dpd4atEa8hKWX/8dLC9H0LMTlE06bTHz5MNpNILBHEQURdRqNaOUEpVKxXtZN3SIfhohhOhq4v7Ctm02bepm544+sBVjEIySktD8+UrtjTasfXYr2pi9yuGVlHgZ90UmXyOljes6g3yiTCaFknbyu6ToA8e1+c1dC6jVQmwr5uzzjuNLX3s/69Zu4cMf+A49u0p4QUyjWEQj8X2fD3/ibRw2fTyVko9o7sZyuUylUsF1XaSU4XDiAAGYSqUyWkqZi+M4gXIsi507eqlX6xjPZaxQuIDPq1ThMYx9IISkrSOLHMKuE0CsDVEQ7dug5jMsWbKaBU+sIp1OMKzf/PpJpkwbR2dnnlotRCmJX63z7IqNWJYklXb426supF6vMX7iSL57w0f58Q2/ZeXyTURRzMhRbfyf2Wdw/kUnJTBFUj6FZVls3bqVIAikbdvRhAkTdgFcfvnl5uUEgDGmYNs2URRpQEol6NtdblalwAhAGsHBTzIOPyfsZGy+/u33M2JEgTCKMAbSnsOq5ZuZ+5mf7rUz49iQL6R58IE/MffTPwYhcG0FQjL//md4dsUWvnntPzJ+wijCMEo4pdUGOk6SN+0dWeI4Jgxjxk8YxRe/fhW9PUWCIKJjRJ50yqFSqQ3WqVmWRblcZuPGjdp1XeE4zo4TTzyxZ1+ZWblvIxTbe1H5gFqtPqgrU+LPWts8+EwjOguMHNXGyJHJNWpUO21tWZ5PX3Qcxe6eIv/xjdsRQuIqAU4aIyT5XIpt23Zz3bfvGGRNv5SbG9QDquUauZxHZ2cBHWvKJX9w8ltA3eLFi6nVajqTyYhsNnsLTd7psAKxlyRF7Ceh9oAt7TBGGEYvuKIofoGtSKVdFi9aza5dAzgKvEmHcdzVn+WoD30U4WXIZlyWL93Epo3diX14iWRRS7+HYUwQREnULkUTGrcxxrBgwQJ27typXdeVUsq+N77xjd8WQugHH3xweFCE67pBqwCx5YZ6mVTiYxuTYD6vlgYygJWwDniZZE3L22jt1qGvh6ZDpZAM9FWS3R0EdB5zDLnxbegxbeQmTmb3M4vQCEqlKlKJl2WtCiFwHGswl9zqbdHd3c2yZcvo7++PlVKyUCiIqVOnzh0CQ7ysAExTBQ1orZuVagn+M6Izj7Ik2hh6DwKx9sXAfR1FpMa2EVfqREU/CeBekapKJmfMuBEIBFYqxc5HHyEzbjyNvn6Ka1YhbRc3ZTNyZGGQePWSEHgQUKlUkFKaMAx1qVRi586d9PT0GK218jxPZTIZPWXKlC9Pnz79WmOMklLGw/GCDEA2m+0ul8tlpVRea23CKBZjx3aSyaSoRDE7ZIRvhkktH/plhgExCCA9cSTlZVsOCn1FSkG1UueEE6cz9bAu1q7ZSl70suJ73wU0tmvTO1DhbbPPYPyEkVSr9RcVQFJVaVEsFnn44YdJp9OiVXqrlCKfz7dKXx+aMmXKnGnTpj1Es4x5WCnJZiGCAAaALa7rIoQwYRAxZkw7Y8Z1QhCxE9hpNPbLaCETa0wQJVcYJbpVCNiXsZMJeOd2deB2FojKPkKJg7KrYq1Jpx2unvN2uro66C/61IOQWkPTu7vCKafP4AP/fCn1ejgsKEMIYRzHAdhljHlQCPGQMeZXI0aMuOGoo46afcEFF5wzbdq0h5rFHGZ/M2JKCBGVSqWnlVIzAB3HWra1ZTnmdVNYvWIztbTDEhMxRbg0MPsOxoxBZlNY2XTiPQURUb2BrgYJTO3YoESSRhQCHUYIJRkx6xiqa7ZBGCOaevZg7IJarcH06RP5/k2f4Le/fpI1q5/Dti1ed8I0zn/TiVhKEgThXnUFLyGA2HVdKwiCB6+88sq/eTEWyXDIutZLfMj9wLtbRctRFHP6Wcdw5+0PI4En4oBzpY3Fvr0iY8D2UuSPnYQ3eTTSUgSlKmFPGX9DN/767ehagJASHceofIbO81+HlUtRXrEF6dgv6Y0cCFLq+3UKbRn+/v0XEcXxIJ2xUm7WCwx1r4ex+bTW9pw5c2RXV5dqb2/XQwItM1ym9L4E0NJXv69UKmXbtnNRFBnfr4tjXjeZGcdMZvkz69nhuTysQy6Wzj4p6EIKgu4Ben77FM7IAvnjJpM9Yjxuew5v8mjC4yZTXLyOuNog1dVB9vDx2KML9PzuaeJy7aAQt1q++VAhRFHMwEBl0LwYQ9Iip8mMwxiMTlrlIPb2rMQQW9BSRddcc42eN2+emD179gEVach96TdjjMrlcruMMb/1PA8gTgIam8uvOItIa1JS8Js4YJsxpNh3taOwFdK1CXtL9Ny3mJ23P0F9Sw8CsNrSdJ57LKPfchKF10/DHpGl+ORqyks3I1MHOPkGpNrjmjYaAVaT39+6WrygQSZFE/2M46SVTS7nsWHDDrq7+5BS0t6RJZNJEcd7BBKG4UFRjS8biFmW9d1mmY5MwKUaZ7zxWE474xj8ok9FCX4S+ehmTsDsE+tPaIlW2qG+fTfb73yC4uL1CKnQQUwchJgwYvdDy9j94AqkrQ6YnhJGCUMik03huDZLF69j8dNr6ehop1DI0NaWfYkrQ8eIPNu27uLaf//vZKKDkJknH0E67Q4KDqBcLhPHMY7juPDK6oqtFzMyTSPyeKlU+kMulzu3VCrFAqHiWPOhj17K8mUbCGshKy3Bj6M677VShM38gNiHIIwhMbzG0PvQchq9ZTpnHY3UEoRAealELbSIPgegboJGyNiuEZxy2gx+ddujWFaGz/3LjZx7wUza2rPJJL7AyzGDfKK+3jIPP/AMxYEqWmu6xo3gzW99Q7MpyB4mXE9PD1JKXNetA6xcuVIcVAEMNUNKqc8GQXB2qyC6Xgs4dPJYPvWZK/j8v9yEJ10eEREiavC3VoqXaeyZuFmeS3X5ZnQ9ZNSFxyMiTfvxUwl3l6ms2Ix0nQMSQpIPCLnq/RexdMkGNqzdTlanufWXD+yFmOpmyVLLLshBmQvSKYegEZHNpvjcF99NZ2eeajUB2izLor+/n76+PpFOp8lmszubXFBz0FVQKzGTyWQWNRqNH2SzWaW1jixLUSpWOee8E/jwJy8jDCOyQvCgDlhlIlLDyJKhDcpL4a/dzu77lyAsRRyEtJ00DeWlINYHbHTDMKKjI883v/shZp1zHMYkNQMSkRT0GfDSLh3tOTrac7iOBSbBd5QSCGV4/WlHcu2PPsLrTjiMSpOM1RLWli1b8H1fJN25UrcLIcz+sKH3ZwfQzA2r3t7eT/u+/8ZcLnd4uVzWSkk5MFDlyneew5LF63joj8+QzqWR+9HqyGiNyrhUVj2H05Gl7aRpiEKazPTxlBavO2AvSEpBvR7Q2Vngy994L88+u4UN67YPAmfptM0Dv3+GRU8+i5SSSy49hcNnHEK9FuJlXCZP6eKwaePRxlAt+4Msh5bxnT59um5vb5ebN29e/frXv35RqwnsqyKApkdkOjs7S+Vy+fIwDOfbtt0RRZERAhHFEY5jJZ8uwN1fpFQbVMqhf+EaUmPb8SaNIT15NOWlGw+YGdESQhiGBAFMnz6Bo46aBM1aAEs5bNncw2OPLMdWFq8/bQZnnHUCcRwMMuJqfmMw9fn84TiOmDJlip46dWqhVCq9rVAo/GL+/PmWMSY+kKJtaxjbWhtjbCHE8mKxeEM+n/9swpTAklJg2RaiyWyoC7P/EGlTLfQ9+izO2BG4nTlULo0u1/agoi9qUhKffS+XsJkfNoM2IRhs3hfHmrY29tDLRUIrDKOAcrGKVBIpBEKKpq3QTQMt0E2KS7O4m1QqNcbzvJ9XKhUrm83+hKS0db+rJIcLNRpjjJRS7tgbvhF0duaT9sBAvzHI/c0SG4NyLOrd/ZSXb8bKpVGZVDMKFi/pIrgph5TnkEoNudIuuYJHoZBBygRaVkrudQkhBu+slDXIkFZKtmqBB1kOuYJHKuVQKGTwMim0NiilRBAEutmK7cdr1qyZ0/Qa2d/OKsMt0DDNAo2NCTM44b4bAxMPHZ3UXgGbdcyBJMuMMUhLUV6ykfxRh6BSzmDZ077SBUImLucXP/vTBJffq+ZM0N6R4/iZ0zjz7GNJeylq1foQdSJwXWcQpCsWqygpiQeT8smmTGdcHnloGfPvX8xAf4WRo9o578KZHH/iNPwEMZVhGBrHceJCoTD38ccfdy3L+kxzUZuDLoBmomZtrVaLlVIqjmOCIOSwwyeSzXnU45jVIqaEeVmUdJ8RrKUI+ypU1+1IVuFL2IAkAWJ45ul1L4hIRfM/v/v1Aubd8gD/+rl3cMSRh1Ct1BIup9ZMnTYu6UtqW9z7mwVc/JZTyOU86vVEVaVSLt//j19x80/vT2oHROKY3XPX43zoo5fy9nedS6XiI6UUURRJy7LiYrH4L8uWLbtDCPFUq1/qQVNBTTsgXNfdGMfx2iZMrRuNkEMOHcXU6ePQ9ZAdwrBCR6SM2m+3wJBkwkrLNhEMVJBKvawYs1mXXC6915XJJpk7z3PZuG4Hn/jn77F2zVbSzSIQ328w86RpTJg4CoBnV25mztU3sWVTN1Gk8TyX+363kJ/fdB9thQyeq0ilXbJpC89z+f53fsXTi1YPqiNjjPA8j/b2drV69eo5Usr9ioz3p1K+BVP/wbbtw2u1mtbaSNe1OOf8mSxeuIaUFNwXNzjOtvefrtJUQ0FPMak0exEDnLAiNK7nMvdrV9HRkRvCfE7sxsb12/nZTfeyc3sf5ZLPd795O9/+/j8hRALG5fNZ3v9Pl/CZT/yITNbj8UeXs/jptYwe04GyBLt2Fsm3ZYmCkDGzzqXrtJN47t776V28EG3g979bxIknHz60N5FSSplarXbB1q1bT+jq6np6uHC03N9FCtweBAFCCJlkmxq88bzjmTS1C+oBa4XhXl0ni+BA4MHEOxlWUoSJh4xi0pSxTJo8pnmN5dDJY7jw4lP55rUfpKMzj+s6LF2ygWcWr8PzXISASqXGWWcfz6fnvgtjNEEYU/MD1q/bxuqVW6nVG0hjkJ7HxPMvIjd5POMvuBgjLZSU7No10ISvxVD3VNu2ba1evfoIgAcffFAeTC+oFRmLXC73aL1eX5JOp4UQIo6imEIhy7v/4QLqjYCMlNwZBywyIYUDFMJwR6MR0qiHyc/mFTRCenv7GT9+DJe89Q3U6wFxHLNy+SYsK6ExtuoJ3nzpaVz/409w6WWnc+jk0Ywe3c7YrnYsJTFSEteqdD/2EPVdRXY+9hDoEK0N7e1ZLFsNwhnN5k9GCEGpVOp6NbwgmlJVs2bNisrl8jcty/qFMcYolfBGz7twJouefJZf3/EY+c4cPwhrCCWYqSwqxqA5+Cy6oayIoalESyniOGLc+BEJUy2KKZf8vWxK0uCvyqTJY7n682+nXPQpl32yuTS/uftJvvnVWxnRmWPzb+9k2wN/IK5VUZZDrCucdc5xg9T3lhdXqVSai6LhvBpxAACzZs2KjDEym83eVi6Xn8pms60IkFot4KOfupzjTjyMSl8FLMW1sc+dcR0FZJq+t25erza3qNUbeugn6efRXKSS1OsBxYEkCGvvyGHbNm+bfQaXXHoKu3tKNBqaWrFEPYjp6yvxzvecxxtOP4ZKs1oyyTs06O3tRSmFlNJ/1XbAnoUnGgMDAx8Kw/AxpZKOU3FkhOtafOUb7+Uzn/oRzyxaQ6Ejz6064Bkdc4FymCEsMs3oNzKGgP0j92rTUmkGqcQLykX3TLTBshzclNNCm1FKIKWDMf4LYAua1BWtmxkyLbn6C+/g6GMnM//+ZyiWfDpH5Dn/TSdy9vkzB+uEjdE4jsvmzZsplUqMHDmSVu/R4dNmDmC0WpeVSqV/zeVyX2v2C7WT7rUOQRjw7a/P47d3LyCdsiHlEGvDOAOHS4uJQnGoUIwXclgUd9NcKQMYvhT5DAQBEyeM4voff6zZtG9venkmk+KZxWv53nd+xaYNOxFSUCh4/N17L+RNl5xCrdZ4QRdFpdSQcwgSPyCbTRMEMY1Gg3TaRSm5Fwe0VZEzf/58Uy6XyWQy9dNOO+3U0aNH/+nV8IIGx1lnnRUbY1Q+n/96uVy+NZ/P28aYUMqEWWApxee/+G7mfOXvGN01gvpAFWoNthvD/UTcGNf4UlRlvYmHBV9rkjYIz+qYAWHQQcSkKWPI5TN79Q7V2uBlUixa+Cwf/9B1rF29FYmGMKS/v8rcz/6MW27+I9lselAdtVDO7u5uWvVwLbVVLFZpNJLV7vuNF3BALcvimWeeYWBgQOdyOZHP5x8bNWrUyjlz5gy7fZk8QONnmlC1zOVy76jVanfuEQImjjWVSp0LLz6ZH/zkk3ziM1dw5LGTcATEJZ+MhlDAHXEDYyTSvDieqwEbqKK5N25gNyfgDWcc84LkmZQJa+2G6+4mjjVpR+F0jMSbeCiSmLa2LD+78V42btyJ6zp79Y1YuHAhS5cuFZZlScuy9B71xCAQ18KJkrJdw8KFC9myZYu2LMtIKYNjjz32OiFEMHfu3FfVBgyFqgFMOp2+3Pf9n+fz+SvL5bIGo6UUqlSs4rgWl185i0suPZVNG3eyetVz3PSD3xCXqqyy4Bbj8y7pERhNsA8g0W3Wqt8Y13hOGqQfcNgREzn9rGOpVuqDeH1S2eKwds1WNm/qxrEkzqgxHPXBj2HnPFb//Mf0LX6Kim9Y+sx6Jk8ZS70eDJJq29raWL16ddGyrO5DDjlkWiqVih3Hkc/XkFEUsW3bNlatWkVvb29sWZacMGGC1d7ePnfkyJF3NRnQ0asugCFCEECcyWTeXq1W1zqO83nbtmW5XI6lFELHWhYHKkgpOHTSWI44cjJKSa753E/oaM9xn25Q1oa3Wi6jhUA06w4EgljAVhMzL2ywRMaktcA3hg9++C2kPWewdcBQXd5oJL66iGOc9hGkOrNIB9JjJ2DiJ0Eo6rVgL4pJazFls1ln2rRpH3/66acvS6VS71FKkclktOM4JgxDyuWy6enpEf39/RhjZKFQUMaYWnt7+5eOPvro6+bMmSPPOuus+FU3wvtw+URLIKVS6Q2O43zTdd2ToyiiWq2aJjfSamHy+YLHDd+7m5uu/w1tbVkaSpCL4SgpOVRYeAgqxrDBxCw3MXVLYgcRlWqdT37mCi6/4kyKRX+vvg9JYYSiVKry3nd9I+msLgVjTp+F097Gc/f9DhE0qNYa/Pt1H2LmSYcPtqxsxjj4vo/rusdceumlyxctWvTBXbt2fbZWq42N43jQ5WwVYAghKBQK86dMmfLVQw455A8HvIgPsu9tCSGi+fPnW6eeeup7tNYflFIe5zgO5XJ5SGuwxFO55Zd/5Mbv/4aGX8fxUkSWxIg9LaIFoCJNvVqn0JHlI5+4jAsveT3lUnWfLmjrIJ8fff9uvv/dOxk5so240QBtkoN8epO+EV/79gf2OsjH930eeOABbVmW6OrqOu/UU0+9v/l9xi1ZsmR6tVq9olwuZ+v1epzP57Oe521ub2+/Zdq0aQuFEGbevHnq8ssv169KRmw/VVI0b9481WyAfaMx5sdhGJ7eaDSuUEq9zxjTOu9LVCp13vGuczn++GnccvMfWbRgFaX+CjreU3WvLEluRIHz3zSTK995NodMGjM4+S1PZKgLqpSkWqnxrqvOp1iqctdtjxPFTUmW65x6+lH86+ffsRflUSlFT08P9XpdZLNZUSgUAiEEt956qyOE2AZsAx54iUUnX7PWxfupkvZ6sGq1+gHP866vVCqx1lq2jp7yPBdlWWzd0s3qVc+xfdtu6rUGXibF+ImjmH7ERMZ2dRA0Iur1oHV8FUopoihiwYIFHH300aZQKOgoilSrfjiVdlj6pw0sWbyOMAyZNn0CJ516JAKGdsFFCMFDDz2ki8Wi9Dyv+4ILLjgtnU6vN8bIuXPnMmPGDDF79mx9+eWXy8svv5zZs2ebOXPm0PR0XvEZxa9qlemQs8SUECIol8v/7Hned+v1ehRFkUrOlknyyI7r4LpWE2FMkkqx1gRNkK3VoaoV7DUaDRYsWMDWrVvN5MmTxaxZsyiVSrop+CQm8Fxsu9k1Xcf41cagGkzOtEmzYsUKli1bFhUKBeV53h3nnXfeZfuTUHml41U9yrC5OmISbqkSQly7Y8eOw9va2j5o23YUx7ESItH6YRDSqAcvWB1JTZYY5OU4jkNPTw9PP/00xWIxzmazqru7u9jT0/NwZ2fnJdVqVSc7LEm+GFMfzP0PjX7T6TQbN25k5cqVxrIsIaUUU6ZM+Q6v8bBew8/SzQMRPrJkyRK7vb39vdlslkwmE2utZWIbzAt6urVgAiEE1WqVdevWsX79ehNFkXZdV40YMYJJkyb946hRo27p7+//D8/zPqy1juI4VlonPY6G3suyLLTWrFy5khUrViCEiDKZjF0oFH40efLkJ1/rk1Vf00L3Fm3DsiyeeOKJf929e/e/dHV1dRQKBXK5XOS6rmydjtdCMxuNBsVi0ezYsYPt27dr3/eN67pWJpMhlUqtnDFjxsfHjRt337x589SKFSvMJZdc8svOzs4rUqmUyWQyunlQm2jdq6enhw0bNphdu3ZppZQpFApWPp9/6MwzzzxfCBG81gd6/jlO1B7kzmzatOnIFStWfKZarb4ln89nE3qgaiU4dKPRwPd96vW6NMbgeR6pVApgx8iRI39w8skn3yiE2N7k5LQ+IrdgwYIfd3d3X5TNZlMtb6nRaOhKpYLv+zLJJ2cpFAo4jvO9008//Ytz587dPXfuXPO/6jTVl0qk3HrrrYOGbseOHSevWLHignK5/OZGo3GY1jrXKhVqejsmk8mUlVJPFQqFu0499dRfCSGeG+IG6qHClVKydu3ac7ds2fKBvr6+83zfzzb7NdA8GLqez+cfnDRp0q2HHnroT5t9I/4s5wn/uXptANDsKDhIpzPG2L29vaNXrVo1or+/v61er5PL5bRt271nn312EdjRmuw5c+bIfa3YIedAGtu2CYLg0IceeihXKpU6oigin8/3z5w50y8UCuub/1b8Oc4R/h815syZI+fMmTMsh6DJwxTDUHXDakrLX8feq3fOnDnSGCPnzZunWpcxRjbf3+8jV5rnf8mh92pe4q8z/tfx1/HX8Rc+/h/k8sfCIiAvPgAAAABJRU5ErkJggg==" alt="fab-dash" width="40" height="40" style="display:block"> <span class="mono dim" id="host"></span></span>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="main" aria-selected="true">Tableau de bord</button><button role="tab" data-tab="logs" aria-selected="false">Journaux</button></div>
+<span class="navr"><button class="btn gear" data-tab="settings" title="Paramètres de fab-dash">⚙</button><select class="themesel" id="themesel" title="Présentation de fab-dash (mémorisée dans ce navigateur)" aria-label="Présentation"><option value="classic">Classique</option><option value="neon">Néon</option><option value="tech">Technique · sombre</option><option value="tech-light">Technique · clair</option></select><span class="mono" id="clock"></span></span></nav>
+<main>
+<div id="view-main">
+  <div class="headrow"><section class="statbox"><h2>État GPU</h2><div class="lede" id="lede"></div><h1 id="title">Connexion…</h1></section>
+    <section class="svcbox"><h2>Services</h2><div class="rows" id="services"></div></section></div>
+  <div id="gpualert" hidden style="margin:-4px 0 16px;padding:12px 16px;border:1px solid var(--bad);border-radius:14px;background:color-mix(in oklab,var(--bad) 10%,transparent);font-size:14.3px;line-height:1.55"></div>
+  <div class="err" id="banner" style="margin:-10px 0 16px;font-size:14.3px" hidden></div>
+  <div class="grid gpus" id="gpus"></div>
+  <div class="grid cols">
+    <div class="grid" style="align-content:start">
+      <section class="panel" id="llm" title="tok/s = dernière mesure faite ici (bouton « Bench »). Contexte, split et fichier viennent du config.yaml de llama-swap."><div class="panel-head"><div><div class="h2row"><h2>LLM · llama-swap</h2><a class="btn ls-open" href="#" target="_blank" rel="noopener" hidden>Ouvrir ↗</a></div><div class="mono dim" id="ls-sub"></div></div>
+        <label class="excl" title="Avant de charger un modèle, arrête les services GPU ; avant de démarrer un service, décharge le modèle"><input type="checkbox" id="excl" checked> Mode exclusif · libère les autres GPU</label></div>
+        <div class="rows" id="models"></div>
+        <p class="note aux" id="auxmodels" hidden></p>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="view-logs" hidden>
+  <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>Journaux</h2><div class="logbar" id="logbar"></div></div><pre id="log">…</pre></section>
+</div>
+<div id="view-updates" data-view="updates" hidden>
+  <section class="panel" style="margin-top:14px"><div class="panel-head"><h2>Mises à jour des services</h2><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="mono dim" id="updmeta"></span><button class="btn" data-urefresh title="Relit l'état des images locales et revérifie auprès du registre les seules images mises à jour depuis le relevé">Rafraîchir</button></span></div>
+    <p class="note" style="margin:0 0 12px">Images Docker de tous les conteneurs de la machine, comparées avec leur registre une fois par semaine (automatiquement). Pour les images construites localement : dépôts git, image de base et paquets npm. L'état local est relu à chaque affichage : un service mis à jour repasse « à jour » sans attendre. fab-dash affiche les commandes, il ne les lance pas.</p>
+    <div id="updlist" class="upd"></div></section>
+</div>
+<div id="view-help" data-view="help" hidden>
+  <section class="panel help" style="margin-top:10px"><div class="panel-head"><h2>Aide</h2><span class="mono dim" id="helpdate"></span></div>
+    <div id="helpbody"></div></section>
+</div>
+<div id="view-settings" data-view="settings" hidden>
+  <section class="panel" style="margin-top:14px"><div class="panel-head"><h2>Paramètres</h2><span class="mono dim" id="setmeta"></span></div>
+    <div id="setbody"><p class="dim">Chargement…</p></div><div class="savebar" id="setbar"></div></section>
+</div>
+<div id="frames"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---- Langue : français par défaut ; en anglais ou en espagnol, la page est traduite par expressions
+// (locales/<langue>.json, section « ui ») : textes, title, placeholder et aria-label, y compris ce qui est
+// redessiné ensuite (MutationObserver). Les blocs de code, journaux et champs de saisie ne sont pas touchés.
+const LOCS={fr:'fr-FR',en:'en-GB',es:'es-ES'};
+let LANG='fr',LOC='fr-FR',I18={},I18RE=null;
+const tr=s=>I18RE&&s?s.replace(I18RE,m=>I18[m]??m):s;
+const I18NO='pre,code,textarea,script,style,[data-noi18n]',I18AT=['title','placeholder','aria-label'];
+function trEl(e){if(e.closest('pre,code,[data-noi18n]'))return;for(const a of I18AT){const v=e.getAttribute(a);if(v){const w=tr(v);if(w!==v)e.setAttribute(a,w)}}}
+function trTree(n){
+  if(!I18RE||!n)return;
+  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(I18NO)){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
+  if(n.nodeType!==1)return;trEl(n);if(n.closest(I18NO))return;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:x=>x.nodeType===1&&x.matches(I18NO)?(x.matches('textarea')?(trEl(x),NodeFilter.FILTER_REJECT):NodeFilter.FILTER_REJECT):NodeFilter.FILTER_ACCEPT});
+  for(let x=w.nextNode();x;x=w.nextNode()){if(x.nodeType===3){const v=tr(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v}else trEl(x)}
+}
+new MutationObserver(ms=>{if(!I18RE)return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trTree(m.target);else trEl(m.target)}})
+  .observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18AT});
+async function setLang(l){
+  if(!LOCS[l])l='fr';LANG=l;LOC=LOCS[l];document.documentElement.lang=l;try{localStorage.setItem('fabdash.lang',l)}catch{}
+  I18={};I18RE=null;
+  if(l!=='fr'){try{I18=(await (await fetch('locales/'+l+'.json',{cache:'no-store'})).json()).ui||{}}catch{}
+    const ks=Object.keys(I18).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if(ks.length){I18RE=new RegExp('(?<!\\p{L})(?:'+ks.join('|')+')(?!\\p{L})','gu');trTree(document.body)}}
+  document.documentElement.style.visibility='';
+}
+{let l='fr';try{l=localStorage.getItem('fabdash.lang')||'fr'}catch{}if(l!=='fr')document.documentElement.style.visibility='hidden';setLang(l)}
+
+let S=null,armed=null,armT,note=null,netErr=false,metErr=false,logSrc='dash',logTxt='',tab='main';
+try{const t=localStorage.getItem('fabdash.tab');if(t)tab=t==='ls'?'f:llama-swap':t}catch{}
+// Onglets intégrés (iframes) : liste "tabs" de config.json. Chaque iframe n'est chargée qu'à la 1re ouverture, puis gardée.
+let FT=[],ftKey=null;
+const frameUrl=t=>t.url||`http://${host}:${t.port}${t.path||'/'}`;
+function buildTabs(){
+  const key=JSON.stringify(S.tabs||[]);if(key===ftKey)return;ftKey=key;FT=S.tabs||[];
+  $('#tabs').innerHTML='<button role="tab" data-tab="main">Tableau de bord</button><button role="tab" data-tab="logs">Journaux</button><button role="tab" data-tab="updates" title="Mises à jour des images Docker">Updates<span class="udot" hidden></span></button><button role="tab" data-tab="help" title="Aide de fab-dash">Aide</button>'
+    +FT.map(t=>t.external
+      // onglet « externe » (application qui refuse d'être intégrée) : simple lien vers un nouvel onglet du navigateur
+      ?`<a class="tabext" href="${esc(frameUrl(t))}" target="_blank" rel="noopener" title="Ouvrir ${esc(t.name)} dans un nouvel onglet">${esc(t.name)} ↗</a>`
+      :`<button role="tab" data-tab="f:${esc(t.id)}">${esc(t.name)}</button>`).join('');
+  FT=FT.filter(t=>!t.external);
+  $('#frames').innerHTML=FT.map(t=>`<div class="fview" data-view="f:${esc(t.id)}" hidden><div class="lsbar"><span class="mono dim">${esc(t.name)} · intégré</span><span class="acts"><button class="btn" data-reload="${esc(t.id)}">Recharger</button><a class="btn" href="${esc(frameUrl(t))}" target="_blank" rel="noopener">Ouvrir dans un onglet ↗</a></span></div><iframe class="fframe" data-frame="${esc(t.id)}" title="${esc(t.name)}"></iframe></div>`).join('');
+  setTab(['main','logs','updates','help','settings'].includes(tab)||FT.some(t=>'f:'+t.id===tab)?tab:'main');
+}
+// Onglet Aide : le texte est dans aide.md (à côté d'index.html), servi par fabdash.py et relu à chaque ouverture
+// de l'onglet : le modifier ne demande ni redémarrage ni changement de code. Markdown simple reconnu : « ## titre »,
+// tableaux « | a | b | », listes « - », note « > » (affichée en haut à droite), **gras**, `code`.
+// Mise en page : la 1re section en pleine largeur, les suivantes côte à côte (pour tenir sur un écran).
+const mdInline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function mdTable(lines){
+  const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  const head=cells(lines[0]),rows=lines.slice(2).map(cells);
+  // classe par colonne selon son titre : premier choix en couleur, valeurs chiffrées en police fixe
+  const cls=head.map((h,i)=>i===0?'':/premier choix/i.test(h)?'c1':/second choix/i.test(h)?'c2':/génération|fiab|contexte/i.test(h)?'n':'w');
+  return `<div class="tw"><table><thead><tr>${head.map(h=>`<th>${mdInline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${cls[i]||''}">${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function mdRender(md){
+  const secs=[];let cur=null,note='';const L=md.replace(/\r/g,'').split('\n');
+  for(let k=0;k<L.length;k++){const l=L[k];
+    if(!l.trim())continue;
+    if(/^>\s?/.test(l)){note=l.replace(/^>\s?/,'');continue}
+    if(/^#{1,3}\s/.test(l)){cur={title:l.replace(/^#+\s*/,''),html:''};secs.push(cur);continue}
+    if(!cur){cur={title:'',html:''};secs.push(cur)}
+    if(/^\s*\|/.test(l)){const t=[];while(k<L.length&&/^\s*\|/.test(L[k]))t.push(L[k++]);k--;cur.html+=mdTable(t);continue}
+    if(/^\s*-\s/.test(l)){const t=[];while(k<L.length&&/^\s*-\s/.test(L[k]))t.push(L[k++].replace(/^\s*-\s/,''));k--;cur.html+=`<ul>${t.map(x=>`<li>${mdInline(x)}</li>`).join('')}</ul>`;continue}
+    if(l.trim())cur.html+=`<p>${mdInline(l)}</p>`;
+  }
+  const sec=x=>`<div>${x.title?`<h3>${mdInline(x.title)}</h3>`:''}${x.html}</div>`;
+  return {note,html:(secs[0]?sec(secs[0]):'')+(secs.length>1?`<div class="bottom">${secs.slice(1).map(sec).join('')}</div>`:'')};
+}
+async function renderHelp(){
+  try{const r=await fetch('aide.md',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const {note,html}=mdRender(await r.text());$('#helpdate').textContent=note;$('#helpbody').innerHTML=html;fitHelp()}
+  catch(e){$('#helpbody').innerHTML=`<p class="err">aide.md illisible (${esc(e.message)}) : le fichier doit être à côté d'index.html.</p>`}
+}
+// Plein écran de l'Aide : « height:100% » sur un tableau dans un bloc flexible n'est pas suivi par tous les
+// navigateurs (Firefox). On donne donc à chaque tableau la hauteur en pixels de son cadre : le navigateur répartit
+// alors la place libre entre les lignes. Recalculé à l'affichage et au redimensionnement de la fenêtre.
+function fitHelp(){
+  const tws=[...document.querySelectorAll('#helpbody .tw')];if(!tws.length)return;
+  tws.forEach(w=>{const t=w.querySelector('table');if(t)t.style.height=''});
+  if($('#view-help').hidden||innerWidth<=1100)return;
+  requestAnimationFrame(()=>tws.forEach(w=>{const t=w.querySelector('table');if(t)t.style.height=(w.clientHeight-2)+'px'}));
+}
+function ensureFrame(){
+  if(!tab.startsWith('f:'))return;const id=tab.slice(2),t=FT.find(x=>x.id===id);
+  const f=[...document.querySelectorAll('[data-frame]')].find(x=>x.dataset.frame===id);
+  if(t&&f&&!f.getAttribute('src'))f.src=frameUrl(t);
+}
+// ---- Onglet Paramètres : lit config.json (GET /api/config), le modifie dans des formulaires et l'enregistre
+// (POST /api/config, mot de passe DASH_SETTINGS_PASSWORD). CF = contenu de config.json en cours d'édition ;
+// une clé absente garde la valeur par défaut de fab-dash (affichée dans le champ, copiée dans CF à la 1re modification).
+let cfgLast=['',true],CF=null,CD=null,CE=null,cfgDirty=false,cfgJson=false,cfgInfo={},cfgFound=[],cfgFoundErr='';
+const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+function cfgTop(k){if(CF[k]===undefined)CF[k]=clone(CD[k]);else if(CD[k]&&typeof CD[k]==='object'&&!Array.isArray(CD[k]))CF[k]={...clone(CD[k]),...CF[k]};return CF[k]}
+function cfgGet(path){const p=path.split('.');let o=CF[p[0]]!==undefined?CF[p[0]]:CD[p[0]];
+  if(p.length>1&&o&&!Array.isArray(o)&&typeof o==='object'&&CF[p[0]]!==undefined&&o[p[1]]===undefined&&CD[p[0]])o={...CD[p[0]],...o};
+  for(const k of p.slice(1)){if(o==null)return undefined;o=o[k]}return o}
+function cfgSet(path,v){const p=path.split('.');let o=cfgTop(p[0]);if(p.length===1){if(v===undefined)delete CF[p[0]];else CF[p[0]]=v;return}
+  for(const k of p.slice(1,-1))o=o[k];const last=p[p.length-1];if(v===undefined)delete o[last];else o[last]=v}
+async function loadSettings(force){
+  if(cfgDirty&&!force)return renderSettings();
+  try{const r=await fetch('api/config');if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+    CF=j.config||{};CD=j.defaults;CE=j.effective;cfgInfo=j;cfgDirty=false}
+  catch(e){$('#setbody').innerHTML=`<p class="err">Configuration illisible : ${esc(e.message)}</p>`;return}
+  renderSettings();
+  fetch('api/compose-projects').then(r=>r.json()).then(j=>{cfgFound=j.projects||[];cfgFoundErr=j.error||'';if(!cfgJson)renderSettings()}).catch(()=>{});
+}
+// Champ de formulaire : t = text | num | bool | list (séparé par des virgules) | lines (une valeur par ligne) | json | cmd
+function fld(path,label,t='text',o={}){
+  const v=cfgGet(path),cls=o.w?' '+o.w:'',ph=o.ph?` placeholder="${esc(o.ph)}"`:'',rst=o.rst?'<span class="rst" title="Pris en compte au redémarrage du service">↻</span>':'',tt=o.title?` title="${esc(o.title)}"`:'';
+  if(t==='sel')return `<label class="fl${cls}"${tt}><span>${esc(label)}</span><select data-k="${esc(path)}" data-t="sel" data-noi18n>${(o.opts||[]).map(([v2,l2])=>`<option value="${esc(v2)}" ${v2===v?'selected':''}>${esc(l2)}</option>`).join('')}</select></label>`;
+  if(t==='bool')return `<label class="fl ck${cls}"${tt}><input type="checkbox" data-k="${esc(path)}" data-t="bool" ${v?'checked':''}> ${esc(label)}</label>`;
+  let val=v==null?'':t==='list'?(Array.isArray(v)?v.join(', '):v):t==='lines'?(Array.isArray(v)?v.join('\n'):v):t==='json'?JSON.stringify(v,null,1):t==='cmd'?(Array.isArray(v)?JSON.stringify(v):v):String(v);
+  const inp=(t==='lines'||t==='json')?`<textarea data-k="${esc(path)}" data-t="${t}"${ph}>${esc(val)}</textarea>`
+    :`<input type="${t==='num'?'number':'text'}" data-k="${esc(path)}" data-t="${t}" value="${esc(val)}"${ph}>`;
+  return `<label class="fl${cls}"${tt}><span>${esc(label)}${rst}</span>${inp}</label>`;
+}
+function fieldValue(el){const t=el.dataset.t,raw=el.type==='checkbox'?el.checked:el.value;
+  if(t==='bool'||t==='sel')return raw;const s=String(raw).trim();if(s==='')return undefined;
+  if(t==='num'){const n=Number(s);if(!Number.isInteger(n))throw 0;return n}
+  if(t==='list')return s.split(',').map(x=>x.trim()).filter(Boolean);
+  if(t==='lines')return s.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(t==='json')return JSON.parse(s);
+  if(t==='cmd')return s.startsWith('[')?JSON.parse(s):s;
+  return s}
+const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','text',{title:'Unique, sans espace (sert dans l\'API et les journaux)'})}${fld(`services.${i}.name`,'Nom affiché')}
+  ${fld(`services.${i}.dir`,'Dossier compose','text',{w:'w2',ph:'~/docker/mon-service',title:'Dossier du docker-compose.yml'})}${fld(`services.${i}.port`,'Port','num',{title:'Port du bouton Ouvrir ↗'})}
+  ${fld(`services.${i}.health`,'URL de santé','text',{w:'w2',ph:'http://127.0.0.1:8188/',title:'Testée pour savoir si le service est prêt ; vide = conteneur lancé suffit'})}
+  ${fld(`services.${i}.note`,'Note')}${fld(`services.${i}.start_timeout`,'Délai démarrage (s)','num',{ph:'300'})}${fld(`services.${i}.gpu`,'GPU (mode exclusif)','bool',{title:'Le service utilise les GPU : il entre dans le mode exclusif'})}</div>
+  <details><summary>Options avancées${['start_cmd','stop_cmd','includes','engines','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
+  ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
+  ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
+  ${fld(`services.${i}.includes`,'Services pilotés avec lui','list',{ph:'id1, id2'})}${fld(`services.${i}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}
+  ${fld(`services.${i}.update_steps`,'Updates : commandes propres (une par ligne)','lines',{w:'w2'})}${fld(`services.${i}.update_repos`,'Updates : dépôts git suivis (un par ligne, relatifs au dossier)','lines',{w:'w2'})}
+  ${fld(`services.${i}.update_replace`,'Ces commandes remplacent pull + relance','bool')}${fld(`services.${i}.update_note`,'Updates : note')}
+  ${fld(`services.${i}.build_env`,'Updates : variables du build (JSON)','json',{w:'w2',ph:'{"NOM": "valeur"}'})}${fld(`services.${i}.engines`,'Moteurs au choix (JSON, cas de CloudCLI)','json',{w:'wf'})}
+  </div></details>`;
+const mv=(k,i)=>`<span class="acts"><button class="btn" data-cmv="${k}:${i}:-1" title="Monter">↑</button><button class="btn" data-cmv="${k}:${i}:1" title="Descendre">↓</button><button class="btn" data-cdel="${k}:${i}" title="Supprimer">Supprimer</button></span>`;
+function renderSettings(){
+  if(!CF)return;const b=$('#setbody');
+  $('#setmeta').textContent=cfgInfo.file||'';
+  const warn=(cfgInfo.protected&&!cfgInfo.password_set?`<div class="warnbox">Enregistrement désactivé : ajoutez <code>DASH_SETTINGS_PASSWORD=&lt;mot de passe&gt;</code> dans le fichier <code>.env</code> de fab-dash (ou <code>DASH_SETTINGS_OPEN=1</code> pour enregistrer sans mot de passe), puis <code>sudo systemctl restart fab-dash</code>. Vous pouvez déjà préparer et vérifier vos changements.</div>`:'')
+    +((cfgInfo.pending_restart||[]).length?`<div class="warnbox">En attente d'un redémarrage du service : ${esc(cfgInfo.pending_restart.join(', '))} (<code>sudo systemctl restart fab-dash</code>).</div>`:'');
+  if(cfgJson){b.innerHTML=warn+`<section class="sec full"><h3>config.json (édition directe)</h3><textarea id="cfgjson" spellcheck="false">${esc(JSON.stringify(CF,null,2))}</textarea><p class="hint">Seules les clés présentes ici remplacent les valeurs par défaut de fab-dash.</p></section>`;return renderSaveBar()}
+  const svcs=cfgGet('services')||[],tabs=cfgGet('tabs')||[],disks=cfgGet('disks')||[];
+  const freeProj=cfgFound.filter(p=>!p.known);
+  b.innerHTML=warn+`<div class="set">
+  <section class="sec"><h3>Général</h3><div class="f g4">${fld('lang','Langue','sel',{opts:[['fr','Français'],['en','English'],['es','Español']],title:'Langue de l\'interface et des messages'})}${fld('title','Nom affiché','text',{ph:'nom de la machine',title:'En haut à gauche et dans l\'onglet du navigateur ; vide = nom de la machine'})}${fld('subtitle','Sous-titre','text',{ph:'aucun',title:'Affiché sous le nom'})}${fld('bind','Adresse d\'écoute','text',{rst:1,title:'127.0.0.1 = ce PC seulement ; 0.0.0.0 = réseau local'})}${fld('port','Port','num',{rst:1})}${fld('data_dir','Dossier des données','text',{w:'w2',rst:1})}</div>
+    <h3 style="margin-top:14px">Disques affichés <span class="acts"><button class="btn" data-cadd="disks">+ Disque</button></span></h3>
+    ${disks.map((d,i)=>`<div class="lrow drow">${typeof d==='string'?fld(`disks.${i}`,'Chemin'):fld(`disks.${i}.path`,'Chemin')+fld(`disks.${i}.label`,'Libellé')}${mv('disks',i)}</div>`).join('')}
+    <p class="hint">Utiliser le point de montage (ex. <code>/mnt/data</code> si c'est un disque à part).</p></section>
+  <section class="sec"><h3>llama-swap et bench</h3><div class="f g4">${fld('llama_swap.url','URL de llama-swap (vide = désactivé)','text',{w:'w2'})}${fld('llama_swap.container','Conteneur')}${fld('llama_swap.dir','Dossier compose','text',{title:'Dossier du docker-compose.yml de llama-swap'})}
+    ${fld('llama_swap.config','Fichier config.yaml (lecture des modèles)','text',{w:'wf'})}${fld('aux_models','Modèles annexes','list',{w:'wf',title:'Motifs cherchés dans le nom des modèles, séparés par des virgules (embeddings, audio…)'})}
+    ${fld('bench_prompt','Prompt du bench','text',{w:'w2',ph:'vide = texte par défaut'})}${fld('bench_max_tokens','Bench : tokens','num',{title:'max_tokens demandé (llama-swap peut imposer sa limite)'})}${fld('bench_runs','Bench : essais','num',{title:'Le premier essai sert d\'échauffement, seul le dernier compte'})}</div></section>
+  <section class="sec full"><h3>Services <span class="dim" style="font-weight:400">· ordre d'affichage dans le bloc Services</span><span class="acts"><button class="btn" data-cadd="services">+ Service</button></span></h3>
+    ${freeProj.length?`<div class="hint">Projets Docker Compose présents sur la machine et pas encore déclarés :</div><div class="found">${freeProj.map((p,k)=>`<button class="pill act" data-cfound="${k}" title="${esc(p.dir)} · ${esc(p.containers.join(', '))}">+ ${esc(p.project)}${p.ports.length?' <span class="dim">:'+p.ports.join(', :')+'</span>':''}${p.gpu?' <span class="badge">gpu</span>':''}</button>`).join('')}</div>`:cfgFoundErr?`<p class="hint">Projets Docker non lus : ${esc(cfgFoundErr)}</p>`:''}
+    ${svcs.map((s,i)=>`<div class="item"><div class="ih"><b>${esc(s.name||s.id||'Nouveau service')}</b> <span class="dim mono">${esc(s.dir||'')}</span>${mv('services',i)}</div>${svcFields(i,s)}</div>`).join('')}</section>
+  <section class="sec full"><h3>Onglets intégrés <span class="acts"><button class="btn" data-cadd="tabs">+ Onglet</button></span></h3>
+    ${tabs.map((t,i)=>`<div class="lrow trow">${fld(`tabs.${i}.id`,'Identifiant')}${fld(`tabs.${i}.name`,'Nom de l\'onglet')}${fld(`tabs.${i}.port`,'Port','num',{title:'Port sur l\'hôte utilisé par le navigateur'})}${fld(`tabs.${i}.path`,'Chemin','text',{ph:'/'})}${fld(`tabs.${i}.url`,'ou URL complète','text',{ph:'http://192.168.1.10:8080/'})}${fld(`tabs.${i}.external`,'Nouvel onglet','bool',{title:'Ouvre l\'application dans un nouvel onglet du navigateur (application qui refuse d\'être intégrée)'})}${mv('tabs',i)}</div>`).join('')}
+    <p class="hint">Une application qui refuse l'intégration (onglet vide) : cocher « nouvel onglet », ou la servir par un proxy qui retire X-Frame-Options.</p></section>
+  </div>`;
+  renderSaveBar();
+}
+function renderSaveBar(){
+  $('#setbar').innerHTML=`<button class="btn" data-cjson>${cfgJson?'Formulaires':'Éditer le JSON'}</button><button class="btn" data-creload title="Annule les changements non enregistrés">Recharger</button>
+    <span class="dirty" ${cfgDirty?'':'hidden'}>● modifications non enregistrées</span><span class="msg ${cfgLast[1]?'ok':'err'}" id="setmsg">${esc(cfgLast[0])}</span><span style="margin-left:auto"></span>
+    <button class="btn" data-ccheck>Vérifier</button>${cfgInfo.protected?`<input type="password" id="setpw" placeholder="Mot de passe des paramètres" autocomplete="current-password" ${cfgInfo.password_set?'':'disabled'}>`:''}<button class="btn" data-csave ${cfgInfo.protected&&!cfgInfo.password_set?'disabled':''}>Enregistrer</button>`;
+}
+function cfgMsg(t,ok){cfgLast=[t,!!ok];const m=$('#setmsg');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err')}}
+function cfgFromJson(){if(!cfgJson)return true;try{CF=JSON.parse($('#cfgjson').value);if(!CF||typeof CF!=='object'||Array.isArray(CF))throw new Error('objet attendu');return true}catch(e){cfgMsg('JSON invalide : '+e.message);return false}}
+async function cfgPost(check){
+  if(!cfgFromJson())return;const pw=$('#setpw')?.value||'';
+  if(!check&&cfgInfo.protected&&!pw){cfgMsg('mot de passe requis');$('#setpw')?.focus();return}
+  cfgMsg(check?'Vérification…':'Enregistrement…',true);
+  try{const r=await fetch('api/config',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:JSON.stringify(check?{config:CF,check:true}:{config:CF,password:pw})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return cfgMsg(j.error||'HTTP '+r.status);
+    if(check)return cfgMsg('Configuration valide',true);
+    cfgDirty=false;if($('#setpw'))$('#setpw').value='';await loadSettings(true);
+    cfgMsg('Enregistré et appliqué'+((j.pending_restart||[]).length?' · redémarrage requis pour : '+j.pending_restart.join(', '):''),true);
+    ftKey=null;load();
+  }catch{cfgMsg('fab-dash injoignable')}
+}
+document.addEventListener('input',e=>{const el=e.target.closest('#view-settings [data-k]');if(!el)return;
+  try{cfgSet(el.dataset.k,fieldValue(el));el.classList.remove('bad')}catch{el.classList.add('bad')}
+  cfgDirty=true;const d=document.querySelector('#setbar .dirty');if(d)d.hidden=false});
+document.addEventListener('input',e=>{if(e.target.id==='cfgjson'){cfgDirty=true;const d=document.querySelector('#setbar .dirty');if(d)d.hidden=false}});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#view-settings'))return;
+  const g=(a)=>e.target.closest('['+a+']')?.getAttribute(a);let v;
+  if((v=g('data-cadd'))!=null){const L=cfgTop(v);
+    L.push(v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
+    cfgDirty=true;renderSettings();return}
+  if((v=g('data-cdel'))!=null){const [k,i]=v.split(':');cfgTop(k).splice(+i,1);cfgDirty=true;renderSettings();return}
+  if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgTop(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];cfgDirty=true;renderSettings();return}
+  if((v=g('data-cfound'))!=null){const p=cfgFound.filter(x=>!x.known)[+v];if(!p)return;const L=cfgTop('services');
+    let id=p.project.toLowerCase().replace(/[^a-z0-9_-]+/g,'-');while(L.some(s=>s.id===id))id+='-2';
+    const s={id,name:p.project,dir:p.dir_display};if(p.ports.length){s.port=p.ports[0];s.health=`http://127.0.0.1:${p.ports[0]}/`}if(p.gpu)s.gpu=true;
+    L.push(s);p.known=true;cfgDirty=true;renderSettings();return}
+  if(g('data-cjson')!=null){if(cfgJson&&!cfgFromJson())return;cfgJson=!cfgJson;renderSettings();return}
+  if(g('data-creload')!=null){cfgLast=['',true];cfgDirty=false;cfgJson=false;loadSettings(true);return}
+  if(g('data-ccheck')!=null)return cfgPost(true);
+  if(g('data-csave')!=null)return cfgPost(false);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='setpw')cfgPost(false)});
+function setTab(t){tab=t;try{localStorage.setItem('fabdash.tab',t)}catch{}
+  $('#view-main').hidden=t!=='main';$('#view-logs').hidden=t!=='logs';
+  document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==t);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ensureFrame();
+  if(t==='updates')load();
+  if(t==='help')renderHelp();
+  if(t==='settings')loadSettings();
+  if(t==='logs'){const el=$('#log');load().then(()=>{el.scrollTop=el.scrollHeight})}}
+const host=location.hostname;
+const post=async(path,body)=>{
+  try{
+    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:JSON.stringify(body||{})});
+    note=r.ok?null:((await r.json().catch(()=>({}))).error||'HTTP '+r.status);
+  }catch{note='fab-dash injoignable : action non envoyée'}
+  load();
+};
+// Bandeau : action en cours (+ Annuler), erreur (+ ×), serveur ou métriques injoignables
+function renderBanner(){
+  const b=$('#banner'),parts=[];
+  if(netErr)parts.push('<span class="err">fab-dash injoignable</span> <span class="dim">— nouvel essai automatique…</span>');
+  else if(metErr)parts.push('<span class="err">Métriques indisponibles</span> <span class="dim">— les jauges ne sont plus à jour.</span>');
+  if(!netErr&&S?.busy)parts.push(`<span class="busy">${esc(S.busy)}${S.target?' · '+esc((S.services.find(x=>x.id===S.target)||{}).name||S.target):''} en cours…</span> <button class="btn ${armed==='cancel'?'arm':''}" data-act="cancel">${armed==='cancel'?'Confirmer l’annulation':'Annuler'}</button>`);
+  const msg=note||S?.error;
+  if(msg)parts.push(`<span class="err">ERREUR : ${esc(msg)}</span> <button class="btn" data-dismiss title="Effacer ce message">×</button>`);
+  b.hidden=!parts.length;
+  b.innerHTML=parts.map(p=>`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0">${p}</div>`).join('');
+}
+const btn=(key,label,confirm,extra='',cls='')=>`<button class="btn ${cls} ${armed===key?'arm':''}" data-act="${esc(key)}" ${S?.busy?'disabled':''} ${extra}>${armed===key?confirm:label}</button>`;
+const excl=()=>$('#excl').checked;
+const fmtCtx=n=>n?(n>=1024?Math.round(n/1024)+'K':n):'';
+
+// Jauge demi-cercle : trois zones fixes (vert / orange / rouge, couleurs atténuées) et une aiguille qui pointe la valeur.
+const G_PREV={},G_SWEEP=180,G_CX=60,G_CY=58;
+const G_ZONES=[[0,50,'#73BF69'],[50,85,'#FF9830'],[85,100,'#F2495C']];
+const gPt=(v,r)=>{const a=(-G_SWEEP/2+G_SWEEP*v/100)*Math.PI/180;return [(G_CX+r*Math.sin(a)).toFixed(2),(G_CY-r*Math.cos(a)).toFixed(2)]};
+// Jauge du thème Technique : arc de segments (couleur de la zone de chaque segment), anneau des seuils, valeur au centre.
+function tdial(id,pct,label){
+  const CX=60,CY=60,SW=220,N=44;
+  const pt=(v,r)=>{const a=(-SW/2+SW*v/100)*Math.PI/180;return [(CX+r*Math.sin(a)).toFixed(2),(CY-r*Math.cos(a)).toFixed(2)]};
+  const arc=(a,b,r)=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return `M${x1} ${y1} A${r} ${r} 0 ${SW*(b-a)/100>180?1:0} 1 ${x2} ${y2}`};
+  const zc=v=>v<50?'var(--g-ok)':v<85?'var(--g-warn)':'var(--g-bad)';
+  let seg='';for(let i=0;i<N;i++){const a=i*100/N,b=a+100/N*0.62,on=a+50/N<=pct;
+    seg+=`<path d="${arc(a,b,40)}" stroke="${on?zc(a):'var(--g-off)'}" stroke-width="11" fill="none"/>`}
+  const ring=[[0,50,'var(--g-ok)'],[50,85,'var(--g-warn)'],[85,100,'var(--g-bad)']].map(([a,b,c])=>`<path d="${arc(a+.4,b-.4,50)}" stroke="${c}" stroke-width="2" fill="none"/>`).join('');
+  return `<svg class="dial tdial" viewBox="0 0 120 92" role="img" aria-label="${esc(label)} ${Math.round(pct)} %">${ring}${seg}
+    <text class="big" x="60" y="64" style="fill:${zc(pct)}">${Math.round(pct)}%</text><text class="lbl" x="60" y="78">${esc(label)}</text></svg>`;
+}
+function dial(id,pct,label){
+  pct=Math.max(0,Math.min(100,+pct||0));
+  if((document.documentElement.dataset.theme||'').startsWith('tech'))return tdial(id,pct,label);
+  const R1=50,R0=31,sector=(a,b)=>{const [x1,y1]=gPt(a,R1),[x2,y2]=gPt(b,R1),[x3,y3]=gPt(b,R0),[x4,y4]=gPt(a,R0);
+    return `M${x1} ${y1} A${R1} ${R1} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${R0} ${R0} 0 0 0 ${x4} ${y4}Z`};
+  const zones=G_ZONES.map(([a,b,c])=>`<path class="zn" style="fill:color-mix(in oklab,${c} 62%,var(--card))" d="${sector(a,b)}"/>`).join('');
+  const [nx,ny]=gPt(0,46);
+  const labels=`<text class="tl" x="5" y="61">0</text><text class="tl" x="60" y="5.5">50</text><text class="tl" x="115" y="61">100</text>`;
+  return `<svg class="dial" viewBox="0 0 120 88" data-dial="${pct}" data-id="${id}" role="img" aria-label="${esc(label)} ${Math.round(pct)} %">
+    ${zones}${labels}<g class="needle" transform="rotate(${(G_SWEEP*(G_PREV[id]??0)/100).toFixed(2)} ${G_CX} ${G_CY})"><line x1="${G_CX}" y1="${G_CY}" x2="${nx}" y2="${ny}"/></g>
+    <circle class="hub" cx="${G_CX}" cy="${G_CY}" r="4"/><text class="big" x="60" y="77">${Math.round(pct)}%</text><text class="lbl" x="60" y="86">${esc(label)}</text></svg>`;
+}
+// Aiguille animée par l'attribut SVG transform (rendu vectoriel lissé), et non par une transition CSS
+// qui fait rastériser le groupe pendant l'animation (bords crénelés).
+const G_ANIM={};
+function runDials(){
+  document.querySelectorAll('[data-dial]').forEach(e=>{
+    const id=e.dataset.id,to=+e.dataset.dial,from=G_PREV[id]??0,n=e.querySelector('.needle');G_PREV[id]=to;
+    cancelAnimationFrame(G_ANIM[id]);if(Math.abs(to-from)<.05)return;
+    const t0=performance.now(),ease=x=>1-Math.pow(1-x,3);
+    const step=now=>{const k=Math.min(1,(now-t0)/900),v=from+(to-from)*ease(k);
+      n.setAttribute('transform',`rotate(${(G_SWEEP*v/100).toFixed(2)} ${G_CX} ${G_CY})`);
+      if(k<1)G_ANIM[id]=requestAnimationFrame(step)};
+    G_ANIM[id]=requestAnimationFrame(step);
+  });
+}
+const WIN=120;
+let M=null,H=[],since=0;
+function spark(vals,max,cls='',min=0){
+  if(vals.length<2)return `<svg class="spark ${cls}" viewBox="0 0 300 38" preserveAspectRatio="none"></svg>`;
+  const span=max-min||1,n=vals.length,pts=vals.map((v,i)=>`${((WIN-n+i)/(WIN-1)*300).toFixed(1)},${(36-Math.min(1,Math.max(0,((v||0)-min)/span))*34).toFixed(1)}`);
+  const x0=pts[0].split(',')[0];
+  return `<svg class="spark ${cls}" viewBox="0 0 300 38" preserveAspectRatio="none"><polygon class="fill" points="${x0},38 ${pts.join(' ')} 300,38"/><polyline class="line" points="${pts.join(' ')}"/></svg>`;
+}
+const hg=(i,k)=>H.map(h=>h.g[i]?.[k]);
+// Échelle automatique (VRAM, RAM) : zoom sur l'écart réel de la fenêtre, marge de 15 %, écart minimal minSpan,
+// bornée à [0, total]. Retourne la courbe et le libellé de plage (en Go, div = diviseur vers Go).
+function sparkAuto(vals,total,minSpan,div,cls){
+  const v=vals.filter(x=>x!=null);if(!v.length)return {svg:spark([],1,cls),label:''};
+  let lo=Math.min(...v),hi=Math.max(...v);const mid=(lo+hi)/2,half=Math.max(hi-lo,minSpan)/2*1.15;
+  lo=mid-half;hi=mid+half;if(lo<0){hi-=lo;lo=0}if(hi>total){lo=Math.max(0,lo-(hi-total));hi=total}
+  const f=x=>(x/div).toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1});
+  return {svg:spark(vals,hi,cls,lo),label:`${f(lo)}–${f(hi)} Go`};
+}
+function gpuCard(g,i){
+  const pct=g.total?g.used/g.total:0,hot=g.temp>=80?'crit':g.temp>=70?'hot':'';
+  const pr=(M.procs||{})[g.index]||[];
+  const procs=pr.length?pr.map(p=>`<div class="proc"><span><b>${esc(p.container||p.name)}</b> <span class="dim">${esc(p.container?p.name:'')}</span></span><span>${Math.round(p.mb)} Mo</span></div>`).join('')
+    :'<div class="proc dim">aucun processus</div>';
+  const vr=sparkAuto(hg(i,1),g.total,256,1024,'ok');
+  return `<div class="panel gpucard cpt"><div class="panel-head"><div style="display:flex;align-items:baseline;gap:18px;min-width:0"><h2>GPU ${g.index}</h2><div class="procs">${procs}</div></div><span class="mono dim">${esc(g.name)}</span></div>
+  <div class="crow">${dial('gpu'+g.index,g.util,'Charge GPU')}<div>
+    <div class="mrow" style="--m:3">
+      <div><div class="num">${(g.used/1024).toFixed(1)}<small> / ${Math.round(g.total/1024)} Go</small></div><div class="mono">VRAM</div><div class="bar ${pct>.95?'crit':pct>.85?'hot':''}"><i style="width:${Math.round(pct*100)}%"></i></div></div>
+      <div><div class="num">${g.temp??'—'}<small>°C</small></div><div class="mono">Temp.</div><div class="bar ${hot}"><i style="width:${Math.min(100,(g.temp||0)/90*100)}%"></i></div></div>
+      <div><div class="num">${g.power!=null?Math.round(g.power):'—'}<small> W</small></div><div class="mono">Puissance</div><div class="bar"><i style="width:${g.limit?Math.min(100,g.power/g.limit*100):0}%"></i></div></div>
+    </div>
+    <div class="srow">
+      <div><div class="sl"><span class="mono">Charge · 2 min</span><span class="mono dim">0–100 %</span></div>${spark(hg(i,0),100)}</div>
+      <div><div class="sl"><span class="mono">VRAM · 2 min</span><span class="mono dim">${vr.label}</span></div>${vr.svg}</div>
+    </div>
+  </div></div></div>`;
+}
+// Débits disques et swap : valeur instantanée + courbes lecture (cyan) / écriture (orange) sur 2 min,
+// échelle 0 → maximum de la fenêtre (1 Mo/s au moins).
+const fmtRate=v=>v==null?'—':v>=1000?(v/1024).toLocaleString(LOC,{maximumFractionDigits:1})+' Go/s':v.toLocaleString(LOC,{maximumFractionDigits:v<10?1:0})+' Mo/s';
+function spark2(a,b){
+  const max=Math.max(1,...a.filter(x=>x!=null),...b.filter(x=>x!=null));
+  const one=(vals,cls)=>{if(vals.length<2)return '';const n=vals.length,pts=vals.map((v,i)=>`${((WIN-n+i)/(WIN-1)*300).toFixed(1)},${(36-Math.min(1,(v||0)/max)*34).toFixed(1)}`);
+    return (cls?'':`<polygon class="fill" points="${pts[0].split(',')[0]},38 ${pts.join(' ')} 300,38"/>`)+`<polyline class="line ${cls}" points="${pts.join(' ')}"/>`};
+  return {max,svg:`<svg class="spark" viewBox="0 0 300 38" preserveAspectRatio="none">${one(a,'')}${one(b,'wr')}</svg>`};
+}
+function ioRow(title,cur,a,b,la,lb,sub=''){
+  const sp=spark2(a,b);
+  return `<div style="min-width:0"><div class="sl"><span class="mono t" title="${esc(title)}${sub?' · '+esc(sub):''}">${esc(title)}${sub?` <span class="dim" style="text-transform:none">· ${esc(sub)}</span>`:''}</span>
+    <span class="v"><span class="rd">${la} <b>${fmtRate(cur?.[0])}</b></span> · <span class="wr">${lb} <b>${fmtRate(cur?.[1])}</b></span> <span class="dim">· 0–${fmtRate(sp.max)}</span></span></div>${sp.svg}</div>`;
+}
+function ioBlock(io){
+  if(!io)return '<div class="sl"><span class="mono">Disques · E/S</span><span class="mono dim">mesure en cours…</span></div>';
+  const rows=io.disks.map((d,k)=>ioRow('Disque '+d.label,[d.read,d.write],H.map(h=>h.io?.[k]?.[0]),H.map(h=>h.io?.[k]?.[1]),'▲ lect.','▼ écr.',d.dev)).join('');
+  return `<div class="io">${rows}${ioRow('Swap · échanges',[io.swap_in,io.swap_out],H.map(h=>h.sw?.[0]),H.map(h=>h.sw?.[1]),'▲ entrée','▼ sortie')}</div>`;
+}
+function sysCard(){
+  const n=M.now,m=n.mem||{},cpu=n.cpu,ramPct=m.total?m.used/m.total:0;
+  const dks=S?.disks||[];
+  const ram=sparkAuto(H.map(h=>h.ram),m.total||1,.25,1,'ok');
+  const meter=(num,lbl,pct,cls='',title='',extra='')=>`<div title="${esc(title)}"><div class="num">${num}</div><div class="mono">${lbl}</div><div class="bar ${cls}"><i style="width:${Math.round(Math.min(100,Math.max(0,pct)))}%"></i></div>${extra}</div>`;
+  // Mise en page verticale d'origine, resserrée : la carte prend la hauteur des cartes GPU (colonne de gauche)
+  return `<div class="panel syscard cpt sysv" style="--n:${Math.max(1,n.gpus.length)}"><div class="panel-head"><h2>${esc(S?.host||'Machine')}</h2><span class="mono dim">${esc(n.cpu_model||'CPU')} · ${n.cores.length} threads</span></div>
+  <div class="top">${dial('cpu',cpu,'CPU',true)}<div>
+    <div class="mrow" style="--m:2">
+    ${meter(`${n.cpu_temp!=null?Math.round(n.cpu_temp):'—'}<small>°C</small>`,'Temp. CPU',(n.cpu_temp||0)/95*100,n.cpu_temp>=85?'crit':n.cpu_temp>=75?'hot':'')}
+    ${meter(n.load[0].toFixed(1),'Load',n.load[0]/Math.max(1,n.cores.length)*100,'','Charge moyenne sur 1 minute')}
+    </div>
+    <div class="sl"><span class="mono">CPU · 2 min</span><span class="mono dim">0–100 %</span></div>${spark(H.map(h=>h.cpu),100)}
+    <div class="cores" title="Charge par thread">${n.cores.map(c=>`<i style="height:${Math.max(6,c)}%"></i>`).join('')}</div>
+  </div></div>
+  <div class="mrow" style="--m:${2+dks.length}">
+    ${meter(`${(m.used??0).toFixed(1)}<small> / ${Math.round(m.total||0)} Go</small>`,'RAM',ramPct*100,ramPct>.92?'crit':ramPct>.8?'hot':'')}
+    ${meter(`${(m.swap_used??0).toFixed(1)}<small> / ${Math.round(m.swap_total||0)} Go</small>`,'Swap',m.swap_total?m.swap_used/m.swap_total*100:0)}
+    ${dks.map(dk=>{const u=1-dk.free_gb/dk.total_gb;return meter(`${Math.round(u*100)}<small>% · ${dk.free_gb} Go libres</small>`,`<span class="ell" style="display:block">Disque ${esc(dk.label)}</span>`,u*100,u>.92?'crit':u>.8?'hot':'',`${dk.path} : ${dk.total_gb-dk.free_gb} Go utilisés sur ${dk.total_gb} Go, ${dk.free_gb} Go libres`)}).join('')}
+  </div>
+  <div class="ramc"><div class="sl"><span class="mono">RAM · 2 min</span><span class="mono dim">${ram.label}</span></div>${ram.svg}</div>
+  ${ioBlock(n.io)}</div>`;
+}
+// Alerte : un modèle LLM est chargé mais les GPU sont (quasi) vides -> il tourne probablement sur le CPU.
+let lowSince=0;
+function checkGpuAlert(){
+  const el=$('#gpualert');if(!el||!S||!M)return;
+  const run=(S.ls?.models||[]).filter(m=>m.running&&!m.aux);
+  const used=M.now.gpus.reduce((a,g)=>a+g.used,0)/1024;
+  const bad=run.length&&M.now.gpus.length&&used<1&&!S.busy;
+  if(!bad){lowSince=0;el.hidden=true;return}
+  lowSince=lowSince||Date.now();
+  if(Date.now()-lowSince<20000){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<b style="color:var(--bad)">GPU vides alors qu’un modèle est chargé</b> : « ${esc(run.map(m=>m.name).join(', '))} » est actif mais les GPU n’utilisent que ${used.toFixed(1)} Go de VRAM. Il tourne probablement sur le CPU (lent).<br><span class="dim">Vérifiez : <code>docker exec llama-swap nvidia-smi</code>. Si l’erreur est « Failed to initialize NVML », recréez le conteneur : <code>docker compose up -d --force-recreate</code> dans le dossier de llama-swap.</span>`;
+}
+function renderMetrics(){
+  if(!M)return;
+  checkGpuAlert();
+  const G=M.now.gpus;
+  $('#gpus').innerHTML=G.map(gpuCard).join('')+sysCard();
+  runDials();
+  const sum=$('#gpusum');if(sum)sum.textContent=`${G.length} GPU · ${(G.reduce((a,g)=>a+g.used,0)/1024).toFixed(1)} / ${Math.round(G.reduce((a,g)=>a+g.total,0)/1024)} Go`;
+}
+async function loadMetrics(){
+  try{
+    const r=await fetch('api/metrics?since='+since);if(!r.ok)throw 0;const j=await r.json();
+    for(const h of j.hist){H.push(h);since=Math.max(since,h.t)}
+    if(H.length>WIN)H=H.slice(-WIN);
+    const first=!M;M=j;if(!document.hidden||!H.length)renderMetrics();
+    if(first&&S)render();
+    if(metErr){metErr=false;renderBanner()}
+  }catch{if(!metErr){metErr=true;renderBanner()}}
+}
+
+function modelRow(m){
+  const tag=[m.vision?'<span class="badge acc">vision</span>':'',m.draft?'<span class="badge acc">draft</span>':''].join(' ');
+  const b=m.bench?`${m.bench.tps} tok/s`:'';
+  const meta=[m.file,fmtCtx(m.ctx)&&('ctx '+fmtCtx(m.ctx)),m.split&&('split '+m.split),m.cuda&&('GPU '+m.cuda),b].filter(Boolean).join(' · ');
+  const busy=S.busy&&S.target===m.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const acts=busy||(m.running?btn('unload','Décharger','Confirmer'):btn('load:'+m.id,'Charger','Confirmer le chargement'))+btn('bench:'+m.id,'Bench','Lancer le bench');
+  return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span> ${tag}</div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}</div></div>`;
+}
+
+function svcRow(s){
+  if(s.virtual)return lsRow(s);
+  if(s.engines)return engRow(s);
+  const run=s.state==='running',led=run?(s.healthy?'':'load'):'idle';
+  const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
+  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const acts=busy||(run?(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')+(s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'')
+    :(['absent','erreur'].includes(s.state)||s.can_start===false?'':btn('sstart:'+s.id,'Démarrer',excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer')));
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span> ${s.gpu?'<span class="badge">gpu</span>':''}</div><div class="sub">${esc(st)}${s.bench?' · '+s.bench.tps+' tok/s':''}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+}
+
+// Case CloudCLI : menu des moteurs à côté du nom, moteur actif en sous-titre. Arrêté : « Démarrer » lance le
+// moteur choisi puis CloudCLI. En marche : choisir un autre moteur remplace « Arrêter » par « Basculer ».
+// engSel garde le choix fait dans le menu tant qu'il diffère du moteur actif (la page est redessinée toutes les 4 s).
+const engSel={};
+function engRow(s){
+  if(engSel[s.id]===s.engine)delete engSel[s.id];
+  const choice=engSel[s.id]??s.engine??s.engines[0].id,run=s.state==='running',led=run?(s.healthy?'':'load'):'idle';
+  const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
+  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const sel=`<select class="eng" data-eng="${esc(s.id)}" title="Moteur de Claude Code" ${S.busy?'disabled':''}>${s.engines.map(e=>`<option value="${esc(e.id)}" ${e.id===choice?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`;
+  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const cf=excl()?'Confirmer · libère les GPU':'Confirmer';
+  const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==s.engine?btn('sswitch:'+s.id,'Basculer',cf):btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('sstart:'+s.id,'Démarrer',cf));
+  return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}</div><div class="sub">${esc(st)}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+}
+
+// Case llama-swap : pastille verte dès que llama-swap répond (même sans modèle chargé), case surlignée et
+// bouton Arrêter (= décharger) quand un modèle est chargé, Démarrer (= dernier modèle) sinon.
+function lsRow(s){
+  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a>`:'';
+  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  const acts=busy||((s.loaded?btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'):s.can_start?btn('sstart:'+s.id,'Démarrer',s.down?'Confirmer · relance le conteneur':excl()?'Confirmer · libère les GPU':'Confirmer'):'')+open);
+  return `<div class="row ${s.loaded?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${up?'':'idle'}"></span><span class="t">${esc(s.name)}</span> <span class="badge">gpu</span></div><div class="sub">${esc(s.status)}${s.note?' · '+esc(s.note):''}${s.port?' · :'+s.port:''}</div></div><div class="acts">${acts}</div></div>`;
+}
+function render(){
+  if(!S)return;
+  if(S.lang&&S.lang!==LANG){try{localStorage.setItem('fabdash.lang',S.lang)}catch{}location.reload();return}
+  $('#llm').hidden=!!S.ls?.disabled;
+  $('#host').textContent=S.title||S.host;document.title=S.title||'fab-dash';{const br=document.querySelector('.brand');if(br)br.dataset.sub=S.subtitle||''}
+  const G=M?.now?.gpus||[];
+  const loaded=(S.ls.models||[]).filter(m=>m.running).map(m=>m.name);
+  const svcOn=S.services.filter(s=>s.state==='running'&&s.gpu&&!s.virtual&&!s.engines).map(s=>s.name);  // CloudCLI : compté via son moteur
+  const users=[...loaded,...svcOn];
+  $('#title').innerHTML=S.busy?`${esc(S.busy)} <em>en cours</em>`:users.length?`GPU occupés par <em>${esc(users.join(' + '))}</em>`:'GPU <em>libres</em>';
+  $('#lede').innerHTML=(G.length?`<span class="pill"><span class="led ${users.length?'':'idle'}"></span><span id="gpusum">${G.length} GPU · ${(G.reduce((a,g)=>a+g.used,0)/1024).toFixed(1)} / ${Math.round(G.reduce((a,g)=>a+g.total,0)/1024)} Go</span></span>`:`<span class="pill err">${esc(M?.now?.gpu_error||'nvidia-smi indisponible')}</span>`)
+    +(users.length?` <button class="pill act ${armed==='free'?'arm':''}" data-act="free" ${S.busy?'disabled':''}>${armed==='free'?'Confirmer : tout arrêter':'Libérer les GPU'}</button>`:'');
+  $('#ls-sub').textContent=S.ls.ok?S.ls.url:'';
+  // Bouton « Ouvrir » : entrée "llama-swap" de links (config.json), sinon port de l'URL llama-swap, sur l'hôte du navigateur
+  const lk=(S.links||[]).find(l=>/llama-swap/i.test(l.name)),lsPort=(()=>{try{return new URL(S.ls.url).port||'80'}catch{return ''}})();
+  const lsHref=lk?(lk.url||`http://${host}:${lk.port}${lk.path||'/'}`):lsPort?`http://${host}:${lsPort}/ui/`:'';
+  for(const lo of document.querySelectorAll('.ls-open')){lo.hidden=!lsHref;if(lsHref)lo.href=lsHref}
+  buildTabs();
+  const ud=document.querySelector('[data-tab=updates] .udot');if(ud){ud.hidden=S.updates==null;ud.classList.toggle('ok',S.updates===0);ud.title=S.updates?S.updates+' service(s) à mettre à jour':'Tous les services sont à jour'}
+  $('#models').innerHTML=S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err">${esc(S.ls.error)}</span>`;
+  // Modèles annexes (embeddings, audio) : une ligne d'état, sans boutons (config.json → aux_models)
+  const aux=S.ls.ok?S.ls.models.filter(m=>m.aux):[];$('#auxmodels').hidden=!aux.length;
+  $('#auxmodels').innerHTML='Modèles annexes : '+aux.map(m=>`<span class="auxm" title="${esc([m.file,fmtCtx(m.ctx)&&'ctx '+fmtCtx(m.ctx)].filter(Boolean).join(' · ')||m.id)}"><span class="led ${m.running?'':'idle'}"></span>${esc(m.name)}</span>`).join(' · ');
+  $('#services').style.setProperty('--sc',Math.ceil(S.services.length/2));  // bloc Services sur deux lignes
+  if(!document.activeElement?.matches?.('#services select'))  // menu de moteur ouvert : ne pas le refermer
+    $('#services').innerHTML=S.services.map(svcRow).join('')||'<span class="dim">Aucun service configuré.</span>';
+  const srcs=['dash','llama-swap',...S.services.filter(s=>!s.virtual).map(s=>s.id)];
+  $('#logbar').innerHTML=srcs.map(s=>`<button class="btn ${s===logSrc?'sel':''}" data-log="${esc(s)}">${esc(s==='dash'?'actions':s)}</button>`).join('');
+  const msg=note||S.error;
+  const txt=logSrc==='dash'?(S.log.join('\n')||'Rien pour l’instant.'):logTxt;
+  const el=$('#log'),bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;
+  el.innerHTML=esc(txt)+(msg?`\n\n<span class="err">ERREUR : ${esc(msg)}</span>`:'');
+  if(bottom)el.scrollTop=el.scrollHeight;
+  renderBanner();
+}
+// Onglet « Updates » : un bloc par projet compose (ou conteneur isolé), commandes à copier
+const UST={update:'mise à jour disponible',restart:'à relancer',rebuild:'à reconstruire',ok:'à jour',local:'image locale · non vérifiée',error:'erreur',unknown:'pas encore vérifiée',pinned:'épinglée (digest)',newer:'version datée plus récente'};
+const fmtD=t=>t?new Date(t*1000).toLocaleString(LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+let UPD=null;
+function renderUpdates(u){
+  UPD=u;
+  $('#updmeta').textContent=u.running?'vérification en cours…':u.checked?`dernière vérification : ${fmtD(u.checked)} · prochaine : ${fmtD(u.next)}`:'première vérification dans quelques minutes';
+  if(u.error&&!u.groups.length){$('#updlist').innerHTML=`<span class="err">${esc(u.error)}</span>`;return}
+  $('#updlist').innerHTML=(u.count||!u.checked?'':`<p class="note" style="margin:0;color:var(--ok)">Tous les services sont à jour.</p>`)+u.groups.map((g,k)=>{
+    const rows=g.rows.map(r=>`<span>${esc(r.container)} · ${esc(r.state||'?')} · ${esc(r.image)}${r.status!==g.status&&!(r.status==='local'&&(g.sources||[]).length)?' · '+esc(UST[r.status]||r.status):''}${r.error?' · '+esc(r.error):''}${r.newer?' · plus récent : '+esc(r.newer):''}</span>`).join('');
+    return `<div class="ug ${g.status}"><div class="uh"><span><b>${esc(g.name)}</b> <span class="mono dim" style="text-transform:none">${g.compose?(g.dir?esc(g.dir):'compose'):'hors compose'}</span></span><span class="st ${g.status}">${esc(UST[g.status]||g.status)}</span></div>
+      <div class="uc">${rows}</div>
+      ${(g.sources||[]).length?`<div class="uc us">${g.sources.map(r=>`<span><b class="${esc(r.status)}">${r.status==='ok'?'✓':r.status==='update'||r.status==='rebuild'?'↑':r.status==='error'?'!':'·'}</b> ${esc({git:'dépôt',base:'base',npm:'npm'}[r.kind]||r.kind)} ${esc(r.name)} · ${esc(r.detail)}</span>`).join('')}</div>`:''}
+      ${g.commands.length?`<pre>${esc(g.commands.join('\n'))}</pre><div style="margin-top:6px"><button class="btn" data-copy="${k}">Copier les commandes</button></div>`:''}
+      ${g.notes.map(n=>`<div class="un">${esc(n)}</div>`).join('')}</div>`}).join('');
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>copyFallback(t));
+  return copyFallback(t);
+}
+function copyFallback(t){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}finally{ta.remove()}return Promise.resolve();
+}
+async function load(){
+  try{
+    const r=await fetch('api/state');if(!r.ok)throw 0;S=await r.json();
+    if(tab==='updates')renderUpdates(await (await fetch('api/updates')).json());
+    if(tab==='logs'&&logSrc!=='dash')logTxt=(await (await fetch('api/logs?src='+encodeURIComponent(logSrc))).json()).text||'(vide)';
+    netErr=false;
+  }catch{netErr=true;$('#title').textContent='Serveur injoignable';renderBanner();return}
+  render();
+}
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb)return setTab(tb.dataset.tab);
+  const rl=e.target.closest('[data-reload]');
+  if(rl){const f=[...document.querySelectorAll('[data-frame]')].find(x=>x.dataset.frame===rl.dataset.reload);if(f)f.removeAttribute('src');return ensureFrame()}
+  const cp=e.target.closest('[data-copy]');if(cp&&UPD){const g=UPD.groups[+cp.dataset.copy];copyText(g.commands.join('\n')).then(()=>{cp.textContent='Copié ✓';setTimeout(()=>cp.textContent='Copier les commandes',1500)});return}
+  const ur=e.target.closest('[data-urefresh]');if(ur){ur.disabled=true;ur.innerHTML='<span class="spin"></span>Vérification en cours…';
+    fetch('api/updates/refresh',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:'{}'}).then(r=>r.json()).then(u=>{renderUpdates(u);load()}).catch(()=>{}).finally(()=>{ur.disabled=false;ur.textContent='Rafraîchir'});return}
+  if(e.target.closest('[data-dismiss]')){note=null;return post('api/dismiss')}
+  const l=e.target.closest('[data-log]');if(l){logSrc=l.dataset.log;logTxt='…';render();load();return}
+  const a=e.target.closest('[data-act]');if(!a||a.disabled)return;
+  const k=a.dataset.act;
+  if(armed!==k){armed=k;clearTimeout(armT);armT=setTimeout(()=>{armed=null;render()},4000);return render()}
+  armed=null;
+  const [verb,id]=[k.split(':')[0],k.split(':').slice(1).join(':')];
+  if(verb==='load')return post('api/load',{model:id,exclusive:excl()});
+  if(verb==='bench')return post('api/bench',{model:id,exclusive:excl()});
+  if(verb==='sbench')return post('api/bench',{service:id});
+  if(verb==='unload')return post('api/unload');
+  if(verb==='free')return post('api/free');
+  if(verb==='cancel')return post('api/cancel');
+  if(verb==='sstart'||verb==='sswitch'){const r=S.services.find(x=>x.id===id);
+    return post('api/svc/start',r?.engines?{service:id,exclusive:excl(),engine:engSel[id]??r.engine??r.engines[0].id}:{service:id,exclusive:excl()})}
+  if(verb==='sstop')return post('api/svc/stop',{service:id});
+});
+document.addEventListener('change',e=>{const m=e.target.closest('[data-eng]');if(!m)return;engSel[m.dataset.eng]=m.value;armed=null;m.blur();render()});
+const navH=()=>{const n=document.querySelector('nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')};
+// Présentation : Classique, Néon (bloc theme-neon), Technique sombre (bloc theme-tech) ou clair (theme-tech + theme-tech-light).
+// Choix gardé dans le navigateur ; les jauges sont redessinées (le thème Technique a ses propres jauges).
+const THEMES=['classic','neon','tech','tech-light'];
+function setTheme(t){if(!THEMES.includes(t))t='neon';const d=document,on=(id,v)=>{const e=d.getElementById(id);if(e)e.disabled=!v};
+  on('theme-neon',t==='neon');on('theme-tech',t.startsWith('tech'));on('theme-tech-light',t==='tech-light');
+  d.documentElement.dataset.theme=t;const sel=d.getElementById('themesel');if(sel)sel.value=t;
+  try{localStorage.setItem('fabdash.theme',t)}catch{}
+  if(typeof M!=='undefined'&&M)renderMetrics();
+  requestAnimationFrame(navH)}
+document.getElementById('themesel')?.addEventListener('change',e=>{setTheme(e.target.value);e.target.blur()});
+{let t='neon';try{t=localStorage.getItem('fabdash.theme')||'neon'}catch{}setTheme(t)}
+navH();addEventListener('resize',navH);addEventListener('resize',fitHelp);
+const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString(LOC,innerWidth<2000?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+tick();setInterval(tick,10000);
+setTab(tab);
+// Onglet caché : on ne sonde plus le serveur (ni nvidia-smi) ; reprise immédiate au retour.
+const idle=()=>new Promise(r=>setTimeout(r,1000));
+(function mloop(){(document.hidden?idle():loadMetrics()).finally(()=>setTimeout(mloop,1000))})();
+(function loop(){(document.hidden?idle():load()).finally(()=>setTimeout(loop,S?.busy?1500:4000))})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadMetrics();load()}});
+</script>
+</body>
+</html>

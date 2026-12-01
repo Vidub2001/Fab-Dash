@@ -1,0 +1,12 @@
+# Local configuration, secrets and data
+config.json
+.env
+data/
+aide.md
+# Backups and temporary files
+*.bak
+*.bak-*
+*.pre-*
+*.tmp
+__pycache__/
+*.pyc

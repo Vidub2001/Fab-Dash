@@ -1,0 +1,18 @@
+# Unité systemd de fab-dash : install.sh remplace @USER@ et @DIR@.
+[Unit]
+Description=fab-dash (GPU / llama-swap / Docker dashboard)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=@USER@
+Group=docker
+WorkingDirectory=@DIR@
+# .env : DASH_PASSWORD, DASH_SETTINGS_PASSWORD, LLAMA_SWAP_KEY… (chmod 600)
+EnvironmentFile=-@DIR@/.env
+ExecStart=/usr/bin/python3 @DIR@/fabdash.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

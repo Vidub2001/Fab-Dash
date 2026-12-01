@@ -1677,6 +1677,15 @@ def snapshot():
 def get_logs(src):
     if src == "dash":
         return "\n".join(Task.log)
+    sid, _sep, vid = src.partition(":")  # « service:variante » : journal d'une seule variante
+    if vid and sid in SERVICES:
+        v = next((x for x in variants(SERVICES[sid]) if x["id"] == vid), None)
+        if not v:
+            return ""
+        r = resolve_variant(SERVICES[sid], v)
+        rc, out = run(compose_base(r) + ["logs", "--tail", "120", "--no-color"] + compose_target(r),
+                      cwd=Path(r["dir"]).expanduser(), timeout=20)
+        return out
     if src == "llama-swap":
         st, txt = ls("/logs", timeout=5)
         if st == 200 and txt.strip():

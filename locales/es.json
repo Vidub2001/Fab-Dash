@@ -431,6 +431,14 @@
   "Variantes": "Variantes",
   "menu dans la case : un seul service compose du dossier à la fois": "menú en la casilla: un solo servicio compose de la carpeta a la vez",
   "+ Variante": "+ Variante",
-  "Variante": "Variante"
+  "Variante": "Variante",
+  "Moteurs": "Motores",
+  "menu dans la case : profil <profil>.env du dossier, puis un service fab-dash ou un modèle llama-swap": "menú en la casilla: archivo <perfil>.env de la carpeta, luego un servicio fab-dash o un modelo de llama-swap",
+  "+ Moteur": "+ Motor",
+  "Profil (.env)": "Perfil (.env)",
+  "Fichier <profil>.env dans le dossier du service": "Archivo <perfil>.env en la carpeta del servicio",
+  "Service moteur (id)": "Servicio motor (id)",
+  "Id d'un service fab-dash ; ou laisser vide et donner un modèle llama-swap": "Id de un servicio fab-dash; o déjalo vacío e indica un modelo de llama-swap",
+  "ou modèle llama-swap": "o modelo de llama-swap"
  }
 }

@@ -558,16 +558,18 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${fld(`services.${i}.dir`,'Dossier compose','text',{w:'w2',ph:'~/docker/mon-service',title:'Dossier du docker-compose.yml'})}${fld(`services.${i}.port`,'Port','num',{title:'Port du bouton Ouvrir ↗'})}
   ${fld(`services.${i}.health`,'URL de santé','text',{w:'w2',ph:'http://127.0.0.1:8188/',title:'Testée pour savoir si le service est prêt ; vide = conteneur lancé suffit'})}
   ${fld(`services.${i}.note`,'Note')}${fld(`services.${i}.start_timeout`,'Délai démarrage (s)','num',{ph:'300'})}${fld(`services.${i}.gpu`,'GPU (mode exclusif)','bool',{title:'Le service utilise les GPU : il entre dans le mode exclusif'})}</div>
-  <div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Variantes</b> <span class="dim" style="font-size:12px">menu dans la case : un seul service compose du dossier à la fois</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button></span></div>
-  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>
-  <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','engines','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
+  ${s.engines?`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Moteurs</b> <span class="dim" style="font-size:12px">menu dans la case : profil &lt;profil&gt;.env du dossier, puis un service fab-dash ou un modèle llama-swap</span><span class="acts"><button class="btn" data-cadd="services.${i}.engines">+ Moteur</button></span></div>
+  ${s.engines.map((e,j)=>`<div class="item"><div class="ih"><b>${esc(e.name||e.id||'')}</b>${mv(`services.${i}.engines`,j)}</div><div class="f g4">${fld(`services.${i}.engines.${j}.id`,'Identifiant')}${fld(`services.${i}.engines.${j}.name`,'Nom affiché')}${fld(`services.${i}.engines.${j}.profile`,'Profil (.env)','text',{ph:'llm-strata',title:'Fichier <profil>.env dans le dossier du service'})}${fld(`services.${i}.engines.${j}.service`,'Service moteur (id)','text',{title:'Id d\'un service fab-dash ; ou laisser vide et donner un modèle llama-swap'})}${fld(`services.${i}.engines.${j}.model`,'ou modèle llama-swap','text',{w:'w2'})}</div></div>`).join('')}</div>`:''}
+  ${s.engines?'':`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Variantes</b> <span class="dim" style="font-size:12px">menu dans la case : un seul service compose du dossier à la fois</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button></span></div>
+  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>`}
+  <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
   ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
   ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
   ${fld(`services.${i}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.compose_profiles`,'Profils compose','list',{ph:'profil1, profil2'})}
   ${fld(`services.${i}.includes`,'Services pilotés avec lui','list',{ph:'id1, id2'})}${fld(`services.${i}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}
   ${fld(`services.${i}.update_steps`,'Updates : commandes propres (une par ligne)','lines',{w:'w2'})}${fld(`services.${i}.update_repos`,'Updates : dépôts git suivis (un par ligne, relatifs au dossier)','lines',{w:'w2'})}
   ${fld(`services.${i}.update_replace`,'Ces commandes remplacent pull + relance','bool')}${fld(`services.${i}.update_note`,'Updates : note')}
-  ${fld(`services.${i}.build_env`,'Updates : variables du build (JSON)','json',{w:'w2',ph:'{"NOM": "valeur"}'})}${fld(`services.${i}.engines`,'Moteurs au choix (JSON, cas de CloudCLI)','json',{w:'wf'})}
+  ${fld(`services.${i}.build_env`,'Updates : variables du build (JSON)','json',{w:'w2',ph:'{"NOM": "valeur"}'})}
   </div></details>`;
 const mv=(k,i)=>`<span class="acts"><button class="btn" data-cmv="${k}:${i}:-1" title="Monter">↑</button><button class="btn" data-cmv="${k}:${i}:1" title="Descendre">↓</button><button class="btn" data-cdel="${k}:${i}" title="Supprimer">Supprimer</button></span>`;
 function renderSettings(){
@@ -623,13 +625,17 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#view-settings'))return;
   const g=(a)=>e.target.closest('['+a+']')?.getAttribute(a);let v;
   if((v=g('data-cadd'))!=null){const L=cfgList(v);
-    L.push(v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
+    L.push(v.endsWith('.engines')?{id:'moteur'+(L.length+1),name:'Moteur '+(L.length+1),profile:''}:v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
     cfgDirty=true;renderSettings();return}
   if((v=g('data-cdel'))!=null){const [k,i]=v.split(':'),L=cfgList(k);L.splice(+i,1);if(!L.length&&k.includes('.'))cfgSet(k,undefined);cfgDirty=true;renderSettings();return}
   if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgList(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];cfgDirty=true;renderSettings();return}
   if((v=g('data-cfound'))!=null){const p=cfgFound.filter(x=>!x.known)[+v];if(!p)return;const L=cfgTop('services');
     let id=p.project.toLowerCase().replace(/[^a-z0-9_-]+/g,'-');while(L.some(s=>s.id===id))id+='-2';
-    const s={id,name:p.project,dir:p.dir_display};if(p.ports.length){s.port=p.ports[0];s.health=`http://127.0.0.1:${p.ports[0]}/`}if(p.gpu)s.gpu=true;
+    const s={id,name:p.project,dir:p.dir_display};
+    // port du bouton Ouvrir : le premier port publié qui n'est pas un protocole connu non web (RDP, SSH, bases…) ;
+    // pas d'URL de santé automatique : un port non HTTP laisserait la case en « démarrage… » (à régler ensuite si besoin)
+    const NOWEB=[22,25,53,110,143,389,445,1883,2375,2376,3306,3389,3390,5432,5900,6379,9050,11211,27017],wp=p.ports.find(x=>!NOWEB.includes(x));
+    if(wp)s.port=wp;if(p.gpu)s.gpu=true;
     L.push(s);p.known=true;cfgDirty=true;renderSettings();return}
   if(g('data-cjson')!=null){if(cfgJson&&!cfgFromJson())return;cfgJson=!cfgJson;renderSettings();return}
   if(g('data-creload')!=null){cfgLast=['',true];cfgDirty=false;cfgJson=false;loadSettings(true);return}
@@ -908,8 +914,9 @@ function render(){
   $('#services').style.setProperty('--sc',Math.ceil(S.services.length/2));  // bloc Services sur deux lignes
   if(!document.activeElement?.matches?.('#services select'))  // menu de moteur ouvert : ne pas le refermer
     $('#services').innerHTML=S.services.map(svcRow).join('')||'<span class="dim">Aucun service configuré.</span>';
-  const srcs=['dash','llama-swap',...S.services.filter(s=>!s.virtual).map(s=>s.id)];
-  $('#logbar').innerHTML=srcs.map(s=>`<button class="btn ${s===logSrc?'sel':''}" data-log="${esc(s)}">${esc(s==='dash'?'actions':s)}</button>`).join('');
+  const srcs=[['dash','actions'],['llama-swap','llama-swap'],...S.services.filter(s=>!s.virtual).flatMap(s=>s.variants?s.variants.map(v=>[s.id+':'+v.id,s.id+' · '+v.name]):[[s.id,s.id]])];
+  if(!srcs.some(x=>x[0]===logSrc))logSrc='dash';
+  $('#logbar').innerHTML=srcs.map(([k,l])=>`<button class="btn ${k===logSrc?'sel':''}" data-log="${esc(k)}"${k==='dash'?'':' data-noi18n'}>${esc(l)}</button>`).join('');
   const msg=note||S.error;
   const txt=logSrc==='dash'?(S.log.join('\n')||'Rien pour l’instant.'):logTxt;
   const el=$('#log'),bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;

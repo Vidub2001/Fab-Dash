@@ -431,6 +431,14 @@
   "Variantes": "Variants",
   "menu dans la case : un seul service compose du dossier à la fois": "menu in the tile: one compose service of the folder at a time",
   "+ Variante": "+ Variant",
-  "Variante": "Variant"
+  "Variante": "Variant",
+  "Moteurs": "Engines",
+  "menu dans la case : profil <profil>.env du dossier, puis un service fab-dash ou un modèle llama-swap": "menu in the tile: <profile>.env file of the folder, then a fab-dash service or a llama-swap model",
+  "+ Moteur": "+ Engine",
+  "Profil (.env)": "Profile (.env)",
+  "Fichier <profil>.env dans le dossier du service": "<profile>.env file in the service folder",
+  "Service moteur (id)": "Engine service (id)",
+  "Id d'un service fab-dash ; ou laisser vide et donner un modèle llama-swap": "Id of a fab-dash service; or leave empty and give a llama-swap model",
+  "ou modèle llama-swap": "or llama-swap model"
  }
 }

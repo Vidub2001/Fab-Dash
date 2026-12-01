@@ -199,7 +199,8 @@
   "variante inconnue": "unknown variant",
   "{0} : « variants » doit être une liste non vide, sans engines, start_cmd, stop_cmd ni compose_service": "{0}: “variants” must be a non-empty list, without engines, start_cmd, stop_cmd or compose_service",
   "{0} : chaque variante doit avoir un « id », un « name » et un « compose_service »": "{0}: each variant needs an “id”, a “name” and a “compose_service”",
-  "{0} : id de variante en double": "{0}: duplicate variant id"
+  "{0} : id de variante en double": "{0}: duplicate variant id",
+  "{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k": "{0}: “ctx” must be a number of tokens (262144) or a size such as 256k"
  },
  "ui": {
   "Tableau de bord": "Dashboard",
@@ -441,6 +442,10 @@
   "Id d'un service fab-dash ; ou laisser vide et donner un modèle llama-swap": "Id of a fab-dash service; or leave empty and give a llama-swap model",
   "ou modèle llama-swap": "or llama-swap model",
   "Menu dans la case": "Menu in the tile",
-  "facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)": "optional: variants (one compose service of the folder to choose) or engines (a .env profile and a service or llama-swap model, like CloudCLI)"
+  "facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)": "optional: variants (one compose service of the folder to choose) or engines (a .env profile and a service or llama-swap model, like CloudCLI)",
+  "en marche": "running",
+  "Contexte": "Context",
+  "auto (CONTEXT du compose)": "auto (compose CONTEXT)",
+  "Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose": "Context size shown on the card (262144 or 256k). Empty: read from the compose service's CONTEXT variable"
  }
 }

@@ -349,6 +349,8 @@ def validate_user_config(user):
                 raise ConfigError(_("{0} : « port » doit être un nombre entre 1 et 65535", w))
             if "health" in v and not _is_url(v["health"]):
                 raise ConfigError(_("{0} : « health » doit être une URL http(s)", w))
+            if v.get("ctx") not in (None, "") and not parse_ctx(v["ctx"]):
+                raise ConfigError(_("{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k", w))
             vids.append(v["id"])
         if len(set(vids)) != len(vids):
             raise ConfigError(_("{0} : id de variante en double", w))
@@ -1075,6 +1077,33 @@ def variant_of(s, vid=None):
     return resolve_variant(s, v)
 
 
+def parse_ctx(x):
+    """« 256k », « 32K », « 262144 » -> nombre de tokens (k = 1024), sinon None."""
+    m = re.fullmatch(r"\s*(\d+)\s*([kK])?\s*", str(x or ""))
+    return int(m.group(1)) * (1024 if m.group(2) else 1) if m else None
+
+
+def variant_ctx(s, v):
+    """Contexte d'une variante : champ « ctx » de la variante, sinon variable CONTEXT (ou CTX_SIZE, CTX)
+    de son service dans le docker-compose (« docker compose config »), relue au plus toutes les 5 min."""
+    r = resolve_variant(s, v)
+    if r.get("ctx"):
+        return parse_ctx(r["ctx"])
+    def read():
+        d = Path(r["dir"]).expanduser()
+        if not d.exists() or not r.get("compose_service"):
+            return None
+        rc, out = run(compose_base(r) + ["config", "--format", "json"], cwd=d)
+        try:
+            env = json.loads(out[out.index("{"):])["services"][r["compose_service"]].get("environment") or {}
+        except (ValueError, KeyError, TypeError):
+            return None
+        if isinstance(env, list):
+            env = dict(e.split("=", 1) for e in env if "=" in e)
+        return next((parse_ctx(env[k]) for k in ("CONTEXT", "CTX_SIZE", "CTX") if env.get(k)), None)
+    return cached(f"vctx:{s['id']}:{v['id']}", 300, read)
+
+
 def compose_base(svc):
     """« docker compose » avec les profils du service (compose_profiles), pour viser un service sous profil."""
     return ["docker", "compose"] + [a for p in svc.get("compose_profiles", []) for a in ("--profile", p)]
@@ -1655,6 +1684,7 @@ def snapshot():
                          **({"variant": row_s["variant"] if state == "running" else None,
                              "variant_last": row_s["variant"],
                              "variants": [{"id": v["id"], "name": v["name"], "note": v.get("note", ""), "can_bench": bool(v.get("bench_model")),
+                                           "ctx": variant_ctx(s, v),
                                            "bench": Task.bench.get(s["id"] if k == 0 else f"{s['id']}:{v['id']}")}
                                           for k, v in enumerate(variants(s))]} if variants(s) else {})})
     disks = []

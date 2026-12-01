@@ -127,7 +127,7 @@ Todo se ajusta en la pestaña ⚙ **Ajustes**: escribe `config.json`, guarda la 
 | `bind`, `port` | `127.0.0.1`, `8095` | dirección y puerto de escucha |
 | `llama_swap.url` | `http://127.0.0.1:8080` | dirección de llama-swap; vacía = sin bloque LLM |
 | `llama_swap.config`, `.container`, `.dir` | | `config.yaml` leído para el detalle de los modelos, nombre del contenedor, carpeta compose |
-| `services` | `[]` | servicios Docker Compose: `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`…; `compose_service` y `compose_profiles` para apuntar a un servicio de un proyecto que contiene varios; `variants` para un menú en la casilla que inicia uno u otro servicio compose (por ejemplo dos modelos de un mismo motor) |
+| `services` | `[]` | servicios Docker Compose: `id`, `name`, `dir`, `port`, `health`, `gpu`, `start_timeout`…; `compose_service` y `compose_profiles` para apuntar a un servicio de un proyecto que contiene varios; `variants` para un menú en la casilla que inicia uno u otro servicio compose (por ejemplo dos modelos de un mismo motor), cada una mostrada como tarjeta en su propio bloque con su tamaño de contexto (`ctx`, o la variable `CONTEXT` del servicio compose) |
 | `disks` | `["/"]` | puntos de montaje mostrados en la tarjeta de la máquina |
 | `tabs` | llama-swap | aplicaciones web integradas: `id`, `name`, `port` + `path` o `url`, `external` |
 | `aux_models` | embed, bge, whisper… | patrones de los modelos auxiliares (sin botones) |

@@ -152,7 +152,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 .llmrow{display:flex;gap:16px;align-items:stretch}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-#models .acts,.vmodels .acts{justify-content:flex-start}
+#models .acts{flex-wrap:nowrap}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
 .panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
 .rows{display:grid;gap:8px}
@@ -866,7 +866,7 @@ function modelRow(m){
   const meta=[m.file,fmtCtx(m.ctx)&&('ctx '+fmtCtx(m.ctx)),m.split&&('split '+m.split),m.cuda&&('GPU '+m.cuda),b].filter(Boolean).join(' · ');
   const busy=S.busy&&S.target===m.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const acts=busy||(m.running?btn('unload','Décharger','Confirmer'):btn('load:'+m.id,'Charger','Confirmer le chargement'))+btn('bench:'+m.id,'Bench','Lancer le bench');
-  return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span> ${tag}</div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}</div></div>`;
+  return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span></div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}${tag.trim()?`<span class="mtags">${tag}</span>`:''}</div></div>`;
 }
 
 // Case d'un service à variantes (ex. Strata « Normal » / « Inkling ») : menu des variantes à côté du nom, comme

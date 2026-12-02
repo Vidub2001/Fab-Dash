@@ -12,7 +12,7 @@ Un seul fichier Python sans dépendance, une interface en français, en anglais 
 ![Linux | NVIDIA](https://img.shields.io/badge/plateforme-Linux%20·%20NVIDIA-0b2545)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-[Démarrer](#démarrer) · [Configuration](#configuration) · [Sécurité](#sécurité) · [Contribuer](#contribuer)
+[Démarrer](#démarrer) · [Configuration](#configuration) · [Sécurité](#sécurité) · [Contribuer](#contribuer) · [Guide complet](docs/GUIDE.fr.md)
 
 **Français** · [English](README.md) · [Español](README.es.md)
 
@@ -117,6 +117,8 @@ DASH_SETTINGS_OPEN=1 python3 fabdash.py
 Pour mettre Fab-Dash à jour : `git pull`, puis `sudo systemctl restart fab-dash` (une modification d'`index.html` seul demande juste de recharger la page).
 
 ## Configuration
+
+Le [guide complet](docs/GUIDE.fr.md) détaille chaque fonction, chaque clé et l'API.
 
 Tout se règle dans l'onglet ⚙ **Paramètres** : il écrit `config.json`, garde la version précédente dans `config.json.bak-ui` et applique les changements aussitôt (sauf `bind`, `port` et `data_dir`, lus au démarrage).
 

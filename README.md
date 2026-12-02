@@ -188,6 +188,10 @@ Inspired by [RigUp](https://github.com/guscanales/rigup) by guscanales (MIT). Bu
 
 Application icon: [“Deep Learning” by Icons8](https://icons8.com/icons/set/deep-learning--style-stickers), used under the [Icons8 free license](https://icons8.com/license) (link attribution).
 
+## Author
+
+Fab-Dash is developed by Fabrice Joffre: [joffre.me](https://joffre.me).
+
 ## License
 
 Fab-Dash is free software, released under the GNU General Public License, version 3 or (at your option) any later version: see [LICENSE](LICENSE). The icon is not covered by this license (see Credits).

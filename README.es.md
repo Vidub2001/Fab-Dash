@@ -188,6 +188,10 @@ Inspirado en [RigUp](https://github.com/guscanales/rigup), de guscanales (MIT). 
 
 Icono de la aplicación: [«Deep Learning» de Icons8](https://icons8.com/icons/set/deep-learning--style-stickers), usado según la [licencia gratuita de Icons8](https://icons8.com/license) (enlace de atribución).
 
+## Autor
+
+Fab-Dash está desarrollado por Fabrice Joffre: [joffre.me](https://joffre.me).
+
 ## Licencia
 
 Fab-Dash es software libre, publicado bajo la Licencia Pública General de GNU, versión 3 o (a tu elección) cualquier versión posterior: ver [LICENSE](LICENSE). El icono no está cubierto por esta licencia (ver Créditos).

@@ -492,7 +492,7 @@ function mdTable(lines){
   const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
   const head=cells(lines[0]),rows=lines.slice(2).map(cells);
   // classe par colonne selon son titre : premier choix en couleur, valeurs chiffrées en police fixe
-  const cls=head.map((h,i)=>i===0?'':/premier choix/i.test(h)?'c1':/second choix/i.test(h)?'c2':/génération|fiab|contexte/i.test(h)?'n':'w');
+  const cls=head.map((h,i)=>i===0?'':/premier choix/i.test(h)?'c1':/second choix/i.test(h)?'c2':/génération|fiab|contexte|banc/i.test(h)?'n':'w');
   return `<div class="tw"><table><thead><tr>${head.map(h=>`<th>${mdInline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${cls[i]||''}">${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function mdRender(md){

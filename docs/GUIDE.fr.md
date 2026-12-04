@@ -237,7 +237,7 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `note` | texte secondaire de la case |
 | `start_timeout` | attente maximale de l'état prêt (300 s par défaut) |
 | `compose_service`, `compose_profiles` | viser un seul service d'un projet qui en contient plusieurs ; activer des profils compose |
-| `variants` | variantes : `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `bench_model` |
+| `variants` | variantes : `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model` |
 | `engines` | moteurs : `id`, `name`, `profile`, et `service` ou `model` |
 | `bench_model` | modèle (côté llama-swap) mesuré par le bouton Bench de la case |
 | `includes` | services pilotés avec celui-ci (le mode exclusif ne les arrête pas entre eux) |

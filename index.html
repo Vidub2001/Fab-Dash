@@ -149,10 +149,10 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
-.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-#models .acts{flex-wrap:nowrap}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
+#models .acts,.vmodels .acts{flex-wrap:nowrap}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
 .panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
 .rows{display:grid;gap:8px}
@@ -578,7 +578,7 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${s.engines.map((e,j)=>`<div class="item"><div class="ih"><b>${esc(e.name||e.id||'')}</b>${mv(`services.${i}.engines`,j)}</div><div class="f g4">${fld(`services.${i}.engines.${j}.id`,'Identifiant')}${fld(`services.${i}.engines.${j}.name`,'Nom affiché')}${fld(`services.${i}.engines.${j}.profile`,'Profil (.env)','text',{ph:'llm-strata',title:'Fichier <profil>.env dans le dossier du service'})}${fld(`services.${i}.engines.${j}.service`,'Service moteur (id)','text',{title:'Id d\'un service fab-dash ; ou laisser vide et donner un modèle llama-swap'})}${fld(`services.${i}.engines.${j}.model`,'ou modèle llama-swap','text',{w:'w2'})}</div></div>`).join('')}</div>`:''}
   ${!s.engines&&!s.variants?`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Menu dans la case</b> <span class="dim" style="font-size:12px">facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button><button class="btn" data-cadd="services.${i}.engines">+ Moteur</button></span></div></div>`:''}
   ${s.engines||!s.variants?'':`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Variantes</b> <span class="dim" style="font-size:12px">menu dans la case : un seul service compose du dossier à la fois</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button></span></div>
-  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.ctx`,'Contexte','text',{ph:'auto (CONTEXT du compose)',title:'Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose'})}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>`}
+  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.vision`,'Vision','bool',{title:'Affiche le badge vision sur la carte de la variante'})}${fld(`services.${i}.variants.${j}.ctx`,'Contexte','text',{ph:'auto (CONTEXT du compose)',title:'Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose'})}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>`}
   <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
   ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
   ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
@@ -847,9 +847,23 @@ async function loadMetrics(){
 
 // Cartes des variantes d'un service (ex. Strata Normal / Inkling) dans le bloc LLM, comme les modèles de llama-swap :
 // en vert celle qui tourne ; Démarrer (ou bascule), Arrêter et Bench depuis la carte.
+// Mise en page des blocs LLM : en mode large, les cartes llama-swap (plus une place libre) et celles des
+// variantes ont la même largeur, côte à côte sur une ligne ; sinon, cartes de variantes empilées dans un bloc étroit.
+let LLMW=false,LLMT=0;
+function llmLayout(){
+  const row=document.querySelector('.llmrow'),vs=S.services.filter(s=>s.variants),llm=$('#llm');
+  const nls=S.ls&&S.ls.ok&&!S.ls.disabled?S.ls.models.filter(m=>!m.aux).length:0;
+  const nv=vs.reduce((a,s)=>a+s.variants.length,0),cols=nls+1,tiles=cols+nv,np=vs.length+1;
+  // largeur d'une carte : ce qui reste après les écarts entre blocs (16), les marges des blocs (2 × 18 + bordures) et les écarts entre cartes (6)
+  LLMT=row?(row.clientWidth-16*vs.length-38*np-6*(tiles-np))/tiles:0;
+  LLMW=!!(nv&&nls&&!llm.hidden&&LLMT>=235);
+  row.classList.toggle('wide',LLMW);
+  $('#models').style.gridTemplateColumns=LLMW?`repeat(${cols},minmax(0,1fr))`:'';
+}
 function vblock(s){
   const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
-  return `<section class="panel vpanel" data-svc="${esc(s.id)}"><div class="panel-head"><div><div class="h2row"><h2>LLM · <span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):''}</div></div>${open}</div><div class="rows vmodels">${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
+  const n=s.variants.length,st=LLMW?` style="width:${Math.floor(n*LLMT+6*(n-1)+38)}px"`:'',gs=LLMW?` style="grid-template-columns:repeat(${n},minmax(0,1fr))!important"`:'';
+  return `<section class="panel vpanel" data-svc="${esc(s.id)}"${st}><div class="panel-head"><div><div class="h2row"><h2>LLM · <span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):'&nbsp;'}</div></div>${open}</div><div class="rows vmodels"${gs}>${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
 }
 function variantCard(s,v){
   const on=s.state==='running'&&s.variant===v.id,ready=on&&s.healthy;
@@ -858,7 +872,11 @@ function variantCard(s,v){
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(on?(v.can_bench&&ready?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')
     :btn('svstartv:'+s.id+'|'+v.id,'Démarrer',cf));
-  return `<div class="row vcard ${on?'on':''}"><div class="vh"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span></div><div class="acts">${acts}</div></div><div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div></div>`;
+  const tag=v.vision?'<span class="mtags"><span class="badge acc">vision</span></span>':'';
+  const subH=`<div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div>`;
+  const led=`<span class="led ${on?(ready?'':'load'):'idle'}"></span>`;
+  if(LLMW)return `<div class="row ${on?'on':''}"><div style="min-width:0"><div class="name">${led}<span class="t">${esc(v.name)}</span></div>${subH}</div><div class="acts">${acts}${tag}</div></div>`;
+  return `<div class="row vcard ${on?'on':''}"><div class="vh"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span>${v.vision?' <span class="badge acc" style="font-size:9.8px;padding:0 5px">vision</span>':''}</div><div class="acts">${acts}</div></div><div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div></div>`;
 }
 function modelRow(m){
   const tag=[m.vision?'<span class="badge acc">vision</span>':'',m.draft?'<span class="badge acc">draft</span>':''].join(' ');
@@ -939,9 +957,12 @@ function render(){
   for(const lo of document.querySelectorAll('.ls-open')){lo.hidden=!lsHref;if(lsHref)lo.href=lsHref}
   buildTabs();
   const ud=document.querySelector('[data-tab=updates] .udot');if(ud){ud.hidden=S.updates==null;ud.classList.toggle('ok',S.updates===0);ud.title=S.updates?S.updates+' service(s) à mettre à jour':'Tous les services sont à jour'}
-  // Un bloc par service à variantes (ex. Strata), sous le bloc llama-swap
+  // Un bloc par service à variantes (ex. Strata), à droite du bloc llama-swap
+  llmLayout();
   $('#vblocks').innerHTML=S.services.filter(s=>s.variants).map(vblock).join('');
   $('#models').innerHTML=S.ls.disabled?'':S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err">${esc(S.ls.error)}</span>`;
+  // mode large : cartes des variantes à la hauteur des cartes llama-swap
+  if(LLMW){const h=document.querySelector('#llm .panel-head');if(h)for(const x of document.querySelectorAll('.vpanel .panel-head'))x.style.minHeight=h.offsetHeight+'px';const r=document.querySelector('#models .row');if(r)for(const x of document.querySelectorAll('.vmodels .row'))x.style.minHeight=r.offsetHeight+'px'}
   // Modèles annexes (embeddings, audio) : une ligne d'état, sans boutons (config.json → aux_models)
   const aux=S.ls.ok?S.ls.models.filter(m=>m.aux):[];$('#auxmodels').hidden=!aux.length;
   $('#auxmodels').innerHTML='Modèles annexes : '+aux.map(m=>`<span class="auxm" title="${esc([m.file,fmtCtx(m.ctx)&&'ctx '+fmtCtx(m.ctx)].filter(Boolean).join(' · ')||m.id)}"><span class="led ${m.running?'':'idle'}"></span>${esc(m.name)}</span>`).join(' · ');
@@ -1031,7 +1052,7 @@ function setTheme(t){if(!THEMES.includes(t))t='neon';const d=document,on=(id,v)=
   requestAnimationFrame(navH)}
 document.getElementById('themesel')?.addEventListener('change',e=>{setTheme(e.target.value);e.target.blur()});
 {let t='neon';try{t=localStorage.getItem('fabdash.theme')||'neon'}catch{}setTheme(t)}
-navH();addEventListener('resize',navH);addEventListener('resize',fitHelp);
+navH();addEventListener('resize',navH);addEventListener('resize',()=>{if(S&&S.services)render()});addEventListener('resize',fitHelp);
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString(LOC,innerWidth<2000?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 tick();setInterval(tick,10000);
 setTab(tab);

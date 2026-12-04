@@ -237,7 +237,7 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `note` | secondary text in the tile |
 | `start_timeout` | maximum wait for the ready state (300 s by default) |
 | `compose_service`, `compose_profiles` | target a single service of a project that has several; enable compose profiles |
-| `variants` | variants: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `bench_model` |
+| `variants` | variants: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model` |
 | `engines` | engines: `id`, `name`, `profile`, and `service` or `model` |
 | `bench_model` | model (llama-swap side) measured by the tile's Bench button |
 | `includes` | services driven together with this one (exclusive mode does not stop them against each other) |

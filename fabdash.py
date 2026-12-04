@@ -349,6 +349,8 @@ def validate_user_config(user):
                 raise ConfigError(_("{0} : « port » doit être un nombre entre 1 et 65535", w))
             if "health" in v and not _is_url(v["health"]):
                 raise ConfigError(_("{0} : « health » doit être une URL http(s)", w))
+            if "vision" in v and not isinstance(v["vision"], bool):
+                raise ConfigError(_("{0} : « {1} » doit valoir true ou false", w, "vision"))
             if v.get("ctx") not in (None, "") and not parse_ctx(v["ctx"]):
                 raise ConfigError(_("{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k", w))
             vids.append(v["id"])
@@ -1685,6 +1687,7 @@ def snapshot():
                              "variant_last": row_s["variant"],
                              "variants": [{"id": v["id"], "name": v["name"], "note": v.get("note", ""), "can_bench": bool(v.get("bench_model")),
                                            "ctx": variant_ctx(s, v),
+                                           "vision": bool(v.get("vision")),
                                            "bench": Task.bench.get(s["id"] if k == 0 else f"{s['id']}:{v['id']}")}
                                           for k, v in enumerate(variants(s))]} if variants(s) else {})})
     disks = []

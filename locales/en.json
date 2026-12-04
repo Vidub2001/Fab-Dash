@@ -446,6 +446,8 @@
   "en marche": "running",
   "Contexte": "Context",
   "auto (CONTEXT du compose)": "auto (compose CONTEXT)",
-  "Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose": "Context size shown on the card (262144 or 256k). Empty: read from the compose service's CONTEXT variable"
+  "Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose": "Context size shown on the card (262144 or 256k). Empty: read from the compose service's CONTEXT variable",
+  "Vision": "Vision",
+  "Affiche le badge vision sur la carte de la variante": "Shows the vision badge on the variant card"
  }
 }

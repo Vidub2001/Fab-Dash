@@ -83,8 +83,12 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 #helpbody>.bottom{flex:1 1 auto;align-items:stretch}
 #helpbody>.bottom>div{display:flex;flex-direction:column}
 #helpbody>div.full>.tw,#helpbody>.bottom>div>.tw{flex:1 1 auto}
-#helpbody>.notes ul{columns:2;column-gap:32px}#helpbody>.notes li{break-inside:avoid}
-#helpbody td{vertical-align:middle}#helpbody>div:first-child td:first-child{white-space:normal;min-width:15ch}
+#helpbody>.notes ul{columns:2;column-gap:40px}#helpbody>.notes li{break-inside:avoid}
+#helpbody>div.full+div.full,#helpbody>.notes{margin-top:10px}
+#helpbody .tw+p{font-size:.86em;margin:6px 2px 0;line-height:1.35}
+#helpbody h3{color:var(--accent);letter-spacing:.02em}
+#helpbody td.n{width:1%;padding-right:22px}
+#helpbody td{vertical-align:middle}
 /* police : taille de base jusqu'à 1000 px de haut, puis +1 px par 100 px de hauteur en plus (plafonnée) */
 .help table,.help ul,.help p{font-size:calc(var(--hs,1) * clamp(14.5px,calc(14.5px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17.6px))}
 .help td.w{font-size:calc(var(--hs,1) * clamp(14px,calc(14px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17px))}.help td.n{font-size:calc(var(--hs,1) * clamp(13.3px,calc(13.3px + min((100vh - 1000px) * .01, (100vw - 1920px) * .01)),16px))}

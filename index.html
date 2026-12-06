@@ -79,10 +79,11 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 #view-help:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - var(--navh,57px) - 26px)}
 #view-help>.help{flex:1 1 auto;display:flex;flex-direction:column}
 #helpbody{flex:1 1 auto;display:flex;flex-direction:column}
-#helpbody>div:first-child{flex:1.7 1 auto;display:flex;flex-direction:column}
+#helpbody>div.full{flex:1.7 1 auto;display:flex;flex-direction:column}#helpbody>div.full+div.full{flex:1.2 1 auto}
 #helpbody>.bottom{flex:1 1 auto;align-items:stretch}
 #helpbody>.bottom>div{display:flex;flex-direction:column}
-#helpbody>div:first-child>.tw,#helpbody>.bottom>div>.tw{flex:1 1 auto}
+#helpbody>div.full>.tw,#helpbody>.bottom>div>.tw{flex:1 1 auto}
+#helpbody>.notes ul{columns:2;column-gap:32px}#helpbody>.notes li{break-inside:avoid}
 #helpbody td{vertical-align:middle}#helpbody>div:first-child td:first-child{white-space:normal;min-width:15ch}
 /* police : taille de base jusqu'à 1000 px de haut, puis +1 px par 100 px de hauteur en plus (plafonnée) */
 .help table,.help ul,.help p{font-size:calc(var(--hs,1) * clamp(14.5px,calc(14.5px + min((100vh - 1000px) * .011, (100vw - 1920px) * .011)),17.6px))}
@@ -486,13 +487,13 @@ function buildTabs(){
 // Onglet Aide : le texte est dans aide.md (à côté d'index.html), servi par fabdash.py et relu à chaque ouverture
 // de l'onglet : le modifier ne demande ni redémarrage ni changement de code. Markdown simple reconnu : « ## titre »,
 // tableaux « | a | b | », listes « - », note « > » (affichée en haut à droite), **gras**, `code`.
-// Mise en page : la 1re section en pleine largeur, les suivantes côte à côte (pour tenir sur un écran).
+// Mise en page : sections avec tableau en pleine largeur, sections de texte en dessous (côte à côte s'il y en a plusieurs).
 const mdInline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
 function mdTable(lines){
   const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
   const head=cells(lines[0]),rows=lines.slice(2).map(cells);
   // classe par colonne selon son titre : premier choix en couleur, valeurs chiffrées en police fixe
-  const cls=head.map((h,i)=>i===0?'':/premier choix/i.test(h)?'c1':/second choix/i.test(h)?'c2':/génération|fiab|contexte|banc/i.test(h)?'n':'w');
+  const cls=head.map((h,i)=>i===0?'':/premier choix/i.test(h)?'c1':/second choix/i.test(h)?'c2':/génération|fiab|contexte|banc|quant|kva|route/i.test(h)?'n':'w');
   return `<div class="tw"><table><thead><tr>${head.map(h=>`<th>${mdInline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${cls[i]||''}">${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function mdRender(md){
@@ -506,8 +507,13 @@ function mdRender(md){
     if(/^\s*-\s/.test(l)){const t=[];while(k<L.length&&/^\s*-\s/.test(L[k]))t.push(L[k++].replace(/^\s*-\s/,''));k--;cur.html+=`<ul>${t.map(x=>`<li>${mdInline(x)}</li>`).join('')}</ul>`;continue}
     if(l.trim())cur.html+=`<p>${mdInline(l)}</p>`;
   }
-  const sec=x=>`<div>${x.title?`<h3>${mdInline(x.title)}</h3>`:''}${x.html}</div>`;
-  return {note,html:(secs[0]?sec(secs[0]):'')+(secs.length>1?`<div class="bottom">${secs.slice(1).map(sec).join('')}</div>`:'')};
+  const sec=(x,c)=>`<div${c?` class="${c}"`:''}>${x.title?`<h3>${mdInline(x.title)}</h3>`:''}${x.html}</div>`;
+  // Une section avec un tableau prend toute la largeur ; les sections de texte qui suivent sont groupées
+  // côte à côte (une seule : pleine largeur, liste sur deux colonnes).
+  let html='',grp=[];
+  const flush=()=>{if(grp.length)html+=grp.length>1?`<div class="bottom">${grp.map(x=>sec(x)).join('')}</div>`:sec(grp[0],'notes');grp=[]};
+  secs.forEach(x=>{if(x.html.includes('<table')){flush();html+=sec(x,'full')}else grp.push(x)});flush();
+  return {note,html};
 }
 async function renderHelp(){
   try{const r=await fetch('aide.md',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);

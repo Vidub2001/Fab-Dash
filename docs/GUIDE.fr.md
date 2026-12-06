@@ -152,7 +152,9 @@ Un point dans le libellé résume l'état : rouge quand une mise à jour est dis
 
 L'onglet Aide affiche `aide.md` s'il existe à côté d'`index.html` (votre propre texte : quel modèle pour quel travail, règles de la maison…), sinon l'aide livrée dans la langue choisie (`aide.fr.md`, `aide.en.md`, `aide.es.md`). Le fichier est relu à chaque ouverture de l'onglet : une modification s'affiche sans redémarrage.
 
-Markdown reconnu : `## titre` (la première section en pleine largeur, les suivantes côte à côte), tableaux, listes, `**gras**` et `` `code` ``. Après chaque Bench, le débit mesuré est reporté automatiquement dans `aide.md`, dans la ligne de tableau dont la première cellule est exactement le nom du modèle (sauvegarde `aide.md.bak-auto`).
+Markdown reconnu : `## titre` (la première section en pleine largeur, les suivantes côte à côte), tableaux, listes, `**gras**` et `` `code` ``. Après chaque Bench, le débit mesuré est reporté automatiquement dans `aide.md`, dans la ligne de tableau dont la première cellule est exactement le nom du modèle (sauvegarde `aide.md.bak-auto`). Pour un service à variantes, la ligne visée porte le nom du service pour la première variante (« Strata »), le nom du service suivi de celui de la variante pour les autres (« Strata Qwen4 ») ; le champ `aide_row` d'une variante donne un autre nom.
+
+**Valeurs remplies à l'affichage** : `aide.md` peut contenir des repères remplacés à chaque ouverture de l'onglet, sans modifier le fichier : `{{tps:CLÉ}}` affiche le débit du dernier Bench (`data/bench.json` ; CLÉ : modèle llama-swap, `strata`, `strata:qwen4`…), `{{fiab:CLÉ}}` et `{{v32:CLÉ}}` affichent un score de `data/bench-scores.json`, un fichier tenu à jour par vos propres bancs (`{"fiab": {"CLÉ": {"score": 49, "max": 51}}}`). Une valeur introuvable s'affiche « — ».
 
 ![Onglet Aide](img/help.webp)
 
@@ -237,7 +239,7 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `note` | texte secondaire de la case |
 | `start_timeout` | attente maximale de l'état prêt (300 s par défaut) |
 | `compose_service`, `compose_profiles` | viser un seul service d'un projet qui en contient plusieurs ; activer des profils compose |
-| `variants` | variantes : `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model` |
+| `variants` | variantes : `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model`, `aide_row` |
 | `engines` | moteurs : `id`, `name`, `profile`, et `service` ou `model` |
 | `bench_model` | modèle (côté llama-swap) mesuré par le bouton Bench de la case |
 | `includes` | services pilotés avec celui-ci (le mode exclusif ne les arrête pas entre eux) |

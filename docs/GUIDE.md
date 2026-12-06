@@ -152,7 +152,9 @@ A dot in the tab label sums it up: red when an update is available or a service 
 
 The Help tab shows `aide.md` if it exists next to `index.html` (your own text: which model for which job, house rules…), otherwise the help shipped in the chosen language (`aide.en.md`, `aide.fr.md`, `aide.es.md`). The file is reread each time the tab opens: an edit shows without a restart.
 
-Supported Markdown: `## heading` (the first section full width, the next ones side by side), tables, lists, `**bold**` and `` `code` ``. After each Bench, the measured speed is written automatically into `aide.md`, in the table row whose first cell is exactly the model name (backup `aide.md.bak-auto`).
+Supported Markdown: `## heading` (the first section full width, the next ones side by side), tables, lists, `**bold**` and `` `code` ``. After each Bench, the measured speed is written automatically into `aide.md`, in the table row whose first cell is exactly the model name (backup `aide.md.bak-auto`). For a service with variants, the target row is named after the service for the first variant ("Strata"), and after the service followed by the variant for the others ("Strata Qwen4"); a variant's `aide_row` field gives another name.
+
+**Values filled in on display**: `aide.md` can contain markers replaced each time the tab is opened, without changing the file: `{{tps:KEY}}` shows the speed of the last Bench (`data/bench.json`; KEY: llama-swap model, `strata`, `strata:qwen4`…), `{{fiab:KEY}}` and `{{v32:KEY}}` show a score from `data/bench-scores.json`, a file kept up to date by your own benchmarks (`{"fiab": {"KEY": {"score": 49, "max": 51}}}`). A missing value shows as "—".
 
 ![Help tab](img/help.webp)
 
@@ -237,7 +239,7 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `note` | secondary text in the tile |
 | `start_timeout` | maximum wait for the ready state (300 s by default) |
 | `compose_service`, `compose_profiles` | target a single service of a project that has several; enable compose profiles |
-| `variants` | variants: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model` |
+| `variants` | variants: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model`, `aide_row` |
 | `engines` | engines: `id`, `name`, `profile`, and `service` or `model` |
 | `bench_model` | model (llama-swap side) measured by the tile's Bench button |
 | `includes` | services driven together with this one (exclusive mode does not stop them against each other) |

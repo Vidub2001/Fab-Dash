@@ -1517,7 +1517,7 @@ _AIDE_TAG = re.compile(r"\{\{([a-z0-9_]+):([^}]+)\}\}")
 
 def _bench_scores():
     try:
-        d = json.loads((DATA / "bench-scores.json").read_text())
+        d = json.loads((DATA / "bench-scores.json").read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -2840,7 +2840,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/aide.md":  # onglet Aide, relu à chaque demande : aide.md (texte personnel) s'il existe, sinon aide.<langue>.md
             lang = CFG.get("lang", "fr")
             f = next((x for x in (HERE / "aide.md", HERE / f"aide.{lang}.md", HERE / "aide.fr.md") if x.exists()), None)
-            return self.reply(200, fill_aide(f.read_text()).encode(), "text/markdown") if f else self.reply(404, {"error": _("aide.md absent")})
+            return self.reply(200, fill_aide(f.read_text(encoding="utf-8")).encode("utf-8"), "text/markdown") if f else self.reply(404, {"error": _("aide.md absent")})
         if u.path == "/api/state":
             return self.reply(200, snapshot())
         if u.path == "/api/metrics":

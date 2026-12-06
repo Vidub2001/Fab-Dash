@@ -152,7 +152,9 @@ Un punto en el nombre de la pestaña lo resume: rojo si hay una actualización d
 
 La pestaña Ayuda muestra `aide.md` si existe junto a `index.html` (tu propio texto: qué modelo para qué tarea, reglas de la casa…), o si no la ayuda incluida en el idioma elegido (`aide.es.md`, `aide.en.md`, `aide.fr.md`). El archivo se vuelve a leer cada vez que se abre la pestaña: una modificación aparece sin reiniciar.
 
-Markdown admitido: `## título` (la primera sección a todo el ancho, las siguientes lado a lado), tablas, listas, `**negrita**` y `` `código` ``. Tras cada Bench, la velocidad medida se escribe automáticamente en `aide.md`, en la fila de la tabla cuya primera celda es exactamente el nombre del modelo (copia `aide.md.bak-auto`).
+Markdown admitido: `## título` (la primera sección a todo el ancho, las siguientes lado a lado), tablas, listas, `**negrita**` y `` `código` ``. Tras cada Bench, la velocidad medida se escribe automáticamente en `aide.md`, en la fila de la tabla cuya primera celda es exactamente el nombre del modelo (copia `aide.md.bak-auto`). Para un servicio con variantes, la fila buscada lleva el nombre del servicio para la primera variante («Strata») y el nombre del servicio seguido del de la variante para las demás («Strata Qwen4»); el campo `aide_row` de una variante da otro nombre.
+
+**Valores rellenados al mostrar**: `aide.md` puede contener marcadores que se sustituyen cada vez que se abre la pestaña, sin modificar el archivo: `{{tps:CLAVE}}` muestra la velocidad del último Bench (`data/bench.json`; CLAVE: modelo de llama-swap, `strata`, `strata:qwen4`…), `{{fiab:CLAVE}}` y `{{v32:CLAVE}}` muestran una puntuación de `data/bench-scores.json`, un archivo que mantienen al día sus propios bancos de pruebas (`{"fiab": {"CLAVE": {"score": 49, "max": 51}}}`). Un valor no encontrado se muestra como «—».
 
 ![Pestaña Ayuda](img/help.webp)
 
@@ -237,7 +239,7 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `note` | texto secundario en la casilla |
 | `start_timeout` | espera máxima del estado listo (300 s por defecto) |
 | `compose_service`, `compose_profiles` | apuntar a un solo servicio de un proyecto que tiene varios; activar perfiles compose |
-| `variants` | variantes: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model` |
+| `variants` | variantes: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model`, `aide_row` |
 | `engines` | motores: `id`, `name`, `profile`, y `service` o `model` |
 | `bench_model` | modelo (del lado de llama-swap) medido por el botón Bench de la casilla |
 | `includes` | servicios controlados junto con este (el modo exclusivo no los detiene entre sí) |

@@ -1504,6 +1504,40 @@ def write_bench_report():
     (DATA / "bench-report.md").write_text("\n".join(lines) + "\n")
 
 
+# Onglet Aide : valeurs des bancs remplies à l'affichage. aide.md peut contenir des repères remplacés à chaque
+# lecture de l'onglet (le fichier lui-même n'est pas modifié) :
+#   {{tps:CLÉ}}     ~N tok/s du dernier bench fab-dash (data/bench.json ; CLÉ : modèle llama-swap, « strata »,
+#                   « strata:qwen4 »…) ;
+#   {{fiab:CLÉ}}, {{v32:CLÉ}}  score de data/bench-scores.json, que les bancs extérieurs tiennent à jour
+#                   (bench-llm : bench_fiabilite.py et bench_agent32.py, module fabdash_scores.py) :
+#                   {"fiab": {"strata-qwen4": {"score": 49, "max": 51, "date": "…", "fichier": "…"}}, "v32": {…}}
+# Une valeur introuvable s'affiche « — ».
+_AIDE_TAG = re.compile(r"\{\{([a-z0-9_]+):([^}]+)\}\}")
+
+
+def _bench_scores():
+    try:
+        d = json.loads((DATA / "bench-scores.json").read_text())
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def fill_aide(txt):
+    if "{{" not in txt:
+        return txt
+    scores = _bench_scores()
+
+    def rep(m):
+        kind, key = m.group(1), m.group(2).strip()
+        if kind == "tps":
+            b = Task.bench.get(key) or {}
+            return f"~{int(round(b['tps']))} tok/s" if b.get("tps") else "—"
+        v = (scores.get(kind) or {}).get(key) or {}
+        return str(v["score"]) if v.get("score") is not None else "—"
+    return _AIDE_TAG.sub(rep, txt)
+
+
 # Onglet Aide : après un bench, le débit du modèle est reporté dans aide.md (sauvegarde aide.md.bak-auto
 # avant chaque écriture). Deux endroits seulement, sans toucher au reste du texte :
 #   - la ligne du tableau dont la 1re cellule est exactement le nom du modèle (« Les moteurs en bref ») :
@@ -1594,9 +1628,13 @@ def act_bench_svc(sid):
     except OSError as e:
         say(_("Bench : historique non écrit ({0})", e))
     say(_("{0} : {1} tok/s retenus ({2}, essais : {3})", svc['name'], tps, src, ' / '.join(map(str, runs))))
-    ch = update_aide(svc["name"], tps, table_prefix=True) if first else None  # aide.md : variante principale seulement
+    # aide.md : ligne du tableau « nom du service » pour la variante principale (« Strata (…) »), « nom du service
+    # nom de la variante » pour les autres (« Strata Qwen4 (…) ») ; clé « aide_row » d'une variante pour un autre nom.
+    vdef = next((v for v in variants(SERVICES[sid]) if v.get("id") == svc.get("variant")), {})
+    row = vdef.get("aide_row") or (SERVICES[sid]["name"] if first else f"{SERVICES[sid]['name']} {vdef.get('name', svc.get('variant'))}")
+    ch = update_aide(row, tps, table_prefix=True)
     if ch:
-        say(_("Aide : débit de {0} mis à jour dans aide.md (~{1} → ~{2} tok/s)", svc['name'], ch[0], ch[1]))
+        say(_("Aide : débit de {0} mis à jour dans aide.md (~{1} → ~{2} tok/s)", row, ch[0], ch[1]))
 
 
 def act_bench(model, exclusive):
@@ -2802,7 +2840,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/aide.md":  # onglet Aide, relu à chaque demande : aide.md (texte personnel) s'il existe, sinon aide.<langue>.md
             lang = CFG.get("lang", "fr")
             f = next((x for x in (HERE / "aide.md", HERE / f"aide.{lang}.md", HERE / "aide.fr.md") if x.exists()), None)
-            return self.reply(200, f.read_bytes(), "text/markdown") if f else self.reply(404, {"error": _("aide.md absent")})
+            return self.reply(200, fill_aide(f.read_text()).encode(), "text/markdown") if f else self.reply(404, {"error": _("aide.md absent")})
         if u.path == "/api/state":
             return self.reply(200, snapshot())
         if u.path == "/api/metrics":

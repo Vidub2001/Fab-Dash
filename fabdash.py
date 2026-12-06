@@ -2458,6 +2458,7 @@ def check_ref(pr, local_id=None):
     if DATED_TAG.match(pr[2]) or VERSION_TAG.match(pr[2]):  # tag daté ou versionné : version plus récente ?
         try:
             newest, n = newer_tag(pr[2], remote_tags(pr[0], pr[1]))
+            r["tags_at"] = time.time()  # liste des tags lue (sert à check_new_refs)
             if newest:
                 r.update(newer=newest, newer_count=n)
         except Exception as ex:  # noqa: BLE001
@@ -2476,6 +2477,14 @@ def check_new_refs():
     inv = docker_inventory()
     new = {ref: parse_ref(ref) for ref, e in inv.items()
            if parse_ref(ref) and e["local"] and ref not in known}
+    # Tag daté ou versionné dont la liste des tags n'a jamais été lue (relevé fait avant le suivi des tags
+    # versionnés, ou lecture échouée) : on la lit sans attendre la vérification hebdomadaire.
+    for ref, e in inv.items():
+        pr = parse_ref(ref)
+        r = known.get(ref) or {}
+        if (pr and e["local"] and r.get("remote") and "tags_at" not in r
+                and (DATED_TAG.match(pr[2]) or VERSION_TAG.match(pr[2]))):
+            new[ref] = pr
     # Image téléchargée après le relevé et différente du digest relevé : le registre a publié une version plus
     # récente entre-temps (cas d'un pull fait à la main, ou par hermes-update). Sans nouvelle requête, l'onglet
     # afficherait « mise à jour disponible » jusqu'à la vérification hebdomadaire suivante : on la refait pour elle.

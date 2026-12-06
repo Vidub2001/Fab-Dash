@@ -456,7 +456,7 @@ def run(cmd, cwd=None, timeout=15, cancellable=False):
     deadline = time.time() + timeout
     while True:
         try:
-            out, _ = p.communicate(timeout=0.5)
+            out, _err = p.communicate(timeout=0.5)
             return p.returncode, out or ""
         except subprocess.TimeoutExpired:
             if Task.cancel.is_set() or time.time() > deadline:
@@ -1027,7 +1027,7 @@ def model_ids():
 # Déchargement : selon les versions de llama-swap, la route diffère ; on essaie les trois connues.
 def ls_unload():
     for method, path in (("POST", "/api/models/unload"), ("POST", "/unload"), ("GET", "/unload")):
-        st, _ = ls(path, method, timeout=60)
+        st, _body = ls(path, method, timeout=60)
         if 200 <= st < 300:
             return True
     return False
@@ -1337,7 +1337,7 @@ def act_ls_up():
     deadline = time.time() + 120
     while time.time() < deadline:
         wait_c(2)
-        st, _ = ls("/v1/models")
+        st, _body = ls("/v1/models")
         if st == 200:
             _cache.pop("ls", None)
             say(_("llama-swap : en marche (aucun modèle chargé, chargement à la demande)"))
@@ -1349,7 +1349,7 @@ def act_ls_up():
 # modèle utilisé, après quelques vérifications.
 def act_ls_start(exclusive):
     """Ligne llama-swap du bloc Services : relance le conteneur s'il ne répond pas, sinon recharge le dernier modèle."""
-    st, _ = ls("/v1/models")
+    st, _body = ls("/v1/models")
     if st != 200:
         return act_ls_up()
     model = Task.last_model
@@ -1819,7 +1819,7 @@ def remote_digest(reg, repo, tag):
     host = "registry-1.docker.io" if reg == "docker.io" else reg
     url = f"https://{host}/v2/{repo}/manifests/{urllib.parse.quote(tag)}"
     token = None
-    for _ in range(2):
+    for _try in range(2):
         st, hd = _registry_req(url, "HEAD", token)
         if st == 405:
             st, hd = _registry_req(url, "GET", token)
@@ -1854,7 +1854,7 @@ def remote_tags(reg, repo):
     """Liste des tags du dépôt sur le registre (API /v2/<dépôt>/tags/list, pages suivies, jeton anonyme)."""
     host = "registry-1.docker.io" if reg == "docker.io" else reg
     url, token, tags = f"https://{host}/v2/{repo}/tags/list?n=1000", None, []
-    for _ in range(50):  # pages (en-tête Link: <…>; rel="next")
+    for _page in range(50):  # pages (en-tête Link: <…>; rel="next")
         h = {"User-Agent": "fab-dash", **({"Authorization": f"Bearer {token}"} if token else {})}
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=20) as r:

@@ -995,7 +995,7 @@ function render(){
   renderBanner();
 }
 // Onglet « Updates » : un bloc par projet compose (ou conteneur isolé), commandes à copier
-const UST={update:'mise à jour disponible',restart:'à relancer',rebuild:'à reconstruire',ok:'à jour',local:'image locale · non vérifiée',error:'erreur',unknown:'pas encore vérifiée',pinned:'épinglée (digest)',newer:'version datée plus récente'};
+const UST={update:'mise à jour disponible',restart:'à relancer',rebuild:'à reconstruire',ok:'à jour',local:'image locale · non vérifiée',error:'erreur',unknown:'pas encore vérifiée',pinned:'épinglée (digest)',newer:'version plus récente'};
 const fmtD=t=>t?new Date(t*1000).toLocaleString(LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 let UPD=null;
 function renderUpdates(u){

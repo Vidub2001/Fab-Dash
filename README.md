@@ -78,7 +78,7 @@ The look is chosen at the top right of the page and remembered by each browser.
 **Updates**
 - Weekly check of every image (anonymous HEAD request, no download, no Docker Hub quota used), hourly check of images that appeared since.
 - Locally built images: git repositories, base image and npm packages of the build.
-- Images pinned on a dated tag: newer tags of the same series are reported.
+- Images pinned on a dated or versioned tag: newer tags of the same series are reported.
 - **Refresh** re-checks, right away, only the images you just updated.
 - Ready-to-copy commands: pull, restart only if the service was running, clean the old image.
 

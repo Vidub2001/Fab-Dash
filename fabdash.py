@@ -1927,6 +1927,32 @@ def newer_dated(tag, tags):
     return (later[-1], len(later)) if later else (None, 0)
 
 
+# Tags versionnés (« 0.2.27-cuda13 », « v1.4.2 ») : même logique que les tags datés. La série est le préfixe
+# (« v » ou rien) et le suffixe (« -cuda13 ») : une version plus haute avec le même suffixe est signalée, une
+# autre variante (« -cuda12 », « -rc1-cuda13 ») ou un tag mouvant (« latest-cuda13 ») ne l'est pas. Seulement
+# dans la même version majeure (16.x pour postgres:16.4) : un changement de majeure demande souvent une migration.
+VERSION_TAG = re.compile(r"^(?P<pre>v?)(?P<ver>\d+(?:\.\d+){1,3})(?P<suf>(?:-[A-Za-z0-9.]+)*)$")
+
+
+def newer_version(tag, tags):
+    """(tag de version la plus haute de la même série, nombre de versions plus hautes) ou (None, 0)."""
+    m = VERSION_TAG.match(tag)
+    if not m:
+        return None, 0
+    key = lambda v: tuple(int(x) for x in v.split("."))  # noqa: E731
+    cur = key(m.group("ver"))
+    later = sorted((t for t in tags if (n := VERSION_TAG.match(t)) and n.group("pre") == m.group("pre")
+                    and n.group("suf") == m.group("suf") and key(n.group("ver"))[0] == cur[0]
+                    and key(n.group("ver")) > cur),
+                   key=lambda t: key(VERSION_TAG.match(t).group("ver")))
+    return (later[-1], len(later)) if later else (None, 0)
+
+
+def newer_tag(tag, tags):
+    """Tag daté ou versionné : (tag plus récent de la même série, nombre) ou (None, 0)."""
+    return newer_dated(tag, tags) if DATED_TAG.match(tag) else newer_version(tag, tags)
+
+
 # Date ISO de Docker (« 2026-10-21T10:11:12.123456789Z ») -> horodatage Unix (on ignore les fractions).
 def _iso_ts(v):
     try:
@@ -2429,9 +2455,9 @@ def check_ref(pr, local_id=None):
             r["local_id"] = local_id  # image locale vue lors de ce relevé (sert à détecter un pull ultérieur)
     except Exception as ex:  # noqa: BLE001
         return {"error": str(ex)[:160]}
-    if DATED_TAG.match(pr[2]):  # tag daté : y a-t-il une version plus récente de la même série ?
+    if DATED_TAG.match(pr[2]) or VERSION_TAG.match(pr[2]):  # tag daté ou versionné : version plus récente ?
         try:
-            newest, n = newer_dated(pr[2], remote_tags(pr[0], pr[1]))
+            newest, n = newer_tag(pr[2], remote_tags(pr[0], pr[1]))
             if newest:
                 r.update(newer=newest, newer_count=n)
         except Exception as ex:  # noqa: BLE001
@@ -2611,7 +2637,7 @@ def updates_view():
         elif upd:
             cmds += [f"docker pull {upd[0]['image']}"]
             notes.append(_("Conteneur hors compose : s'il tourne, le recréer avec ses options d'origine (voir docker inspect {0}) ; s'il est arrêté, la nouvelle image servira à sa prochaine création.", g['name']))
-        # Image épinglée sur un tag daté, version plus récente publiée : changer le tag dans le compose, télécharger,
+        # Image épinglée sur un tag daté ou versionné, version plus récente publiée : changer le tag dans le compose, télécharger,
         # relancer si le service tourne. Information seulement (pas dans le compteur de l'onglet).
         nwr = [r for r in g["rows"] if r["status"] == "newer"]
         if nwr and not upd and g["compose"]:

@@ -142,7 +142,7 @@ Un point dans le libellé résume l'état : rouge quand une mise à jour est dis
 - **Rafraîchir** relit l'état local et revérifie tout de suite au registre les images que vous venez de changer.
 - **À relancer** : l'image a été téléchargée mais le conteneur tourne encore sur l'ancienne.
 - **Un bloc par projet compose**, avec les **commandes à copier** : `docker compose pull`, relance seulement si le service tournait, nettoyage de l'ancienne image. Fab-Dash ne lance jamais ces commandes lui-même.
-- **Images épinglées sur un tag daté** : les tags plus récents de la même série sont signalés (« version datée plus récente »).
+- **Images épinglées sur un tag daté ou versionné** (`unified-cuda-2026-12-04`, `0.2.27-cuda13`) : les tags plus récents de la même série sont signalés (même préfixe et même suffixe ; pour une version, même version majeure), avec les commandes pour changer de tag. Information seulement, non comptée dans le point rouge.
 - **Images construites sur place** : Fab-Dash vérifie leurs sources : dépôts git du projet, images de base du `Dockerfile`, paquets npm installés globalement. Il propose `git pull`, une étiquette `:previous` pour revenir en arrière et `docker compose build --pull`.
 - **Procédure propre à un service** : `update_steps` remplace les commandes standard, `update_repos` ajoute des dépôts à suivre, `build_env` place des variables devant `docker compose build`.
 

@@ -78,7 +78,7 @@ La apariencia se elige arriba a la derecha de la página y cada navegador recuer
 **Actualizaciones**
 - Comprobación semanal de cada imagen (petición HEAD anónima, sin descarga ni cuota de Docker Hub), comprobación cada hora de las imágenes aparecidas desde entonces.
 - Imágenes construidas localmente: repositorios git, imagen base y paquetes npm del build.
-- Imágenes fijadas en una etiqueta con fecha: se señalan las etiquetas más recientes de la misma serie.
+- Imágenes fijadas en una etiqueta con fecha o con versión: se señalan las etiquetas más recientes de la misma serie.
 - **Actualizar** vuelve a comprobar al momento solo las imágenes que acabas de actualizar.
 - Comandos listos para copiar: pull, reinicio solo si el servicio estaba en marcha, limpieza de la imagen anterior.
 

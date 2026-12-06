@@ -142,7 +142,7 @@ A dot in the tab label sums it up: red when an update is available or a service 
 - **Refresh** rereads the local state and checks right away, at the registry, the images you just changed.
 - **To restart**: the image was pulled but the container still runs the old one.
 - **One block per compose project**, with **commands to copy**: `docker compose pull`, restart only if the service was running, removal of the old image. Fab-Dash never runs these commands itself.
-- **Images pinned to a dated tag**: newer tags of the same series are reported ("newer dated version").
+- **Images pinned to a dated or versioned tag** (`unified-cuda-2026-12-04`, `0.2.27-cuda13`): newer tags of the same series are reported (same prefix and suffix; for a version, same major version), with the commands to switch tags. Shown as information, not counted in the red dot.
 - **Locally built images**: Fab-Dash checks their sources: git repositories of the project, base images of the `Dockerfile`, globally installed npm packages. It suggests `git pull`, a `:previous` tag to roll back and `docker compose build --pull`.
 - **Service-specific procedure**: `update_steps` replaces the standard commands, `update_repos` adds repositories to watch, `build_env` sets variables in front of `docker compose build`.
 

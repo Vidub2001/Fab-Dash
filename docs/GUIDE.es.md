@@ -142,7 +142,7 @@ Un punto en el nombre de la pestaña lo resume: rojo si hay una actualización d
 - **Actualizar** vuelve a leer el estado local y comprueba enseguida en el registro las imágenes que acabas de cambiar.
 - **Por reiniciar**: la imagen se descargó, pero el contenedor sigue ejecutando la antigua.
 - **Un bloque por proyecto compose**, con **comandos para copiar**: `docker compose pull`, reinicio solo si el servicio estaba en marcha, eliminación de la imagen antigua. Fab-Dash nunca ejecuta estos comandos.
-- **Imágenes fijadas a una etiqueta con fecha**: se señalan las etiquetas más recientes de la misma serie («versión con fecha más reciente»).
+- **Imágenes fijadas a una etiqueta con fecha o con versión** (`unified-cuda-2026-12-04`, `0.2.27-cuda13`): se señalan las etiquetas más recientes de la misma serie (mismo prefijo y sufijo; para una versión, misma versión mayor), con los comandos para cambiar de etiqueta. Solo informativo, no cuenta en el punto rojo.
 - **Imágenes construidas localmente**: Fab-Dash comprueba sus fuentes: repositorios git del proyecto, imágenes base del `Dockerfile`, paquetes npm instalados globalmente. Propone `git pull`, una etiqueta `:previous` para volver atrás y `docker compose build --pull`.
 - **Procedimiento propio de un servicio**: `update_steps` sustituye los comandos estándar, `update_repos` añade repositorios a vigilar, `build_env` define variables delante de `docker compose build`.
 

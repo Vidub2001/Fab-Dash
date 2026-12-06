@@ -78,7 +78,7 @@ La présentation se choisit en haut à droite de la page ; chaque navigateur gar
 **Mises à jour**
 - Vérification hebdomadaire de chaque image (requête HEAD anonyme, sans téléchargement ni quota Docker Hub), vérification horaire des images apparues depuis.
 - Images construites sur place : dépôts git, image de base et paquets npm du build.
-- Images épinglées sur un tag daté : les tags plus récents de la même série sont signalés.
+- Images épinglées sur un tag daté ou versionné : les tags plus récents de la même série sont signalés.
 - **Rafraîchir** revérifie tout de suite les seules images que vous venez de mettre à jour.
 - Commandes prêtes à copier : pull, relance seulement si le service tournait, nettoyage de l'ancienne image.
 

@@ -862,7 +862,12 @@ async function loadMetrics(){
 let LLMW=false,LLMT=0;
 function llmLayout(){
   const row=document.querySelector('.llmrow'),vs=S.services.filter(s=>s.variants),llm=$('#llm');
-  const nls=S.ls&&S.ls.ok&&!S.ls.disabled?S.ls.models.filter(m=>!m.aux).length:0;
+  // llama-swap injoignable : garder la mise en page avec le dernier nombre de modèles connu (mémorisé par navigateur)
+  let nls=0;
+  if(S.ls&&!S.ls.disabled){
+    if(S.ls.ok){nls=S.ls.models.filter(m=>!m.aux).length;if(nls)try{localStorage.setItem('fabdash.lsn',nls)}catch(e){}}
+    else{try{nls=+localStorage.getItem('fabdash.lsn')||0}catch(e){}nls=nls||3}
+  }
   const nv=vs.reduce((a,s)=>a+s.variants.length,0),cols=nls+1,tiles=cols+nv,np=vs.length+1;
   // largeur d'une carte : ce qui reste après les écarts entre blocs (16), les marges des blocs (2 × 18 + bordures) et les écarts entre cartes (6)
   LLMT=row?(row.clientWidth-16*vs.length-38*np-6*(tiles-np))/tiles:0;
@@ -970,7 +975,7 @@ function render(){
   // Un bloc par service à variantes (ex. Strata), à droite du bloc llama-swap
   llmLayout();
   $('#vblocks').innerHTML=S.services.filter(s=>s.variants).map(vblock).join('');
-  $('#models').innerHTML=S.ls.disabled?'':S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err">${esc(S.ls.error)}</span>`;
+  $('#models').innerHTML=S.ls.disabled?'':S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err" style="grid-column:1/-1">${esc(S.ls.error)}</span>`;
   // mode large : cartes des variantes à la hauteur des cartes llama-swap
   if(LLMW){const h=document.querySelector('#llm .panel-head');if(h)for(const x of document.querySelectorAll('.vpanel .panel-head'))x.style.minHeight=h.offsetHeight+'px';const r=document.querySelector('#models .row');if(r)for(const x of document.querySelectorAll('.vmodels .row'))x.style.minHeight=r.offsetHeight+'px'}
   // Modèles annexes (embeddings, audio) : une ligne d'état, sans boutons (config.json → aux_models)

@@ -448,6 +448,8 @@
   "auto (CONTEXT du compose)": "auto (compose CONTEXT)",
   "Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose": "Context size shown on the card (262144 or 256k). Empty: read from the compose service's CONTEXT variable",
   "Vision": "Vision",
-  "Affiche le badge vision sur la carte de la variante": "Shows the vision badge on the variant card"
+  "Affiche le badge vision sur la carte de la variante": "Shows the vision badge on the variant card",
+  "Brouillon (draft)": "Draft model",
+  "Affiche le badge draft sur la carte de la variante : le moteur utilise un brouillon (MTP, DFlash…)": "Shows the draft badge on the variant card: the engine uses a draft model (MTP, DFlash…)"
  }
 }

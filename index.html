@@ -157,7 +157,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 .llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-#models .acts,.vmodels .acts{flex-wrap:nowrap}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
+#models .acts,.vmodels .acts{flex-wrap:wrap;row-gap:4px}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
 .panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
 .rows{display:grid;gap:8px}
@@ -588,7 +588,7 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${s.engines.map((e,j)=>`<div class="item"><div class="ih"><b>${esc(e.name||e.id||'')}</b>${mv(`services.${i}.engines`,j)}</div><div class="f g4">${fld(`services.${i}.engines.${j}.id`,'Identifiant')}${fld(`services.${i}.engines.${j}.name`,'Nom affiché')}${fld(`services.${i}.engines.${j}.profile`,'Profil (.env)','text',{ph:'llm-strata',title:'Fichier <profil>.env dans le dossier du service'})}${fld(`services.${i}.engines.${j}.service`,'Service moteur (id)','text',{title:'Id d\'un service fab-dash ; ou laisser vide et donner un modèle llama-swap'})}${fld(`services.${i}.engines.${j}.model`,'ou modèle llama-swap','text',{w:'w2'})}</div></div>`).join('')}</div>`:''}
   ${!s.engines&&!s.variants?`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Menu dans la case</b> <span class="dim" style="font-size:12px">facultatif : variantes (un service compose du dossier au choix) ou moteurs (un profil .env et un service ou modèle llama-swap, comme CloudCLI)</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button><button class="btn" data-cadd="services.${i}.engines">+ Moteur</button></span></div></div>`:''}
   ${s.engines||!s.variants?'':`<div class="vars"><div class="ih" style="margin:10px 0 0"><b style="font-size:13px">Variantes</b> <span class="dim" style="font-size:12px">menu dans la case : un seul service compose du dossier à la fois</span><span class="acts"><button class="btn" data-cadd="services.${i}.variants">+ Variante</button></span></div>
-  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.vision`,'Vision','bool',{title:'Affiche le badge vision sur la carte de la variante'})}${fld(`services.${i}.variants.${j}.ctx`,'Contexte','text',{ph:'auto (CONTEXT du compose)',title:'Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose'})}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>`}
+  ${(s.variants||[]).map((v,j)=>`<div class="item"><div class="ih"><b>${esc(v.name||v.id||'')}</b>${mv(`services.${i}.variants`,j)}</div><div class="f g4">${fld(`services.${i}.variants.${j}.id`,'Identifiant')}${fld(`services.${i}.variants.${j}.name`,'Nom affiché')}${fld(`services.${i}.variants.${j}.compose_service`,'Service compose (si plusieurs dans le dossier)','text',{ph:'strata'})}${fld(`services.${i}.variants.${j}.compose_profiles`,'Profils compose','list')}${fld(`services.${i}.variants.${j}.port`,'Port','num')}${fld(`services.${i}.variants.${j}.health`,'URL de santé')}${fld(`services.${i}.variants.${j}.note`,'Note')}${fld(`services.${i}.variants.${j}.vision`,'Vision','bool',{title:'Affiche le badge vision sur la carte de la variante'})}${fld(`services.${i}.variants.${j}.draft`,'Brouillon (draft)','bool',{title:'Affiche le badge draft sur la carte de la variante : le moteur utilise un brouillon (MTP, DFlash…)'})}${fld(`services.${i}.variants.${j}.ctx`,'Contexte','text',{ph:'auto (CONTEXT du compose)',title:'Taille du contexte affichée sur la carte (262144 ou 256k). Vide : lue dans la variable CONTEXT du service compose'})}${fld(`services.${i}.variants.${j}.bench_model`,'Modèle du bouton Bench','text',{title:'Nom du modèle côté llama-swap'})}</div></div>`).join('')}</div>`}
   <details><summary>Options avancées${['compose_service','compose_profiles','start_cmd','stop_cmd','includes','update_steps','update_repos','bench_model','build_env'].filter(k=>s[k]!==undefined).map(k=>' · '+k).join('')}</summary><div class="f">
   ${fld(`services.${i}.start_cmd`,'Commande de démarrage','cmd',{w:'w2',ph:'docker compose up -d (par défaut)',title:'Texte exécuté par bash -lc dans le dossier, ou liste JSON d\'arguments'})}
   ${fld(`services.${i}.stop_cmd`,'Commande d\'arrêt','cmd',{w:'w2',ph:'docker compose stop (par défaut)'})}
@@ -868,12 +868,16 @@ function llmLayout(){
     if(S.ls.ok){nls=S.ls.models.filter(m=>!m.aux).length;if(nls)try{localStorage.setItem('fabdash.lsn',nls)}catch(e){}}
     else{try{nls=+localStorage.getItem('fabdash.lsn')||0}catch(e){}nls=nls||3}
   }
-  const nv=vs.reduce((a,s)=>a+s.variants.length,0),cols=nls+1,tiles=cols+nv,np=vs.length+1;
-  // largeur d'une carte : ce qui reste après les écarts entre blocs (16), les marges des blocs (2 × 18 + bordures) et les écarts entre cartes (6)
-  LLMT=row?(row.clientWidth-16*vs.length-38*np-6*(tiles-np))/tiles:0;
-  LLMW=!!(nv&&nls&&!llm.hidden&&LLMT>=235);
+  // Le bloc des variantes (Strata) a la place de ses cartes ; le bloc llama-swap prend le reste et s'adapte :
+  // cartes de même largeur sur une ligne si la place suffit (EQ px au moins), sinon cartes d'au moins MIN px sur plusieurs lignes.
+  const MIN=240,EQ=200,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
+  const per=n=>(W-16*vs.length-38*np-6*(n-np))/n;          // largeur d'une carte quand n cartes se partagent la ligne
+  const eq=nls?per(nls+nv):0;
+  LLMT=eq>=EQ?eq:MIN;   // une ligne de cartes égales jusqu'à 200 px ; en dessous, cartes de 240 px et llama-swap sur plusieurs lignes
+  const llmW=W-16*vs.length-38*vs.length-nv*LLMT-6*Math.max(0,nv-vs.length)-38;  // place restante pour le bloc llama-swap
+  LLMW=!!(nv&&!llm.hidden&&row&&llmW>=MIN);
   row.classList.toggle('wide',LLMW);
-  $('#models').style.gridTemplateColumns=LLMW?`repeat(${cols},minmax(0,1fr))`:'';
+  $('#models').style.gridTemplateColumns=!LLMW?'':eq>=EQ?`repeat(${nls},minmax(0,1fr))`:`repeat(auto-fill,minmax(${MIN}px,1fr))`;
 }
 function vblock(s){
   const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
@@ -887,11 +891,12 @@ function variantCard(s,v){
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(on?(v.can_bench&&ready?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')
     :btn('svstartv:'+s.id+'|'+v.id,'Démarrer',cf));
-  const tag=v.vision?'<span class="mtags"><span class="badge acc">vision</span></span>':'';
+  const bd=[v.vision?'<span class="badge acc">vision</span>':'',v.draft?'<span class="badge acc">draft</span>':''].join('');
+  const tag=bd?`<span class="mtags">${bd}</span>`:'';
   const subH=`<div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div>`;
   const led=`<span class="led ${on?(ready?'':'load'):'idle'}"></span>`;
   if(LLMW)return `<div class="row ${on?'on':''}"><div style="min-width:0"><div class="name">${led}<span class="t">${esc(v.name)}</span></div>${subH}</div><div class="acts">${acts}${tag}</div></div>`;
-  return `<div class="row vcard ${on?'on':''}"><div class="vh"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span>${v.vision?' <span class="badge acc" style="font-size:9.8px;padding:0 5px">vision</span>':''}</div><div class="acts">${acts}</div></div><div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div></div>`;
+  return `<div class="row vcard ${on?'on':''}"><div class="vh"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span>${['vision','draft'].filter(k=>v[k]).map(k=>` <span class="badge acc" style="font-size:9.8px;padding:0 5px">${k}</span>`).join('')}</div><div class="acts">${acts}</div></div><div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div></div>`;
 }
 function modelRow(m){
   const tag=[m.vision?'<span class="badge acc">vision</span>':'',m.draft?'<span class="badge acc">draft</span>':''].join(' ');

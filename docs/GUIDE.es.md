@@ -239,7 +239,7 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `note` | texto secundario en la casilla |
 | `start_timeout` | espera máxima del estado listo (300 s por defecto) |
 | `compose_service`, `compose_profiles` | apuntar a un solo servicio de un proyecto que tiene varios; activar perfiles compose |
-| `variants` | variantes: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `bench_model`, `aide_row` |
+| `variants` | variantes: `id`, `name`, `compose_service`, `compose_profiles`, `port`, `health`, `note`, `ctx`, `vision`, `draft`, `bench_model`, `aide_row` |
 | `engines` | motores: `id`, `name`, `profile`, y `service` o `model` |
 | `bench_model` | modelo (del lado de llama-swap) medido por el botón Bench de la casilla |
 | `includes` | servicios controlados junto con este (el modo exclusivo no los detiene entre sí) |

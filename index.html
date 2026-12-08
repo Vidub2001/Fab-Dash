@@ -870,8 +870,9 @@ function llmLayout(){
   }
   // Les deux blocs sont proportionnels à leur nombre de colonnes : 4 au plus pour llama-swap, 3 au plus pour les
   // variantes (Strata) ; toutes les cartes ont la même largeur, les cartes en trop passent à la ligne suivante.
+  // Plusieurs blocs de variantes (Strata, NInfer…) : chacun compte ses propres colonnes (3 au plus).
   const MIN=200,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
-  const cl=Math.max(1,Math.min(nls||1,4)),cv=Math.min(nv,3),tiles=cl+cv*vs.length;
+  const cl=Math.max(1,Math.min(nls||1,4)),cv=3,tiles=cl+vs.reduce((a,s)=>a+Math.min(s.variants.length,cv),0);
   LLMT=(W-16*vs.length-38*np-6*(tiles-np))/tiles;
   LLMCV=cv;
   LLMW=!!(nv&&!llm.hidden&&row&&LLMT>=MIN);
@@ -915,7 +916,7 @@ function varRow(s){
   const run=s.state==='running',cur=s.variant,choice=varSel[s.id]??cur??s.variant_last??s.variants[0].id,led=run?(s.healthy?'':'load'):'idle';
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
-  const sel=`<select class="eng" data-var="${esc(s.id)}" title="Variante" ${S.busy?'disabled':''}>${s.variants.map(v=>`<option value="${esc(v.id)}" ${v.id===choice?'selected':''} data-noi18n>${esc(v.name)}</option>`).join('')}</select>`;
+  const sel=s.variants.length<2?'':`<select class="eng" data-var="${esc(s.id)}" title="Variante" ${S.busy?'disabled':''}>${s.variants.map(v=>`<option value="${esc(v.id)}" ${v.id===choice?'selected':''} data-noi18n>${esc(v.name)}</option>`).join('')}</select>`;
   const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==cur?btn('svswitch:'+s.id,'Basculer',cf):(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('svstart:'+s.id,'Démarrer',cf));

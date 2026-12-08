@@ -156,7 +156,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
 .llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
-#models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-left:16px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.38;padding-left:16px;margin-top:3px;display:block;overflow:visible}#models .name,.vmodels .name{align-items:flex-start}#models .name span.t,.vmodels .name span.t{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25}#models .name .led,.vmodels .name .led{margin-top:.45em}
 #models .acts,.vmodels .acts{flex-wrap:wrap;row-gap:4px}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
 .panel-head .excl{flex-shrink:0;font-size:12.7px;margin:0}
 @media(max-width:1100px){.cols{grid-template-columns:1fr}.meters{grid-template-columns:repeat(2,1fr)}}
@@ -859,7 +859,7 @@ async function loadMetrics(){
 // en vert celle qui tourne ; Démarrer (ou bascule), Arrêter et Bench depuis la carte.
 // Mise en page des blocs LLM : en mode large, les cartes llama-swap (plus une place libre) et celles des
 // variantes ont la même largeur, côte à côte sur une ligne ; sinon, cartes de variantes empilées dans un bloc étroit.
-let LLMW=false,LLMT=0;
+let LLMW=false,LLMT=0,LLMCV=3;
 function llmLayout(){
   const row=document.querySelector('.llmrow'),vs=S.services.filter(s=>s.variants),llm=$('#llm');
   // llama-swap injoignable : garder la mise en page avec le dernier nombre de modèles connu (mémorisé par navigateur)
@@ -868,20 +868,19 @@ function llmLayout(){
     if(S.ls.ok){nls=S.ls.models.filter(m=>!m.aux).length;if(nls)try{localStorage.setItem('fabdash.lsn',nls)}catch(e){}}
     else{try{nls=+localStorage.getItem('fabdash.lsn')||0}catch(e){}nls=nls||3}
   }
-  // Le bloc des variantes (Strata) a la place de ses cartes ; le bloc llama-swap prend le reste et s'adapte :
-  // cartes de même largeur sur une ligne si la place suffit (EQ px au moins), sinon cartes d'au moins MIN px sur plusieurs lignes.
-  const MIN=240,EQ=200,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
-  const per=n=>(W-16*vs.length-38*np-6*(n-np))/n;          // largeur d'une carte quand n cartes se partagent la ligne
-  const eq=nls?per(nls+nv):0;
-  LLMT=eq>=EQ?eq:MIN;   // une ligne de cartes égales jusqu'à 200 px ; en dessous, cartes de 240 px et llama-swap sur plusieurs lignes
-  const llmW=W-16*vs.length-38*vs.length-nv*LLMT-6*Math.max(0,nv-vs.length)-38;  // place restante pour le bloc llama-swap
-  LLMW=!!(nv&&!llm.hidden&&row&&llmW>=MIN);
+  // Les deux blocs sont proportionnels à leur nombre de colonnes : 4 au plus pour llama-swap, 3 au plus pour les
+  // variantes (Strata) ; toutes les cartes ont la même largeur, les cartes en trop passent à la ligne suivante.
+  const MIN=200,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
+  const cl=Math.max(1,Math.min(nls||1,4)),cv=Math.min(nv,3),tiles=cl+cv*vs.length;
+  LLMT=(W-16*vs.length-38*np-6*(tiles-np))/tiles;
+  LLMCV=cv;
+  LLMW=!!(nv&&!llm.hidden&&row&&LLMT>=MIN);
   row.classList.toggle('wide',LLMW);
-  $('#models').style.gridTemplateColumns=!LLMW?'':eq>=EQ?`repeat(${nls},minmax(0,1fr))`:`repeat(auto-fill,minmax(${MIN}px,1fr))`;
+  $('#models').style.gridTemplateColumns=LLMW?`repeat(${cl},minmax(0,1fr))`:'';
 }
 function vblock(s){
   const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
-  const n=s.variants.length,st=LLMW?` style="width:${Math.floor(n*LLMT+6*(n-1)+38)}px"`:'',gs=LLMW?` style="grid-template-columns:repeat(${n},minmax(0,1fr))!important"`:'';
+  const n=Math.min(s.variants.length,LLMCV),st=LLMW?` style="width:${Math.floor(n*LLMT+6*(n-1)+38)}px"`:'',gs=LLMW?` style="grid-template-columns:repeat(${n},minmax(0,1fr))!important"`:'';
   return `<section class="panel vpanel" data-svc="${esc(s.id)}"${st}><div class="panel-head"><div><div class="h2row"><h2>LLM · <span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):'&nbsp;'}</div></div>${open}</div><div class="rows vmodels"${gs}>${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
 }
 function variantCard(s,v){
@@ -982,7 +981,10 @@ function render(){
   $('#vblocks').innerHTML=S.services.filter(s=>s.variants).map(vblock).join('');
   $('#models').innerHTML=S.ls.disabled?'':S.ls.ok?S.ls.models.filter(m=>!m.aux).map(modelRow).join('')||'<span class="dim">Aucun modèle.</span>':`<span class="err" style="grid-column:1/-1">${esc(S.ls.error)}</span>`;
   // mode large : cartes des variantes à la hauteur des cartes llama-swap
-  if(LLMW){const h=document.querySelector('#llm .panel-head');if(h)for(const x of document.querySelectorAll('.vpanel .panel-head'))x.style.minHeight=h.offsetHeight+'px';const r=document.querySelector('#models .row');if(r)for(const x of document.querySelectorAll('.vmodels .row'))x.style.minHeight=r.offsetHeight+'px'}
+  if(LLMW){const h=document.querySelector('#llm .panel-head');if(h)for(const x of document.querySelectorAll('.vpanel .panel-head'))x.style.minHeight=h.offsetHeight+'px';
+    // première ligne des deux blocs à la même hauteur (celle de la carte la plus haute)
+    const first=[...document.querySelectorAll('#models .row')].slice(0,4).concat(...[...document.querySelectorAll('.vmodels')].map(g=>[...g.querySelectorAll('.row')].slice(0,LLMCV)));
+    const mh=Math.max(0,...first.map(x=>x.offsetHeight));for(const x of first)x.style.minHeight=mh+'px'}
   // Modèles annexes (embeddings, audio) : une ligne d'état, sans boutons (config.json → aux_models)
   const aux=S.ls.ok?S.ls.models.filter(m=>m.aux):[];$('#auxmodels').hidden=!aux.length;
   $('#auxmodels').innerHTML='Modèles annexes : '+aux.map(m=>`<span class="auxm" title="${esc([m.file,fmtCtx(m.ctx)&&'ctx '+fmtCtx(m.ctx)].filter(Boolean).join(' · ')||m.id)}"><span class="led ${m.running?'':'idle'}"></span>${esc(m.name)}</span>`).join(' · ');

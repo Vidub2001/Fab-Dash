@@ -154,7 +154,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
-.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.two{flex-wrap:wrap}.llmrow.two>#llm{flex:1 1 100%}.llmrow.two>#vblocks{flex:1 1 100%}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.38;padding-left:16px;margin-top:3px;display:block;overflow:visible}#models .name,.vmodels .name{align-items:flex-start}#models .name span.t,.vmodels .name span.t{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25}#models .name .led,.vmodels .name .led{margin-top:.45em}
 #models .acts,.vmodels .acts{flex-wrap:wrap;row-gap:4px}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
@@ -871,12 +871,17 @@ function llmLayout(){
   // Les deux blocs sont proportionnels à leur nombre de colonnes : 4 au plus pour llama-swap, 3 au plus pour les
   // variantes (Strata) ; toutes les cartes ont la même largeur, les cartes en trop passent à la ligne suivante.
   // Plusieurs blocs de variantes (Strata, NInfer…) : chacun compte ses propres colonnes (3 au plus).
-  const MIN=200,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
+  // Lisibilité : une carte ne descend pas sous MIN px. Si tout ne tient pas sur une ligne, llama-swap garde la
+  // première ligne et les blocs de variantes passent ensemble sur la deuxième (cartes de MAX px au plus).
+  const MIN=260,MAX=520,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
   const cl=Math.max(1,Math.min(nls||1,4)),cv=3,tiles=cl+vs.reduce((a,s)=>a+Math.min(s.variants.length,cv),0);
+  let two=false;
   LLMT=(W-16*vs.length-38*np-6*(tiles-np))/tiles;
+  if(LLMT<MIN&&nv&&!llm.hidden){const tv=tiles-cl;LLMT=Math.min(MAX,(W-16*(vs.length-1)-38*vs.length-6*(tv-vs.length))/tv);two=true}
   LLMCV=cv;
   LLMW=!!(nv&&!llm.hidden&&row&&LLMT>=MIN);
   row.classList.toggle('wide',LLMW);
+  row.classList.toggle('two',LLMW&&two);
   $('#models').style.gridTemplateColumns=LLMW?`repeat(${cl},minmax(0,1fr))`:'';
 }
 function vblock(s){

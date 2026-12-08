@@ -154,7 +154,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
-.llmrow{display:flex;gap:16px;align-items:stretch}.llmrow.two{flex-wrap:wrap}.llmrow.two>#llm{flex:1 1 100%}.llmrow.two>#vblocks{flex:1 1 100%}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:16px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+.llmrow{display:flex;gap:10px;align-items:stretch}.llmrow>#llm,.llmrow .vpanel{padding:12px 14px}.llmrow .panel-head{margin-bottom:8px;row-gap:2px}.fq,.tt{display:none}.llmrow.tight .fn{display:none}.llmrow.tight .fq,.llmrow.tight .tt{display:inline}.llmrow.tight .mtags{display:none}.llmrow.tight .tt .badge{font-size:9.8px;padding:0 4px;vertical-align:1px}.llmrow.tight .row{padding:7px 9px}.llmrow.tight .name{font-size:14px}.llmrow.tight .name span.t{overflow-wrap:normal;word-break:break-word}.llmrow.tight .sub{padding-left:14px}.llmrow.tight .acts{flex-wrap:nowrap;gap:5px}.llmrow.tight .btn{padding:3px 8px}.llmrow.tight .vpanel .panel-head{flex-wrap:nowrap}.llmrow.tight .vpanel .panel-head>div{min-width:0}.llmrow.tight .vpanel .panel-head .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.llmrow.two{flex-wrap:wrap}.llmrow.two>#llm{flex:1 1 100%}.llmrow.two>#vblocks{flex:1 1 100%}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:10px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.38;padding-left:16px;margin-top:3px;display:block;overflow:visible}#models .name,.vmodels .name{align-items:flex-start}#models .name span.t,.vmodels .name span.t{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25}#models .name .led,.vmodels .name .led{margin-top:.45em}
 #models .acts,.vmodels .acts{flex-wrap:wrap;row-gap:4px}.mtags{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}.mtags .badge{font-size:9.8px;padding:0 5px}#models .acts,.vmodels .acts{justify-content:flex-start}
@@ -413,7 +413,7 @@ nav{background:#eef0f2}
   <div class="grid cols">
     <div class="grid" style="align-content:start">
       <div class="llmrow">
-      <section class="panel" id="llm" title="tok/s = dernière mesure faite ici (bouton « Bench »). Contexte, split et fichier viennent du config.yaml de llama-swap."><div class="panel-head"><div><div class="h2row"><h2>LLM · llama-swap</h2><a class="btn ls-open" href="#" target="_blank" rel="noopener" hidden>Ouvrir ↗</a></div><div class="mono dim" id="ls-sub"></div></div>
+      <section class="panel" id="llm" title="tok/s = dernière mesure faite ici (bouton « Bench »). Contexte, split et fichier viennent du config.yaml de llama-swap."><div class="panel-head"><div><div class="h2row"><h2>llama-swap</h2><a class="btn ls-open" href="#" target="_blank" rel="noopener" hidden>Ouvrir ↗</a></div><div class="mono dim" id="ls-sub"></div></div>
         <label class="excl" title="Avant de charger un modèle, arrête les services GPU ; avant de démarrer un service, décharge le modèle"><input type="checkbox" id="excl" checked> Mode exclusif · libère les autres GPU</label></div>
         <div class="rows" id="models"></div>
         <p class="note aux" id="auxmodels" hidden></p>
@@ -871,23 +871,25 @@ function llmLayout(){
   // Les deux blocs sont proportionnels à leur nombre de colonnes : 4 au plus pour llama-swap, 3 au plus pour les
   // variantes (Strata) ; toutes les cartes ont la même largeur, les cartes en trop passent à la ligne suivante.
   // Plusieurs blocs de variantes (Strata, NInfer…) : chacun compte ses propres colonnes (3 au plus).
-  // Lisibilité : une carte ne descend pas sous MIN px. Si tout ne tient pas sur une ligne, llama-swap garde la
-  // première ligne et les blocs de variantes passent ensemble sur la deuxième (cartes de MAX px au plus).
-  const MIN=260,MAX=520,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
+  // Tout sur une ligne (pas de défilement) tant qu'une carte fait au moins MIN px ; sous COMPACT px, cartes compactes
+  // (quantification au lieu du nom de fichier, badges dans la ligne de détails). Sous MIN px seulement, llama-swap
+  // garde la première ligne et les blocs de variantes passent sur la deuxième (cartes de MAX px au plus).
+  const MIN=180,COMPACT=260,MAX=520,nv=vs.reduce((a,s)=>a+s.variants.length,0),np=vs.length+1,W=row?row.clientWidth:0;
   const cl=Math.max(1,Math.min(nls||1,4)),cv=3,tiles=cl+vs.reduce((a,s)=>a+Math.min(s.variants.length,cv),0);
   let two=false;
-  LLMT=(W-16*vs.length-38*np-6*(tiles-np))/tiles;
-  if(LLMT<MIN&&nv&&!llm.hidden){const tv=tiles-cl;LLMT=Math.min(MAX,(W-16*(vs.length-1)-38*vs.length-6*(tv-vs.length))/tv);two=true}
+  LLMT=(W-10*vs.length-30*np-6*(tiles-np))/tiles;
+  if(LLMT<MIN&&nv&&!llm.hidden){const tv=tiles-cl;LLMT=Math.min(MAX,(W-10*(vs.length-1)-30*vs.length-6*(tv-vs.length))/tv);two=true}
   LLMCV=cv;
   LLMW=!!(nv&&!llm.hidden&&row&&LLMT>=MIN);
   row.classList.toggle('wide',LLMW);
   row.classList.toggle('two',LLMW&&two);
+  row.classList.toggle('tight',LLMW&&LLMT<COMPACT);
   $('#models').style.gridTemplateColumns=LLMW?`repeat(${cl},minmax(0,1fr))`:'';
 }
 function vblock(s){
-  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
-  const n=Math.min(s.variants.length,LLMCV),st=LLMW?` style="width:${Math.floor(n*LLMT+6*(n-1)+38)}px"`:'',gs=LLMW?` style="grid-template-columns:repeat(${n},minmax(0,1fr))!important"`:'';
-  return `<section class="panel vpanel" data-svc="${esc(s.id)}"${st}><div class="panel-head"><div><div class="h2row"><h2>LLM · <span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):'&nbsp;'}</div></div>${open}</div><div class="rows vmodels"${gs}>${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
+  const up=s.state==='running',open=up&&s.port&&s.web!==false?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener">Ouvrir ↗</a>`:'';
+  const n=Math.min(s.variants.length,LLMCV),st=LLMW?` style="width:${Math.floor(n*LLMT+6*(n-1)+30)}px"`:'',gs=LLMW?` style="grid-template-columns:repeat(${n},minmax(0,1fr))!important"`:'';
+  return `<section class="panel vpanel" data-svc="${esc(s.id)}"${st}><div class="panel-head"><div><div class="h2row"><h2><span data-noi18n>${esc(s.name)}</span></h2></div><div class="mono dim">${up&&s.port?esc(`http://${host}:${s.port}`):'&nbsp;'}</div></div>${open}</div><div class="rows vmodels"${gs}>${s.variants.map(v=>variantCard(s,v)).join('')}</div></section>`;
 }
 function variantCard(s,v){
   const on=s.state==='running'&&s.variant===v.id,ready=on&&s.healthy;
@@ -898,7 +900,8 @@ function variantCard(s,v){
     :btn('svstartv:'+s.id+'|'+v.id,'Démarrer',cf));
   const bd=[v.vision?'<span class="badge acc">vision</span>':'',v.draft?'<span class="badge acc">draft</span>':''].join('');
   const tag=bd?`<span class="mtags">${bd}</span>`:'';
-  const subH=`<div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div>`;
+  const parts=meta?meta.split(' · '):[],sp=x=>`<span style="white-space:nowrap">${esc(x)}</span>`;
+  const subH=`<div class="sub" title="${esc(meta)}">${parts.length?(v.note&&parts.length>1?`<span class="fn">${sp(parts[0])} · </span>`+parts.slice(1).map(sp).join(' · '):parts.map(sp).join(' · ')):'—'}${bd?`<span class="tt"> ${bd}</span>`:''}</div>`;
   const led=`<span class="led ${on?(ready?'':'load'):'idle'}"></span>`;
   if(LLMW)return `<div class="row ${on?'on':''}"><div style="min-width:0"><div class="name">${led}<span class="t">${esc(v.name)}</span></div>${subH}</div><div class="acts">${acts}${tag}</div></div>`;
   return `<div class="row vcard ${on?'on':''}"><div class="vh"><div class="name"><span class="led ${on?(ready?'':'load'):'idle'}"></span><span class="t">${esc(v.name)}</span>${['vision','draft'].filter(k=>v[k]).map(k=>` <span class="badge acc" style="font-size:9.8px;padding:0 5px">${k}</span>`).join('')}</div><div class="acts">${acts}</div></div><div class="sub" title="${esc(meta)}">${meta?meta.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · '):'—'}</div></div>`;
@@ -907,9 +910,12 @@ function modelRow(m){
   const tag=[m.vision?'<span class="badge acc">vision</span>':'',m.draft?'<span class="badge acc">draft</span>':''].join(' ');
   const b=m.bench?`${m.bench.tps} tok/s`:'';
   const meta=[m.file,fmtCtx(m.ctx)&&('ctx '+fmtCtx(m.ctx)),m.split&&('split '+m.split),m.cuda&&('GPU '+m.cuda),b].filter(Boolean).join(' · ');
+  const q=(m.file||'').match(/(?:UD-)?(?:I?Q\d\w*?|BF16|F16|NVFP4|MXFP4)(?=[.-]|$)/i);
+  const rest=[fmtCtx(m.ctx)&&('ctx '+fmtCtx(m.ctx)),m.split&&('split '+m.split),m.cuda&&('GPU '+m.cuda),b].filter(Boolean).join(' · ');
+  const subM=(m.file?`<span class="fn">${esc(m.file)}${rest?' · ':''}</span>`+(q?`<span class="fq">${esc(q[0])}${rest?' · ':''}</span>`:''):'')+esc(rest)+(tag.trim()?`<span class="tt"> ${tag}</span>`:'');
   const busy=S.busy&&S.target===m.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const acts=busy||(m.running?btn('unload','Décharger','Confirmer'):btn('load:'+m.id,'Charger','Confirmer le chargement'))+btn('bench:'+m.id,'Bench','Lancer le bench');
-  return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span></div><div class="sub" title="${esc(meta)}">${esc(meta)||'—'}</div></div><div class="acts">${acts}${tag.trim()?`<span class="mtags">${tag}</span>`:''}</div></div>`;
+  return `<div class="row ${m.running?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${m.running?'':'idle'}"></span><span class="t">${esc(m.name)}</span></div><div class="sub" title="${esc(meta)}">${subM||'—'}</div></div><div class="acts">${acts}${tag.trim()?`<span class="mtags">${tag}</span>`:''}</div></div>`;
 }
 
 // Case d'un service à variantes (ex. Strata « Normal » / « Inkling ») : menu des variantes à côté du nom, comme
@@ -922,7 +928,7 @@ function varRow(s){
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const sel=s.variants.length<2?'':`<select class="eng" data-var="${esc(s.id)}" title="Variante" ${S.busy?'disabled':''}>${s.variants.map(v=>`<option value="${esc(v.id)}" ${v.id===choice?'selected':''} data-noi18n>${esc(v.name)}</option>`).join('')}</select>`;
-  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
+  const open=run&&s.port&&s.web!==false?`<a class="btn" href="http://${host}:${s.port}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==cur?btn('svswitch:'+s.id,'Basculer',cf):(s.can_bench&&s.healthy?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('svstart:'+s.id,'Démarrer',cf));
   return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}<span class="sti">${esc(st)}</span></div><div class="sub"></div></div><div class="acts">${acts}</div></div>`;
@@ -949,7 +955,7 @@ function engRow(s){
   const st=s.status||(s.state==='absent'?'dossier introuvable':s.state==='erreur'?'erreur docker':run?(s.healthy?'prêt':'démarrage…'):'arrêté');
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const sel=`<select class="eng" data-eng="${esc(s.id)}" title="Moteur de Claude Code" ${S.busy?'disabled':''}>${s.engines.map(e=>`<option value="${esc(e.id)}" ${e.id===choice?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`;
-  const open=run&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
+  const open=run&&s.port&&s.web!==false?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const cf=excl()?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(['absent','erreur'].includes(s.state)?'':run?(choice!==s.engine?btn('sswitch:'+s.id,'Basculer',cf):btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'))+open:btn('sstart:'+s.id,'Démarrer',cf));
   return `<div class="row ${run&&s.healthy?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${led}"></span><span class="t">${esc(s.name)}</span>${sel}<span class="sti">${esc(st)}</span></div><div class="sub">${esc(s.note||'')}</div></div><div class="acts">${acts}</div></div>`;
@@ -958,7 +964,7 @@ function engRow(s){
 // Case llama-swap : pastille verte dès que llama-swap répond (même sans modèle chargé), case surlignée et
 // bouton Arrêter (= décharger) quand un modèle est chargé, Démarrer (= dernier modèle) sinon.
 function lsRow(s){
-  const up=s.state==='running',open=up&&s.port?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
+  const up=s.state==='running',open=up&&s.port&&s.web!==false?`<a class="btn" href="http://${host}:${s.port}${esc(s.path||'')}" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet · :${s.port}">↗</a>`:'';
   const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const acts=busy||((s.loaded?btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt'):s.can_start?btn('sstart:'+s.id,'Démarrer',s.down?'Confirmer · relance le conteneur':excl()?'Confirmer · libère les GPU':'Confirmer'):'')+open);
   return `<div class="row ${s.loaded?'on':''}"><div style="min-width:0"><div class="name"><span class="led ${up?'':'idle'}"></span><span class="t">${esc(s.name)}</span> <span class="badge">gpu</span><span class="sti">${esc(s.loaded?'prêt':up?'en marche':s.status)}</span></div><div class="sub">${esc(up?'':s.note||'')}</div></div><div class="acts">${acts}</div></div>`;

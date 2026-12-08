@@ -245,6 +245,7 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `includes` | servicios controlados junto con este (el modo exclusivo no los detiene entre sí) |
 | `start_cmd`, `stop_cmd` | comandos de sustitución (lista de argumentos, o cadena ejecutada por `bash -lc` en `dir`) |
 | `update_steps`, `update_note`, `update_repos`, `update_replace`, `build_env` | procedimiento de actualización propio (sección 6) |
+| `web` | `false` si el servicio no tiene página web: sin botón «Abrir» (por defecto `true`) |
 
 **Campos de una pestaña**: `id`, `name`, `port` y `path` (en el host del navegador) o una `url` completa, `external` (`true` = enlace a una nueva pestaña del navegador).
 

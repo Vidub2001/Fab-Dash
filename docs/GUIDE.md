@@ -245,6 +245,7 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `includes` | services driven together with this one (exclusive mode does not stop them against each other) |
 | `start_cmd`, `stop_cmd` | replacement commands (argument list, or a string run by `bash -lc` in `dir`) |
 | `update_steps`, `update_note`, `update_repos`, `update_replace`, `build_env` | service-specific update procedure (section 6) |
+| `web` | `false` when the service has no web page: no “Open” button (default `true`) |
 
 **Tab fields**: `id`, `name`, `port` and `path` (on the browser's host) or a full `url`, `external` (`true` = link to a new browser tab).
 

@@ -319,7 +319,7 @@ def validate_user_config(user):
             raise ConfigError(_("{0} : « port » doit être un nombre entre 1 et 65535", w))
         if "health" in sv and not _is_url(sv["health"]):
             raise ConfigError(_("{0} : « health » doit être une URL http(s)", w))
-        for k in ("gpu", "update_replace"):
+        for k in ("gpu", "update_replace", "web"):
             if k in sv and not isinstance(sv[k], bool):
                 raise ConfigError(_("{0} : « {1} » doit valoir true ou false", w, k))
         if "start_timeout" in sv and not (isinstance(sv["start_timeout"], int) and 5 <= sv["start_timeout"] <= 7200):
@@ -1719,7 +1719,7 @@ def snapshot():
         if variants(s):  # service à variantes : la case montre la variante en marche (ou celle qui sera lancée)
             row_s = variant_of(s)
         services.append({"id": s["id"], "name": s["name"], "note": row_s.get("note", ""), "gpu": s.get("gpu", False),
-                         "port": row_s.get("port"), "state": state, "can_bench": bool(row_s.get("bench_model")),
+                         "port": row_s.get("port"), "web": s.get("web", True), "state": state, "can_bench": bool(row_s.get("bench_model")),
                          "bench": Task.bench.get(s["id"] if not variants(s) or row_s["variant"] == variants(s)[0]["id"] else f"{s['id']}:{row_s['variant']}"),
                          "healthy": state == "running" and cached("h:" + s["id"], 3, lambda s=s: service_health(s)),
                          **({"variant": row_s["variant"] if state == "running" else None,

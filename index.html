@@ -154,6 +154,7 @@ html[data-theme^=tech] .svcbox .btn{padding:3px 6px;letter-spacing:0;font-size:1
 #models,.vmodels{grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 30px)/6)),1fr));gap:6px}  /* 6 colonnes au plus */
 @media(min-width:1600px){.svcbox .rows{grid-template-columns:repeat(var(--sc,3),minmax(0,1fr))}.svcbox .badge{display:none}}
 #models .row,.vmodels .row{grid-template-columns:1fr;gap:5px;padding:7px 11px;align-content:space-between}#models .sub,.vmodels .sub{margin-top:1px}#models .btn,.vmodels .btn{padding:3px 10px}
+#banner{display:flex;align-items:center;gap:24px;height:26px;margin:-6px 0 6px;font-size:14.3px;white-space:nowrap;overflow:hidden}#banner .bpart{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto}#banner .bpart>span{overflow:hidden;text-overflow:ellipsis}#banner .btn{padding:2px 10px;flex:none}
 .llmrow{display:flex;gap:10px;align-items:stretch}.llmrow>#llm,.llmrow .vpanel{padding:12px 14px}.llmrow .panel-head{margin-bottom:8px;row-gap:2px}.fq,.tt{display:none}.llmrow.tight .fn{display:none}.llmrow.tight .fq,.llmrow.tight .tt{display:inline}.llmrow.tight .mtags{display:none}.llmrow.tight .tt .badge{font-size:9.8px;padding:0 4px;vertical-align:1px}.llmrow.tight .tt .badge+.badge{margin-left:4px}.llmrow.tight .tt{white-space:nowrap}.llmrow.tight .row{padding:4px 9px;gap:2px}.llmrow.tight .sub{line-height:1.28;margin-top:2px}.llmrow.tight>#llm,.llmrow.tight .vpanel{padding-top:8px;padding-bottom:5px}.llmrow.tight .panel-head{margin-bottom:5px}.llmrow.tight>#llm{position:relative}.llmrow.tight #auxmodels.inhead{position:absolute;right:14px;margin:0;padding:0;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:1.3;flex-wrap:nowrap;gap:4px 6px}.llmrow.tight .name{font-size:14px}.llmrow.tight .name span.t{overflow-wrap:normal;word-break:break-word}.llmrow.tight .acts{flex-wrap:nowrap;gap:5px}.llmrow.tight .btn{padding:3px 8px}.llmrow.tight .vpanel .panel-head{flex-wrap:nowrap}.llmrow.tight .vpanel .panel-head>div{min-width:0}.llmrow.tight .vpanel .panel-head .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.llmrow.two{flex-wrap:wrap}.llmrow.two>#llm{flex:1 1 100%}.llmrow.two>#vblocks{flex:1 1 100%}.llmrow.wide .vpanel{flex:none}.vmodels .row{overflow:hidden}.llmrow>#llm{flex:1;min-width:0;display:flex;flex-direction:column}.llmrow>#llm #auxmodels{margin-top:auto;padding-top:6px}#vblocks{display:flex;gap:10px}#vblocks:empty{display:none}.llmrow>#llm[hidden]+#vblocks{flex:1}.vpanel{width:330px;flex:none}.llmrow>#llm[hidden]+#vblocks .vpanel{flex:1;width:auto}.vmodels{grid-template-columns:1fr!important}.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vcard .vh .name{min-width:0;overflow:hidden}.vcard .vh .acts{flex:0 0 auto;flex-wrap:nowrap}.vcard{align-content:start!important}.llmrow>#llm[hidden]+#vblocks .vmodels{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
 #llm,.vpanel{padding:12px 18px}#llm .panel-head,.vpanel .panel-head{margin-bottom:6px}#llm .note.aux{margin-top:6px}
 #models .sub,.vmodels .sub{white-space:normal;overflow-wrap:anywhere;line-height:1.38;padding-left:16px;margin-top:3px;display:block;overflow:visible}#models .name,.vmodels .name{align-items:flex-start}#models .name span.t,.vmodels .name span.t{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25}#models .name .led,.vmodels .name .led{margin-top:.45em}
@@ -408,7 +409,7 @@ nav{background:#eef0f2}
   <div class="headrow"><section class="statbox"><h2>État GPU</h2><div class="lede" id="lede"></div><h1 id="title">Connexion…</h1></section>
     <section class="svcbox"><h2>Services</h2><div class="rows" id="services"></div></section></div>
   <div id="gpualert" hidden style="margin:-4px 0 16px;padding:12px 16px;border:1px solid var(--bad);border-radius:14px;background:color-mix(in oklab,var(--bad) 10%,transparent);font-size:14.3px;line-height:1.55"></div>
-  <div class="err" id="banner" style="margin:-10px 0 16px;font-size:14.3px" hidden></div>
+  <div class="err" id="banner"></div>
   <div class="grid gpus" id="gpus"></div>
   <div class="grid cols">
     <div class="grid" style="align-content:start">
@@ -695,8 +696,10 @@ function renderBanner(){
   if(!netErr&&S?.busy)parts.push(`<span class="busy">${esc(S.busy)}${S.target?' · '+esc((S.services.find(x=>x.id===S.target)||{}).name||S.target):''} en cours…</span> <button class="btn ${armed==='cancel'?'arm':''}" data-act="cancel">${armed==='cancel'?'Confirmer l’annulation':'Annuler'}</button>`);
   const msg=note||S?.error;
   if(msg)parts.push(`<span class="err">ERREUR : ${esc(msg)}</span> <button class="btn" data-dismiss title="Effacer ce message">×</button>`);
-  b.hidden=!parts.length;
-  b.innerHTML=parts.map(p=>`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0">${p}</div>`).join('');
+  // Ligne réservée en permanence (même vide) : l'apparition d'un message ne décale plus le tableau de bord,
+  // c'est le bloc GPU (courbes extensibles) qui cède la hauteur. Une seule ligne ; texte trop long coupé (complet au survol).
+  b.innerHTML=parts.map(p=>`<div class="bpart">${p}</div>`).join('');
+  b.title=b.textContent.replace(/\s+/g,' ').trim();
 }
 const btn=(key,label,confirm,extra='',cls='')=>`<button class="btn ${cls} ${armed===key?'arm':''}" data-act="${esc(key)}" ${S?.busy?'disabled':''} ${extra}>${armed===key?confirm:label}</button>`;
 const excl=()=>$('#excl').checked;

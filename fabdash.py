@@ -1536,7 +1536,43 @@ def fill_aide(txt):
             return f"~{int(round(b['tps']))} tok/s" if b.get("tps") else "—"
         v = (scores.get(kind) or {}).get(key) or {}
         return str(v["score"]) if v.get("score") is not None else "—"
-    return _AIDE_TAG.sub(rep, txt)
+    return _sort_aide_tables(_AIDE_TAG.sub(rep, txt))
+
+
+def _sort_aide_tables(txt):
+    """Tableaux de l'Aide ayant des colonnes « Fiab. » et « Banc v3.2 » : lignes triées par fiabilité puis par
+    banc v3.2, meilleur score en tête ; une case sans score (« — ») passe après les autres."""
+    lines, out, i = txt.split("\n"), [], 0
+
+    def cells(line):
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+
+    def num(c):
+        m = re.match(r"-?\d+(?:[.,]\d+)?", c)
+        return float(m.group(0).replace(",", ".")) if m else None
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            head = cells(line)
+            fi = next((k for k, c in enumerate(head) if c.lower().startswith("fiab")), None)
+            bi = next((k for k, c in enumerate(head) if c.lower().startswith("banc v3.2")), None)
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                j += 1
+            rows = lines[i + 2:j]
+            if fi is not None and bi is not None:
+                def key(r):
+                    c = cells(r)
+                    f = num(c[fi]) if fi < len(c) else None
+                    v = num(c[bi]) if bi < len(c) else None
+                    return (f is None, -(f or 0), v is None, -(v or 0))
+                rows = sorted(rows, key=key)  # tri stable : à égalité, l'ordre d'aide.md est gardé
+            out += [line, lines[i + 1]] + rows
+            i = j
+            continue
+        out.append(line)
+        i += 1
+    return "\n".join(out)
 
 
 # Onglet Aide : après un bench, le débit du modèle est reporté dans aide.md (sauvegarde aide.md.bak-auto

@@ -121,7 +121,10 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 .gpucard>.crow>div:last-child{display:flex;flex-direction:column}.gpucard .srow{flex:1 1 auto}
 .gpucard .srow>div{display:flex;flex-direction:column}.gpucard .srow .spark{flex:1 1 auto;min-height:28px}
 /* Cartes GPU : chiffres et libellés plus petits, la place gagnée va aux courbes */
-.gpucard .mrow .num{font-size:16px}.gpucard .mrow .mono,.gpucard .sl .mono{font-size:10px;letter-spacing:.08em}.gpucard .mrow .bar{margin-top:3px}.gpucard .sl{margin-top:4px}
+/* Cartes GPU et machine : chiffres petits, libellé sur la même ligne que la valeur ; la place gagnée va aux courbes */
+.gpucard .mrow>div,.sysv .mrow>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.gpucard .mrow .bar,.sysv .mrow .bar{flex-basis:100%;margin-top:2px}
+.gpucard .mrow .num,.sysv .mrow .num{font-size:15px}.gpucard .mrow .mono,.gpucard .sl .mono,.sysv .mrow .mono,.sysv .sl .mono,.sysv .io .mono{font-size:10px;letter-spacing:.08em}
+.gpucard .sl,.sysv .sl{margin-top:3px}.gpucard .srow{margin-top:4px}.sysv .stack{gap:6px}
 .sysv .top>div:last-child{display:flex;flex-direction:column}.sysv .top{flex:1 1 auto;align-items:stretch}.sysv .top>.dial{align-self:center}
 .sysv .top .spark{flex:1 1 0;min-height:20px}.sysv .top .cores{flex:1 1 0;height:auto;min-height:22px}.sysv .ramc{flex:.7 1 auto;display:flex;flex-direction:column}.sysv .ramc .spark{flex:1 1 auto;min-height:20px}
 .sysv .io{flex:2 1 auto}
@@ -129,6 +132,8 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 /* Carte machine (mise en page verticale) : prend la hauteur des cartes GPU ; les courbes de débit s'étirent */
 .sysv .io{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}.sysv .io>div{flex:1 1 auto;display:flex;flex-direction:column}
 .sysv .io .spark{flex:1 1 0;height:auto;min-height:14px;margin-top:2px}
+/* RAM, disques et swap : courbes deux par deux */
+.sysv .quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px 18px;flex:1 1 auto;min-height:0}.sysv .quad>.io{display:contents}.sysv .quad>.ramc,.sysv .quad>.io>div{display:flex;flex-direction:column;min-width:0;flex:none}.sysv .quad .spark{flex:1 1 0;height:auto;min-height:20px;margin-top:2px}.sysv .quad{flex:1.6 1 0}.sysv .top{flex:1 1 0!important;min-height:0}.sysv .quad .io .t>.dim{display:none}.sysv .quad .io .v{font-size:10.5px;white-space:nowrap}
 .io .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.io .sl{gap:8px}.io .v{overflow:hidden;text-overflow:ellipsis}.io .ft{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
 .panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px 20px;min-width:0}
 .panel-head{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
@@ -824,8 +829,8 @@ function sysCard(){
     ${meter(`${(m.swap_used??0).toFixed(1)}<small> / ${Math.round(m.swap_total||0)} Go</small>`,'Swap',m.swap_total?m.swap_used/m.swap_total*100:0)}
     ${dks.map(dk=>{const u=1-dk.free_gb/dk.total_gb;return meter(`${Math.round(u*100)}<small>% · ${dk.free_gb} Go libres</small>`,`<span class="ell" style="display:block">Disque ${esc(dk.label)}</span>`,u*100,u>.92?'crit':u>.8?'hot':'',`${dk.path} : ${dk.total_gb-dk.free_gb} Go utilisés sur ${dk.total_gb} Go, ${dk.free_gb} Go libres`)}).join('')}
   </div>
-  <div class="ramc"><div class="sl"><span class="mono">RAM · 2 min</span><span class="mono dim">${ram.label}</span></div>${ram.svg}</div>
-  ${ioBlock(n.io)}</div>`;
+  <div class="quad"><div class="ramc"><div class="sl"><span class="mono">RAM · 2 min</span><span class="mono dim">${ram.label}</span></div>${ram.svg}</div>
+  ${ioBlock(n.io)}</div></div>`;
 }
 // Alerte : un modèle LLM est chargé mais les GPU sont (quasi) vides -> il tourne probablement sur le CPU.
 let lowSince=0;

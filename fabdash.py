@@ -2365,14 +2365,15 @@ def moved_after_check(gi, rec):
     return bool(rec.get("remote")) and rec["remote"] != gi.get("head") and (gi.get("commit_ts") or 0) > rec_ts(rec)
 
 
-def recheck_moved_repos():
-    """Relit le commit distant (git ls-remote) des dépôts dont HEAD a bougé après le relevé (un appel par dépôt)."""
+def recheck_moved_repos(errors=False):
+    """Relit le commit distant (git ls-remote) des dépôts dont HEAD a bougé après le relevé (un appel par dépôt) ;
+    avec errors=True (bouton Rafraîchir), aussi ceux dont la dernière vérification a échoué."""
     if not Upd.data.get("checked"):
         return
     now, done = time.time(), []
     repos = dict(Upd.data.get("repos") or {})
     for path, rec in repos.items():
-        if (Path(path) / ".git").exists() and moved_after_check(git_info(path), rec):
+        if (Path(path) / ".git").exists() and ((errors and rec.get("error")) or moved_after_check(git_info(path), rec)):
             repos[path] = {**check_repo(path), "ts": now}
             done.append(os.path.basename(path))
     sources = dict(Upd.data.get("sources") or {})
@@ -2381,7 +2382,7 @@ def recheck_moved_repos():
         changed = False
         for rel, rec in git.items():
             path = str(Path(d) / rel)
-            if (Path(path) / ".git").exists() and moved_after_check(git_info(path), rec):
+            if (Path(path) / ".git").exists() and ((errors and rec.get("error")) or moved_after_check(git_info(path), rec)):
                 git[rel] = {**check_repo(path), "ts": now}
                 done.append(os.path.basename(os.path.normpath(path)))
                 changed = True
@@ -2396,7 +2397,7 @@ def recheck_moved_repos():
         pass
     _cache.pop("updates", None)
     _cache.pop("updview", None)
-    say(_("Mises à jour : dépôt(s) revérifié(s) après mise à jour locale : ") + ", ".join(sorted(done)))
+    say(_("Mises à jour : dépôt(s) revérifié(s) : ") + ", ".join(sorted(done)))
 
 
 def check_new_repos():
@@ -3019,11 +3020,11 @@ class H(BaseHTTPRequestHandler):
             # Relit l'état local des images, puis interroge le registre pour les seules images changées depuis le
             # relevé (pull, hermes-update…) ou apparues depuis : une requête par image concernée, aucune si rien n'a
             # changé. Le bloc repasse ainsi « à jour » dès le clic, sans attendre le passage horaire.
-            for fn in (check_new_refs, check_new_npm):
+            for fn in (check_new_refs, check_new_npm, lambda: recheck_moved_repos(errors=True)):
                 try:
                     fn()
                 except Exception as e:  # noqa: BLE001
-                    say(_("Rafraîchir : {0} a échoué ({1})", fn.__name__, str(e)[:120]))
+                    say(_("Rafraîchir : {0} a échoué ({1})", getattr(fn, "__name__", "recheck"), str(e)[:120]))
             for k in ("updates", "updview"):
                 _cache.pop(k, None)
             return self.reply(200, cached("updview", 15, updates_view))

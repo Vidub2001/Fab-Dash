@@ -202,7 +202,8 @@
   "{0} : id de variante en double": "{0}: duplicate variant id",
   "{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k": "{0}: “ctx” must be a number of tokens (262144) or a size such as 256k",
   "tag {0} · dernier tag {1}": "tag {0} · latest tag {1}",
-  "tag {0} (dernier tag)": "tag {0} (latest tag)"
+  "tag {0} (dernier tag)": "tag {0} (latest tag)",
+  "Mises à jour : dépôt(s) revérifié(s) : ": "Updates: repositories checked again: "
  },
  "ui": {
   "Tableau de bord": "Dashboard",

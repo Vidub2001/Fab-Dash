@@ -2238,7 +2238,10 @@ def check_sources(inv):
             if r.get("error"):
                 res["git"][r["rel"]] = {"error": r["error"]}
                 continue
-            rc, o = run(["git", "-C", r["path"], "ls-remote", r["remote"], "refs/heads/" + r["branch"]], timeout=30)
+            if r["branch"] == "HEAD":
+                res["git"][r["rel"]] = check_tag(r["path"], r["remote"])
+                continue
+            rc, o = run(["git", "-C", r["path"], "ls-remote", r["remote"], "refs/heads/" + r["branch"]], timeout=60)
             sha = o.split()[0] if rc == 0 and o.strip() else None
             res["git"][r["rel"]] = {"remote": sha} if sha else {"error": (o.strip()[-160:] or _("dépôt distant injoignable"))}
         for b in src["bases"]:
@@ -2270,6 +2273,34 @@ def extra_repos():
     return out
 
 
+# Dépôt figé sur un tag (HEAD détaché, par exemple « git checkout v0.7.1 ») : pas de branche à suivre, on compare
+# le tag au plus récent tag de version du dépôt distant (git ls-remote --tags, sans rien télécharger).
+_VER_TAG = re.compile(r"^v?(\d+(?:\.\d+)*)$")
+
+
+def check_tag(path, remote):
+    """{'tag', 'latest_tag', 'remote'} pour un dépôt figé sur un tag de version, {'detached': True} sinon."""
+    rc, cur = run(["git", "-C", path, "describe", "--tags", "--exact-match"])
+    cur = cur.strip()
+    if rc != 0 or not _VER_TAG.match(cur):
+        return {"detached": True}
+    rc, o = run(["git", "-C", path, "ls-remote", "--tags", remote], timeout=60)
+    if rc != 0:
+        return {"error": o.strip()[-160:] or _("dépôt distant injoignable")}
+    tags, peeled = {}, {}
+    for line in o.splitlines():
+        sha, _sep, ref = line.partition("\t")
+        if not ref.startswith("refs/tags/"):
+            continue
+        name = ref[len("refs/tags/"):]
+        (peeled if name.endswith("^{}") else tags)[name.removesuffix("^{}")] = sha
+    vers = [(tuple(int(x) for x in _VER_TAG.match(n).group(1).split(".")), n) for n in tags if _VER_TAG.match(n)]
+    if not vers:
+        return {"detached": True}
+    latest = max(vers)[1]
+    return {"detached": True, "tag": cur, "latest_tag": latest, "remote": peeled.get(latest) or tags[latest]}
+
+
 def check_repo(path):
     """Dernier commit distant de la branche suivie (git ls-remote, sans rien télécharger)."""
     if not (Path(path) / ".git").exists():
@@ -2278,8 +2309,8 @@ def check_repo(path):
     if gi.get("error"):
         return {"error": gi["error"]}
     if gi["branch"] == "HEAD":
-        return {"detached": True}
-    rc, o = run(["git", "-C", path, "ls-remote", gi["remote"], "refs/heads/" + gi["branch"]], timeout=30)
+        return check_tag(path, gi["remote"])
+    rc, o = run(["git", "-C", path, "ls-remote", gi["remote"], "refs/heads/" + gi["branch"]], timeout=60)
     sha = o.split()[0] if rc == 0 and o.strip() else None
     return {"remote": sha} if sha else {"error": (o.strip()[-160:] or _("dépôt distant injoignable"))}
 
@@ -2399,6 +2430,10 @@ def repo_rows(svc):
         gi = git_info(path) if (Path(path) / ".git").exists() else {"error": _("dépôt introuvable")}
         if gi.get("error") or rr.get("error"):
             st, det = "error", gi.get("error") or rr.get("error")
+        elif rr.get("tag") and rr.get("latest_tag") and rr["latest_tag"] != rr["tag"]:
+            st, det = "update", _("tag {0} · dernier tag {1}", rr['tag'], rr['latest_tag'])
+        elif rr.get("tag"):
+            st, det = "ok", _("tag {0} (dernier tag)", rr['tag'])
         elif gi["branch"] == "HEAD" or rr.get("detached"):
             st, det = "ok", _("figé sur {0} (tag ou commit détaché, non comparé)", gi['head'][:7])
         elif not rr.get("remote"):
@@ -2430,6 +2465,12 @@ def source_rows(g, inv):
         rr = (remote.get("git") or {}).get(r["rel"], {})
         if r.get("error") or rr.get("error"):
             st, det = "error", r.get("error") or rr.get("error")
+        elif rr.get("tag") and rr.get("latest_tag") and rr["latest_tag"] != rr["tag"]:
+            st, det = "update", _("tag {0} · dernier tag {1}", rr['tag'], rr['latest_tag'])
+        elif rr.get("tag"):
+            st, det = "ok", _("tag {0} (dernier tag)", rr['tag'])
+        elif r["branch"] == "HEAD" or rr.get("detached"):
+            st, det = "ok", _("figé sur {0} (tag ou commit détaché, non comparé)", r['head'][:7])
         elif not rr.get("remote"):
             st, det = "unknown", _("pas encore vérifié")
         elif rr["remote"] != r["head"] and not moved_after_check(r, rr):

@@ -200,7 +200,9 @@
   "{0} : « variants » doit être une liste non vide, sans engines, start_cmd, stop_cmd ni compose_service": "{0}: “variants” must be a non-empty list, without engines, start_cmd, stop_cmd or compose_service",
   "{0} : chaque variante doit avoir un « id », un « name » et un « compose_service »": "{0}: each variant needs an “id”, a “name” and a “compose_service”",
   "{0} : id de variante en double": "{0}: duplicate variant id",
-  "{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k": "{0}: “ctx” must be a number of tokens (262144) or a size such as 256k"
+  "{0} : « ctx » doit être un nombre de tokens (262144) ou une taille comme 256k": "{0}: “ctx” must be a number of tokens (262144) or a size such as 256k",
+  "tag {0} · dernier tag {1}": "tag {0} · latest tag {1}",
+  "tag {0} (dernier tag)": "tag {0} (latest tag)"
  },
  "ui": {
   "Tableau de bord": "Dashboard",

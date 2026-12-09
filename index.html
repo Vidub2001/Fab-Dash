@@ -133,7 +133,7 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 .sysv .io{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}.sysv .io>div{flex:1 1 auto;display:flex;flex-direction:column}
 .sysv .io .spark{flex:1 1 0;height:auto;min-height:14px;margin-top:2px}
 /* RAM, disques et swap : courbes deux par deux */
-.sysv .quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px 18px;flex:1 1 auto;min-height:0}.sysv .quad>.io{display:contents}.sysv .quad>.ramc,.sysv .quad>.io>div{display:flex;flex-direction:column;min-width:0;flex:none}.sysv .quad .spark{flex:1 1 0;height:auto;min-height:20px;margin-top:2px}.sysv .cpuq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;flex:1 1 auto;min-height:0}.sysv .cpuq>div{display:flex;flex-direction:column;min-width:0}.sysv .cpuq .spark,.sysv .cpuq .cores{flex:1 1 0;height:auto;min-height:20px;margin-top:2px}.sysv .quad{flex:1.6 1 0}.sysv .top{flex:1 1 0!important;min-height:0}.sysv .quad .io .t>.dim{display:none}.sysv .quad .io .v{font-size:10.5px;white-space:nowrap}
+.sysv .quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px 18px;flex:1 1 auto;min-height:0}.sysv .quad>.io{display:contents}.sysv .quad>.ramc,.sysv .quad>.io>div{display:flex;flex-direction:column;min-width:0;flex:none}.sysv .quad .spark{flex:1 1 0;height:auto;min-height:20px;margin-top:2px}.sysv .cpuq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;flex:1 1 auto;min-height:0}.sysv .cpuq>div{display:flex;flex-direction:column;min-width:0}.sysv .cpuq .spark,.sysv .cpuq .cores{flex:1 1 0;height:auto;min-height:20px;margin-top:2px}.sysv .quad{flex:1.6 1 0}.sysv .top{flex:1 1 0!important;min-height:0}.sysv .quad .io .t>.dim{display:none}.sysv .quad .io .v{font-size:10.5px;white-space:nowrap;flex:none}.sysv .quad .io .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .io .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.io .sl{gap:8px}.io .v{overflow:hidden;text-overflow:ellipsis}.io .ft{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
 .panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px 20px;min-width:0}
 .panel-head{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
@@ -806,7 +806,9 @@ function ioRow(title,cur,a,b,la,lb,sub=''){
 }
 function ioBlock(io){
   if(!io)return '<div class="sl"><span class="mono">Disques · E/S</span><span class="mono dim">mesure en cours…</span></div>';
-  const rows=io.disks.map((d,k)=>ioRow('Disque '+d.label,[d.read,d.write],H.map(h=>h.io?.[k]?.[0]),H.map(h=>h.io?.[k]?.[1]),'▲ lect.','▼ écr.',d.dev)).join('');
+  // libellé court pour les longs points de montage (« /home/fabrice-joffre » → « /home »), chemin complet au survol
+  const short=l=>l.length>12&&/^\/[^/]+\//.test(l)?l.split('/').slice(0,2).join('/'):l;
+  const rows=io.disks.map((d,k)=>ioRow('Disque '+short(d.label),[d.read,d.write],H.map(h=>h.io?.[k]?.[0]),H.map(h=>h.io?.[k]?.[1]),'▲ lect.','▼ écr.',short(d.label)!==d.label?d.label+' · '+d.dev:d.dev)).join('');
   return `<div class="io">${rows}${ioRow('Swap · échanges',[io.swap_in,io.swap_out],H.map(h=>h.sw?.[0]),H.map(h=>h.sw?.[1]),'▲ entrée','▼ sortie')}</div>`;
 }
 function sysCard(){
@@ -1011,7 +1013,10 @@ function render(){
   $('#auxmodels').innerHTML=(document.querySelector('.llmrow.tight')?'Annexes : ':'Modèles annexes : ')+aux.map(m=>`<span class="auxm" title="${esc([m.file,fmtCtx(m.ctx)&&'ctx '+fmtCtx(m.ctx)].filter(Boolean).join(' · ')||m.id)}"><span class="led ${m.running?'':'idle'}"></span>${esc(m.name)}</span>`).join(' · ');
   // mode compact : la ligne des modèles annexes passe dans l'en-tête de llama-swap, à droite de l'URL (gagne une ligne)
   {const ax=$('#auxmodels'),ih=!!document.querySelector('.llmrow.tight')&&!ax.hidden,ls=$('#ls-sub');ax.classList.toggle('inhead',ih);
-   ax.style.top=ih?(ls.offsetTop+(ls.offsetHeight-ax.offsetHeight)/2)+'px':''}
+   // dans l'en-tête : toute la place à droite de l'adresse ; si la liste ne tient pas en entier, elle repasse sous les cartes
+   if(ih){const p=$('#llm');ax.style.maxWidth=Math.max(0,p.clientWidth-ls.offsetLeft-ls.offsetWidth-40)+'px';
+     if(ax.scrollWidth>ax.clientWidth+1){ax.classList.remove('inhead');ax.style.maxWidth=''}}
+   ax.style.top=ax.classList.contains('inhead')?(ls.offsetTop+(ls.offsetHeight-ax.offsetHeight)/2)+'px':''}
   $('#services').style.setProperty('--sc',Math.ceil(S.services.length/(S.services.length>8?3:2)));  // bloc Services sur deux lignes (trois au-delà de 8 cases)
   if(!document.activeElement?.matches?.('#services select'))  // menu de moteur ouvert : ne pas le refermer
     $('#services').innerHTML=S.services.map(svcRow).join('')||'<span class="dim">Aucun service configuré.</span>';document.querySelectorAll('#services .row').forEach(e=>e.title=[e.querySelector('.sti')?.textContent,e.querySelector('.sub')?.textContent].filter(Boolean).join(' · '));

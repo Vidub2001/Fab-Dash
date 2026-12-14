@@ -806,7 +806,7 @@ function ioRow(title,cur,a,b,la,lb,sub=''){
 }
 function ioBlock(io){
   if(!io)return '<div class="sl"><span class="mono">Disques · E/S</span><span class="mono dim">mesure en cours…</span></div>';
-  // libellé court pour les longs points de montage (« /home/fabrice-joffre » → « /home »), chemin complet au survol
+  // libellé court pour les longs points de montage (« /home/utilisateur » → « /home »), chemin complet au survol
   const short=l=>l.length>12&&/^\/[^/]+\//.test(l)?l.split('/').slice(0,2).join('/'):l;
   const rows=io.disks.map((d,k)=>ioRow('Disque '+short(d.label),[d.read,d.write],H.map(h=>h.io?.[k]?.[0]),H.map(h=>h.io?.[k]?.[1]),'▲ lect.','▼ écr.',short(d.label)!==d.label?d.label+' · '+d.dev:d.dev)).join('');
   return `<div class="io">${rows}${ioRow('Swap · échanges',[io.swap_in,io.swap_out],H.map(h=>h.sw?.[0]),H.map(h=>h.sw?.[1]),'▲ entrée','▼ sortie')}</div>`;

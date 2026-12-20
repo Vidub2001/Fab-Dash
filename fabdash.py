@@ -1171,7 +1171,10 @@ def svc_cmd(svc, kind):
     custom = svc.get(f"{kind}_cmd")
     if custom:
         return custom if isinstance(custom, list) else ["bash", "-lc", custom]
-    return compose_base(svc) + (["up", "-d"] if kind == "start" else ["stop"]) + compose_target(svc)
+    # --force-recreate : un conteneur resté dans un état cassé (réseau détaché après un démarrage échoué,
+    # « docker compose stop » puis « up -d » le réutilisant tel quel) est recréé à chaque démarrage ;
+    # avec compose_target, seuls les services ciblés le sont. Volumes et fichiers ne sont pas touchés.
+    return compose_base(svc) + (["up", "-d", "--force-recreate"] if kind == "start" else ["stop"]) + compose_target(svc)
 
 
 # Exécute la commande dans le dossier du service, en mode annulable, et lève une erreur si elle échoue.
@@ -1324,7 +1327,7 @@ def act_load(model, exclusive):
 
 
 # Conteneur llama-swap arrêté (docker compose stop, ou arrêt à la main) : « Démarrer » le relance avec
-# docker compose up -d dans son dossier, puis attend que l'API réponde (2 min au plus). Aucun modèle n'est
+# docker compose up -d --force-recreate dans son dossier, puis attend que l'API réponde (2 min au plus). Aucun modèle n'est
 # chargé : llama-swap les charge à la demande, comme après un reboot ; un second « Démarrer » recharge le
 # dernier modèle utilisé.
 def act_ls_up():
@@ -1332,7 +1335,7 @@ def act_ls_up():
     if not (d / "docker-compose.yml").exists() and not (d / "compose.yaml").exists():
         raise RuntimeError(_("pas de docker-compose.yml dans {0} (réglage llama_swap.dir de config.json)", d))
     say(_("llama-swap : démarrage du conteneur…"))
-    rc, out = run(["docker", "compose", "up", "-d"], cwd=d, timeout=180, cancellable=True)
+    rc, out = run(["docker", "compose", "up", "-d", "--force-recreate"], cwd=d, timeout=180, cancellable=True)
     if rc != 0:
         raise RuntimeError("docker compose up : " + (out.strip()[-200:] or f"code {rc}"))
     deadline = time.time() + 120
@@ -1403,7 +1406,7 @@ def act_svc_stop(sid):
 #   1. mode exclusif : libère les GPU en épargnant le moteur choisi (et CloudCLI s'il y est déjà branché) ;
 #      pour llama-swap, arrête les services GPU (Strata, Maya, Xolotl, ComfyUI…) ;
 #   2. démarre le service moteur s'il est arrêté (ou vérifie que llama-swap connaît le modèle) ;
-#   3. écrit LLM_PROFILE puis « docker compose up -d » : Compose recrée le conteneur si le profil a changé ;
+#   3. écrit LLM_PROFILE puis « docker compose up -d --force-recreate » (conteneur toujours recréé) ;
 #   4. llama-swap : précharge le modèle ; puis attend que le moteur soit prêt.
 def act_engine_start(sid, eid, exclusive):
     s = SERVICES[sid]

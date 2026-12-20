@@ -227,6 +227,7 @@
   "libres": "free",
   "en cours": "in progress",
   "Libérer les GPU": "Free the GPUs",
+  "Décharge le modèle de llama-swap et arrête tous les services GPU": "Unloads the llama-swap model and stops all GPU services",
   "Confirmer : tout arrêter": "Confirm: stop everything",
   "Mode exclusif · libère les autres GPU": "Exclusive mode · frees the other GPUs",
   "Avant de charger un modèle, arrête les services GPU ; avant de démarrer un service, décharge le modèle": "Before loading a model, stops the GPU services; before starting a service, unloads the model",

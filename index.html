@@ -991,7 +991,7 @@ function render(){
   const users=[...loaded,...svcOn];
   $('#title').innerHTML=S.busy?`${esc(S.busy)} <em>en cours</em>`:users.length?`GPU occupés par <em>${esc(users.join(' + '))}</em>`:'GPU <em>libres</em>';
   $('#lede').innerHTML=(G.length?`<span class="pill"><span class="led ${users.length?'':'idle'}"></span><span id="gpusum">${G.length} GPU · ${(G.reduce((a,g)=>a+g.used,0)/1024).toFixed(1)} / ${Math.round(G.reduce((a,g)=>a+g.total,0)/1024)} Go</span></span>`:`<span class="pill err">${esc(M?.now?.gpu_error||'nvidia-smi indisponible')}</span>`)
-    +(users.length?` <button class="pill act ${armed==='free'?'arm':''}" data-act="free" ${S.busy?'disabled':''}>${armed==='free'?'Confirmer : tout arrêter':'Libérer les GPU'}</button>`:'');
+    +` <button class="pill act ${armed==='free'?'arm':''}" data-act="free" ${S.busy?'disabled':''} title="Décharge le modèle de llama-swap et arrête tous les services GPU">${armed==='free'?'Confirmer : tout arrêter':'Libérer les GPU'}</button>`;
   $('#ls-sub').textContent=S.ls.ok?S.ls.url:'';
   // Bouton « Ouvrir » : entrée "llama-swap" de links (config.json), sinon port de l'URL llama-swap, sur l'hôte du navigateur
   const lk=(S.links||[]).find(l=>/llama-swap/i.test(l.name)),lsPort=(()=>{try{return new URL(S.ls.url).port||'80'}catch{return ''}})();

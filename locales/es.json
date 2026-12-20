@@ -227,6 +227,7 @@
   "libres": "libres",
   "en cours": "en curso",
   "Libérer les GPU": "Liberar las GPU",
+  "Décharge le modèle de llama-swap et arrête tous les services GPU": "Descarga el modelo de llama-swap y detiene todos los servicios GPU",
   "Confirmer : tout arrêter": "Confirmar: detener todo",
   "Mode exclusif · libère les autres GPU": "Modo exclusivo · libera las otras GPU",
   "Avant de charger un modèle, arrête les services GPU ; avant de démarrer un service, décharge le modèle": "Antes de cargar un modelo, detiene los servicios GPU; antes de iniciar un servicio, descarga el modelo",

@@ -905,7 +905,8 @@ function vblock(s){
 function variantCard(s,v){
   const on=s.state==='running'&&s.variant===v.id,ready=on&&s.healthy;
   const meta=[v.note,v.ctx?'ctx '+fmtCtx(v.ctx):'',v.bench?v.bench.tps+' tok/s':''].filter(Boolean).join(' · ');
-  const busy=S.busy&&S.target===s.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
+  // action en cours (bench, démarrage, arrêt) : seulement sur la carte de la variante concernée
+  const busy=S.busy&&S.target===s.id&&(s.variant||s.variant_last)===v.id?`<span class="busy">${esc(S.busy)}…</span>`:'';
   const cf=excl()&&s.gpu?'Confirmer · libère les GPU':'Confirmer';
   const acts=busy||(on?(v.can_bench&&ready?btn('sbench:'+s.id,'Bench','Lancer le bench'):'')+btn('sstop:'+s.id,'Arrêter','Confirmer l’arrêt')
     :btn('svstartv:'+s.id+'|'+v.id,'Démarrer',cf));

@@ -245,6 +245,7 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `includes` | services pilotés avec celui-ci (le mode exclusif ne les arrête pas entre eux) |
 | `start_cmd`, `stop_cmd` | commandes de remplacement (liste d'arguments, ou chaîne lancée par `bash -lc` dans `dir`) |
 | `update_steps`, `update_note`, `update_repos`, `update_replace`, `build_env` | procédure de mise à jour propre au service (section 6) |
+| `update_hold` | services compose dont le tag épinglé ne change qu'à la main (par exemple après vos propres tests) : l'onglet Updates affiche la version plus récente, mais ses commandes n'y touchent pas |
 | `web` | `false` si le service n'a pas de page web : pas de bouton « Ouvrir » (défaut `true`) |
 
 **Champs d'un onglet** : `id`, `name`, `port` et `path` (sur l'hôte du navigateur) ou `url` complète, `external` (`true` = lien vers un nouvel onglet).

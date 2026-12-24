@@ -173,6 +173,9 @@ def check_services(services):
         ur = s.get("update_repos", [])
         if not isinstance(ur, list) or not all(isinstance(x, str) and x and not x.startswith("/") and ".." not in x for x in ur):
             raise ConfigError(_("config.json : service « {0} » : « update_repos » doit être une liste de chemins relatifs à « dir »", s['id']))
+        uh = s.get("update_hold", [])
+        if not isinstance(uh, list) or not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", x) for x in uh):
+            raise ConfigError(_("config.json : service « {0} » : « update_hold » doit être une liste de noms de services compose", s['id']))
         if not isinstance(s.get("update_replace", False), bool):
             raise ConfigError(_("config.json : service « {0} » : « update_replace » doit valoir true ou false", s['id']))
         if "bench_model" in s and not (isinstance(s["bench_model"], str) and s["bench_model"]):
@@ -2681,6 +2684,17 @@ def update_scheduler():
 #   2. regroupement des conteneurs par projet compose (ou conteneur isolé) ;
 #   3. pour chaque groupe : commandes à copier et notes explicatives ;
 #   4. statut global du groupe (le plus « urgent » de ses lignes) et tri pour afficher l'urgent en premier.
+def compose_indent(d):
+    """Retrait des clés de services dans le docker-compose.yml du dossier d (deux espaces par défaut)."""
+    try:
+        lines = (Path(d) / "docker-compose.yml").read_text(encoding="utf-8").splitlines()
+        i = next(k for k, l in enumerate(lines) if re.match(r"^services:\s*(#.*)?$", l))
+        m = next(re.match(r"^( +)[A-Za-z0-9]", l) for l in lines[i + 1:] if l.strip() and not l.lstrip().startswith("#"))
+        return m.group(1) if m else "  "
+    except (OSError, StopIteration, AttributeError):
+        return "  "
+
+
 def updates_view():
     """État des mises à jour, groupé par projet compose (ou conteneur isolé), avec les commandes à lancer."""
     try:
@@ -2732,13 +2746,32 @@ def updates_view():
         # Image épinglée sur un tag daté ou versionné, version plus récente publiée : changer le tag dans le compose, télécharger,
         # relancer si le service tourne. Information seulement (pas dans le compteur de l'onglet).
         nwr = [r for r in g["rows"] if r["status"] == "newer"]
+        # « update_hold » du service de config.json : services compose dont le tag ne change qu'à la main, après
+        # validation (ex. strata-qwen4). Ils restent « à jour » avec la mention de la version publiée, et les
+        # commandes ne touchent pas à leur ligne image: (sed limité au bloc des autres services).
+        svc_h = next((x for x in SERVICES.values() if g["dir"]
+                      and Path(x["dir"]).expanduser().resolve() == Path(g["dir"]).resolve()), None) if g["compose"] else None
+        hold = set((svc_h or {}).get("update_hold") or [])
+        held = [r for r in nwr if r["service"] in hold]
+        for r in held:
+            r["status"], r["held"] = "ok", True
+        nwr = [r for r in nwr if r["service"] not in hold]
+        if held:
+            notes.append(_("Non inclus (« update_hold ») : {0} ; son tag ne change qu'à la main, après validation.",
+                           ", ".join(sorted({r["service"] for r in held}))))
         if nwr and not upd and g["compose"]:
             r0 = nwr[0]
             new_ref = r0["image"].rsplit(":", 1)[0] + ":" + r0["newer"]
             svcs = sorted({r["service"] for r in nwr})
+            if held:
+                # une plage sed par service à mettre à jour : de sa ligne « <service>: » à la clé suivante de même niveau
+                ind = compose_indent(g["dir"])
+                sed = "sed -i " + " ".join(f"-e '/^{ind}{v}:/,/^{ind}[^ #]/ s#{r0['image']}#{new_ref}#'" for v in svcs) + " docker-compose.yml"
+            else:
+                sed = f"sed -i 's#{r0['image']}#{new_ref}#' docker-compose.yml"
             cmds += [f"cd {g['dir']}" if g["dir"] else _("# dossier du projet compose « {0} »", g['name']),
                      "cp docker-compose.yml docker-compose.yml.bak-tag",
-                     f"sed -i 's#{r0['image']}#{new_ref}#' docker-compose.yml",
+                     sed,
                      "docker compose pull " + " ".join(svcs)] + [restart_if_running(v) for v in svcs]
             notes.append(_("Image épinglée sur {0} ; {1} version(s) plus récente(s), la dernière : {2}. À tester avant de l'adopter", r0['image'].rsplit(':', 1)[1], r0['newer_count'], r0['newer'])
                          + (_(" (relancer le Bench des modèles pour comparer)") if "llama-swap" in g["name"] else "")

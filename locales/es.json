@@ -1,5 +1,7 @@
 {
  "server": {
+  "Non inclus (« update_hold ») : {0} ; son tag ne change qu'à la main, après validation.": "No incluido («update_hold»): {0}; su etiqueta solo se cambia a mano, tras validarla.",
+  "config.json : service « {0} » : « update_hold » doit être une liste de noms de services compose": "config.json: servicio «{0}»: «update_hold» debe ser una lista de nombres de servicios compose",
   " (GPU peut-être encore occupés)": " (puede que las GPU sigan ocupadas)",
   " (construite le {0})": " (construida el {0})",
   " (redémarrage requis pour : {0})": " (reinicio necesario para: {0})",
@@ -206,6 +208,7 @@
   "Mises à jour : dépôt(s) revérifié(s) : ": "Actualizaciones: repositorios comprobados de nuevo: "
  },
  "ui": {
+  "mise à jour manuelle": "actualización manual",
   "Tableau de bord": "Panel",
   "Journaux": "Registros",
   "Updates": "Actualizaciones",

@@ -14,6 +14,7 @@ Les captures montrent une machine d'exemple (deux GPU, llama-swap et quelques se
 4. [Journaux](#4-journaux)
 5. [Onglets intégrés](#5-onglets-intégrés)
 6. [Mises à jour (onglet Updates)](#6-mises-à-jour-onglet-updates)
+6 bis. [Espace disque (onglet Disques)](#6-bis-espace-disque-onglet-disques)
 7. [Aide](#7-aide)
 8. [Présentations](#8-présentations)
 9. [Langues](#9-langues)
@@ -148,6 +149,18 @@ Un point dans le libellé résume l'état : rouge quand une mise à jour est dis
 
 ![Onglet Updates](img/updates.webp)
 
+## 6 bis. Espace disque (onglet Disques)
+
+Une analyse par nuit (heure réglable), ou à la demande avec **Analyser maintenant**. Un point rouge sur l'onglet signale un volume au-dessus du seuil d'alerte (85 % par défaut).
+
+- **Volumes** (ceux de `disks`) : occupation, évolution sur 7 jours et, si elle augmente, nombre de jours estimé avant le seuil.
+- **Répartition** de chaque volume entre les sous-dossiers des « dossiers détaillés » (`~` par défaut), Docker et le reste ; dossiers de modèles et Docker en couleur.
+- **Fichiers de modèles** des dossiers déclarés : taille, dernier accès et état. **Orphelin** : aucun fichier de configuration ne cite le fichier, ni l'un de ses dossiers (le `config.yaml` de llama-swap et son dossier, les fichiers de configuration des dossiers des services et des modèles, les fichiers que vous ajoutez). **Doublon** : même contenu qu'un autre fichier (même taille, même début et même fin) ; un lien physique déjà en place n'est pas compté. Décochez « Signaler les orphelins » pour un dossier dont l'application gère elle-même les modèles (ComfyUI par exemple).
+- **Plus gros dossiers**, avec leur évolution sur 7 jours. Les dossiers illisibles (droits) sont signalés et non comptés.
+- **Docker** (`docker system df -v`) : images sans conteneur, images pendantes, volumes, cache de build. Une image citée dans un fichier de configuration (tag figé d'un service arrêté) est gardée, ainsi que la plus récente des autres images d'un dépôt encore utilisé (retour arrière). Les volumes sans conteneur sont signalés mais jamais inclus dans les commandes.
+- **Commandes à copier** : `rm -i` pour les orphelins, `ln -f` pour les doublons d'un même disque, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash ne supprime rien lui-même.
+- Tout se règle dans **⚙ Paramètres**, section **Onglet Disques** (clés `disk_scan.*`).
+
 ## 7. Aide
 
 L'onglet Aide affiche `aide.md` s'il existe à côté d'`index.html` (votre propre texte : quel modèle pour quel travail, règles de la maison…), sinon l'aide livrée dans la langue choisie (`aide.fr.md`, `aide.en.md`, `aide.es.md`). Le fichier est relu à chaque ouverture de l'onglet : une modification s'affiche sans redémarrage.
@@ -186,13 +199,14 @@ Interface en **français** (par défaut), **anglais** ou **espagnol** : textes d
 
 ## 10. Paramètres
 
-Le bouton ⚙ ouvre la configuration complète en formulaires :
+Le bouton ⚙ ouvre la configuration complète en formulaires. La colonne de gauche liste les rubriques (et chaque service, qui s'édite sur sa propre page) ; la rubrique choisie occupe le reste de l'écran :
 
 - **Général** : langue, nom affiché, sous-titre, adresse d'écoute, port, dossier des données (les trois derniers, marqués ↻, ne sont lus qu'au démarrage).
 - **Disques affichés** : points de montage, dans l'ordre voulu.
 - **llama-swap et bench** : URL (vide = désactivé), conteneur, dossier compose, fichier `config.yaml`, motifs des modèles annexes, prompt, longueur et nombre d'essais du bench.
 - **Services** : un formulaire par service (identifiant, nom, dossier compose, port, URL de santé, note, délai de démarrage, GPU). **+ Service** propose les **projets Docker Compose trouvés sur la machine** et pas encore déclarés. Sous chaque service : **+ Variante** ou **+ Moteur** (section 3) et des **Options avancées** (commandes de démarrage et d'arrêt, procédure de mise à jour…).
 - **Onglets intégrés** : nom, port et chemin ou URL, case Nouvel onglet.
+- **Onglet Disques** : analyse nocturne, heure, seuil d'alerte, dossiers détaillés, dossiers de modèles, fichiers où les modèles sont cités, Docker ([6 bis](#6-bis-espace-disque-onglet-disques)).
 - **Éditer le JSON** bascule vers le fichier brut ; **Vérifier** contrôle sans enregistrer ; **Enregistrer** écrit `config.json`, garde la version précédente dans `config.json.bak-ui` et applique les changements aussitôt, sans redémarrage.
 
 ![Onglet Paramètres](img/guide/fr-settings.webp)
@@ -226,6 +240,14 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `bench_prompt` | `""` | vide = texte par défaut dans la langue choisie |
 | `bench_max_tokens` | `2000` | longueur demandée |
 | `bench_runs` | `2` | nombre d'essais (le premier sert d'échauffement) |
+| `disk_scan.enabled` | `true` | analyse de l'onglet Disques chaque nuit |
+| `disk_scan.hour` | `3` | heure de l'analyse (0-23) |
+| `disk_scan.alert` | `85` | seuil d'alerte d'un volume, en % |
+| `disk_scan.top_dirs` | `["~"]` | dossiers dont chaque sous-dossier est mesuré |
+| `disk_scan.model_dirs` | `[]` | dossiers de modèles : `{"path", "label", "orphans"}` (`orphans` : signaler les fichiers cités nulle part, `true` par défaut) |
+| `disk_scan.ref_files` | `[]` | fichiers où les modèles sont cités, en plus des fichiers trouvés automatiquement |
+| `disk_scan.min_mb` | `100` | taille minimale d'un fichier de modèle (Mo) |
+| `disk_scan.docker` | `true` | analyser Docker |
 
 **Champs d'un service** :
 
@@ -284,6 +306,7 @@ Navigateur ── iframe ──► applications intégrées (en direct, sans pas
 | `GET /api/state` | état complet : nom, langue, action en cours, journal, llama-swap, services (avec variantes et moteurs), disques, onglets |
 | `GET /api/metrics?since=<t>` | dernier échantillon, processus GPU, historique depuis `t` |
 | `GET /api/updates`, `POST /api/updates/refresh` | état des mises à jour |
+| `GET /api/disks`, `POST /api/disks/scan` | espace disque, analyse à la demande |
 | `GET /api/config`, `POST /api/config` | lire, vérifier (`"check": true`) ou enregistrer la configuration |
 | `GET /api/compose-projects` | projets Docker Compose de la machine |
 | `GET /api/logs?src=<source>` | journaux |

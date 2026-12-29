@@ -61,6 +61,28 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 .upd pre{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-height:none;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
 .upd .us{border-top:1px solid var(--line);padding-top:6px}.upd .us b{display:inline-block;width:12px;text-align:center}.upd .us b.ok{color:var(--ok)}.upd .us b.update,.upd .us b.error{color:var(--bad)}.upd .us b.rebuild{color:var(--warn)}
 .upd .un{font-size:12.7px;color:var(--mute);margin-top:6px}
+/* Onglet Disques */
+.dsk{display:flex;flex-direction:column;gap:12px}
+.dsk .vols{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.dsk .card{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px;min-width:0}
+.dsk .card.alert{border-color:color-mix(in oklab,var(--warn) 60%,var(--line))}
+.dsk .vh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dsk .vh b{font-size:16px;font-weight:500}.dsk .vh .pc{margin-left:auto;font-family:var(--mono);font-size:20px}
+.dsk .vf{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-family:var(--mono);font-size:12.1px;color:var(--dim);margin-top:8px}
+.dsk .warn{color:var(--warn)}.dsk .okc{color:var(--ok)}.dsk .acc{color:var(--accent)}
+.dsk h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.dsk .ch{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.dsk .ch .mono{font-size:12.1px}
+.dsk .split{display:flex;height:16px;gap:2px;overflow:hidden}.dsk .split i{display:block;min-width:2px}
+.dsk .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--mono);font-size:12.1px;color:var(--dim);margin-top:8px}.dsk .leg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.dsk .two{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}@media(max-width:1100px){.dsk .two{grid-template-columns:minmax(0,1fr)}}
+.dsk .tw{overflow-x:auto}
+.dsk .dt{width:100%;border-collapse:collapse;font-size:12.7px}.dsk .dt th{text-align:left;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.dsk .dt td{padding:6px 8px;border-bottom:1px solid var(--line);color:var(--ink)}.dsk .dt td.n,.dsk .dt th.n{text-align:right;font-family:var(--mono);white-space:nowrap}.dsk .dt td.f{font-family:var(--mono);font-size:12.1px;overflow-wrap:anywhere}.dsk .dt td.s{white-space:nowrap}
+.dsk .dt tfoot td{border-bottom:0;color:var(--warn);font-weight:500}
+.dsk .flt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.dsk .flt .btn.sel{border-color:var(--accent);color:var(--accent)}
+.dsk pre{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.1px;max-height:260px;overflow:auto}
+.dsk .dl{display:grid;gap:8px;font-family:var(--mono);font-size:12.1px}.dsk .dl .bar{margin-top:4px}.dsk .dl .r{display:flex;justify-content:space-between;gap:8px}
+.dsk .un{font-size:12.7px;color:var(--mute);margin-top:6px}
+#view-settings .mdrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto}@media(max-width:1100px){#view-settings .mdrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Onglet Aide : tableaux de choix du modèle, compacts pour tenir sur un écran sans défilement (comme le tableau de bord) */
 .help{padding:12px 18px 14px}.help .panel-head{margin-bottom:4px}
 .help h3{font-size:14.5px;font-weight:600;margin:14px 0 6px}.help h3:first-of-type{margin-top:6px}
@@ -213,6 +235,15 @@ pre{margin:12px 0 0;font-family:var(--mono);font-size:13.2px;line-height:1.6;col
 #view-settings .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 @media(max-width:1100px){#view-settings .set{grid-template-columns:minmax(0,1fr)}}
 #view-settings .set>.full{grid-column:1/-1}
+#view-settings .setl{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start}
+#view-settings .setnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(var(--navh,57px) + 10px);border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:8px}
+#view-settings .setnav .sn{all:unset;box-sizing:border-box;display:block;text-align:left;letter-spacing:normal;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--dim);border:1px solid transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-settings .setnav .sn.sub{padding:5px 10px 5px 22px;font-size:12.7px}
+#view-settings .setnav .sn:hover{color:var(--ink);background:var(--hi)}#view-settings .setnav .sn:focus-visible{outline:1px solid var(--accent)}
+#view-settings .setnav .sn.sel{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 45%,transparent);background:color-mix(in oklab,var(--accent) 7%,transparent)}
+#view-settings .setmain{min-width:0;display:grid;gap:12px}
+#view-settings .svrow{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center}#view-settings .svrow>.btn{justify-self:start}
+@media(max-width:900px){#view-settings .setl{grid-template-columns:minmax(0,1fr)}#view-settings .setnav{position:static;flex-direction:row;flex-wrap:wrap}#view-settings .setnav .sn.sub{padding:5px 10px}}
 #view-settings .sec{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px;min-width:0}
 #view-settings .sec>h3{font-size:14px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #view-settings .sec>h3 .acts{margin-left:auto}
@@ -438,6 +469,11 @@ nav{background:#eef0f2}
     <p class="note" style="margin:0 0 12px">Images Docker de tous les conteneurs de la machine, comparées avec leur registre une fois par semaine (automatiquement). Pour les images construites localement : dépôts git, image de base et paquets npm. L'état local est relu à chaque affichage : un service mis à jour repasse « à jour » sans attendre. fab-dash affiche les commandes, il ne les lance pas.</p>
     <div id="updlist" class="upd"></div></section>
 </div>
+<div id="view-disks" data-view="disks" hidden>
+  <section class="panel" style="margin-top:14px"><div class="panel-head"><h2>Espace disque</h2><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="mono dim" id="dskmeta"></span><button class="btn" data-dscan title="Lance l'analyse maintenant (quelques minutes)">Analyser maintenant</button></span></div>
+    <p class="note" style="margin:0 0 12px">Volumes, dossiers, fichiers de modèles et Docker, analysés chaque nuit. Un fichier de modèle cité par aucun fichier de configuration est « orphelin » ; un doublon a le même contenu qu'un autre fichier. fab-dash affiche les commandes, il ne supprime rien. Réglages : ⚙ Paramètres, section Onglet Disques.</p>
+    <div id="dsklist" class="dsk"></div></section>
+</div>
 <div id="view-help" data-view="help" hidden>
   <section class="panel help" style="margin-top:10px"><div class="panel-head"><div style="display:flex;align-items:baseline;gap:12px"><h2>Aide</h2><span class="mono dim" id="helpdate"></span></div><span class="note" style="margin:0">Icône « Deep Learning » par <a href="https://icons8.com/icons/set/deep-learning--style-stickers" target="_blank" rel="noopener" style="text-decoration:underline">Icons8</a></span></div>
     <div id="helpbody"></div>
@@ -486,14 +522,14 @@ let FT=[],ftKey=null;
 const frameUrl=t=>t.url||`http://${host}:${t.port}${t.path||'/'}`;
 function buildTabs(){
   const key=JSON.stringify(S.tabs||[]);if(key===ftKey)return;ftKey=key;FT=S.tabs||[];
-  $('#tabs').innerHTML='<button role="tab" data-tab="main">Tableau de bord</button><button role="tab" data-tab="logs">Journaux</button><button role="tab" data-tab="updates" title="Mises à jour des images Docker">Updates<span class="udot" hidden></span></button><button role="tab" data-tab="help" title="Aide de fab-dash">Aide</button>'
+  $('#tabs').innerHTML='<button role="tab" data-tab="main">Tableau de bord</button><button role="tab" data-tab="logs">Journaux</button><button role="tab" data-tab="updates" title="Mises à jour des images Docker">Updates<span class="udot" hidden></span></button><button role="tab" data-tab="disks" title="Espace disque : volumes, modèles, Docker">Disques<span class="udot" hidden></span></button><button role="tab" data-tab="help" title="Aide de fab-dash">Aide</button>'
     +FT.map(t=>t.external
       // onglet « externe » (application qui refuse d'être intégrée) : simple lien vers un nouvel onglet du navigateur
       ?`<a class="tabext" href="${esc(frameUrl(t))}" target="_blank" rel="noopener" title="Ouvrir ${esc(t.name)} dans un nouvel onglet">${esc(t.name)} ↗</a>`
       :`<button role="tab" data-tab="f:${esc(t.id)}">${esc(t.name)}</button>`).join('');
   FT=FT.filter(t=>!t.external);
   $('#frames').innerHTML=FT.map(t=>`<div class="fview" data-view="f:${esc(t.id)}" hidden><div class="lsbar"><span class="mono dim">${esc(t.name)} · intégré</span><span class="acts"><button class="btn" data-reload="${esc(t.id)}">Recharger</button><a class="btn" href="${esc(frameUrl(t))}" target="_blank" rel="noopener">Ouvrir dans un onglet ↗</a></span></div><iframe class="fframe" data-frame="${esc(t.id)}" title="${esc(t.name)}"></iframe></div>`).join('');
-  setTab(['main','logs','updates','help','settings'].includes(tab)||FT.some(t=>'f:'+t.id===tab)?tab:'main');
+  setTab(['main','logs','updates','disks','help','settings'].includes(tab)||FT.some(t=>'f:'+t.id===tab)?tab:'main');
 }
 // Onglet Aide : le texte est dans aide.md (à côté d'index.html), servi par fabdash.py et relu à chaque ouverture
 // de l'onglet : le modifier ne demande ni redémarrage ni changement de code. Markdown simple reconnu : « ## titre »,
@@ -552,7 +588,7 @@ function ensureFrame(){
 // ---- Onglet Paramètres : lit config.json (GET /api/config), le modifie dans des formulaires et l'enregistre
 // (POST /api/config, mot de passe DASH_SETTINGS_PASSWORD). CF = contenu de config.json en cours d'édition ;
 // une clé absente garde la valeur par défaut de fab-dash (affichée dans le champ, copiée dans CF à la 1re modification).
-let cfgLast=['',true],CF=null,CD=null,CE=null,cfgDirty=false,cfgJson=false,cfgInfo={},cfgFound=[],cfgFoundErr='';
+let setSec='general',cfgLast=['',true],CF=null,CD=null,CE=null,cfgDirty=false,cfgJson=false,cfgInfo={},cfgFound=[],cfgFoundErr='';
 const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 function cfgList(path){const p=path.split('.');if(p.length===1)return cfgTop(p[0]);let o=cfgTop(p[0]);for(const k of p.slice(1,-1))o=o[k];const last=p[p.length-1];if(!Array.isArray(o[last]))o[last]=[];return o[last]}
 function cfgTop(k){if(CF[k]===undefined)CF[k]=clone(CD[k]);else if(CD[k]&&typeof CD[k]==='object'&&!Array.isArray(CD[k]))CF[k]={...clone(CD[k]),...CF[k]};return CF[k]}
@@ -571,7 +607,7 @@ async function loadSettings(force){
 }
 // Champ de formulaire : t = text | num | bool | list (séparé par des virgules) | lines (une valeur par ligne) | json | cmd
 function fld(path,label,t='text',o={}){
-  const v=cfgGet(path),cls=o.w?' '+o.w:'',ph=o.ph?` placeholder="${esc(o.ph)}"`:'',rst=o.rst?'<span class="rst" title="Pris en compte au redémarrage du service">↻</span>':'',tt=o.title?` title="${esc(o.title)}"`:'';
+  const v=cfgGet(path)??o.def,cls=o.w?' '+o.w:'',ph=o.ph?` placeholder="${esc(o.ph)}"`:'',rst=o.rst?'<span class="rst" title="Pris en compte au redémarrage du service">↻</span>':'',tt=o.title?` title="${esc(o.title)}"`:'';
   if(t==='sel')return `<label class="fl${cls}"${tt}><span>${esc(label)}</span><select data-k="${esc(path)}" data-t="sel" data-noi18n>${(o.opts||[]).map(([v2,l2])=>`<option value="${esc(v2)}" ${v2===v?'selected':''}>${esc(l2)}</option>`).join('')}</select></label>`;
   if(t==='bool')return `<label class="fl ck${cls}"${tt}><input type="checkbox" data-k="${esc(path)}" data-t="bool" ${v?'checked':''}> ${esc(label)}</label>`;
   let val=v==null?'':t==='list'?(Array.isArray(v)?v.join(', '):v):t==='lines'?(Array.isArray(v)?v.join('\n'):v):t==='json'?JSON.stringify(v,null,1):t==='cmd'?(Array.isArray(v)?JSON.stringify(v):v):String(v);
@@ -614,21 +650,31 @@ function renderSettings(){
   if(cfgJson){b.innerHTML=warn+`<section class="sec full"><h3>config.json (édition directe)</h3><textarea id="cfgjson" spellcheck="false">${esc(JSON.stringify(CF,null,2))}</textarea><p class="hint">Seules les clés présentes ici remplacent les valeurs par défaut de fab-dash.</p></section>`;return renderSaveBar()}
   const svcs=cfgGet('services')||[],tabs=cfgGet('tabs')||[],disks=cfgGet('disks')||[];
   const freeProj=cfgFound.filter(p=>!p.known);
-  b.innerHTML=warn+`<div class="set">
-  <section class="sec"><h3>Général</h3><div class="f g4">${fld('lang','Langue','sel',{opts:[['fr','Français'],['en','English'],['es','Español']],title:'Langue de l\'interface et des messages'})}${fld('title','Nom affiché','text',{ph:'nom de la machine',title:'En haut à gauche et dans l\'onglet du navigateur ; vide = nom de la machine'})}${fld('subtitle','Sous-titre','text',{ph:'aucun',title:'Affiché sous le nom'})}${fld('bind','Adresse d\'écoute','text',{rst:1,title:'127.0.0.1 = ce PC seulement ; 0.0.0.0 = réseau local'})}${fld('port','Port','num',{rst:1})}${fld('data_dir','Dossier des données','text',{w:'w2',rst:1})}</div>
+  const SECS=[['general','Général'],['llama','llama-swap et bench'],['services','Services'],['tabs','Onglets intégrés'],['disks','Onglet Disques']];
+  const si=/^svc:\d+$/.test(setSec)?+setSec.slice(4):-1;
+  if(si>=svcs.length||(si<0&&!SECS.some(x=>x[0]===setSec)))setSec='general';
+  const H={general:`<section class="sec full"><h3>Général</h3><div class="f g4">${fld('lang','Langue','sel',{opts:[['fr','Français'],['en','English'],['es','Español']],title:'Langue de l\'interface et des messages'})}${fld('title','Nom affiché','text',{ph:'nom de la machine',title:'En haut à gauche et dans l\'onglet du navigateur ; vide = nom de la machine'})}${fld('subtitle','Sous-titre','text',{ph:'aucun',title:'Affiché sous le nom'})}${fld('bind','Adresse d\'écoute','text',{rst:1,title:'127.0.0.1 = ce PC seulement ; 0.0.0.0 = réseau local'})}${fld('port','Port','num',{rst:1})}${fld('data_dir','Dossier des données','text',{w:'w2',rst:1})}</div>
     <h3 style="margin-top:14px">Disques affichés <span class="acts"><button class="btn" data-cadd="disks">+ Disque</button></span></h3>
     ${disks.map((d,i)=>`<div class="lrow drow">${typeof d==='string'?fld(`disks.${i}`,'Chemin'):fld(`disks.${i}.path`,'Chemin')+fld(`disks.${i}.label`,'Libellé')}${mv('disks',i)}</div>`).join('')}
-    <p class="hint">Utiliser le point de montage (ex. <code>/mnt/data</code> si c'est un disque à part).</p></section>
-  <section class="sec"><h3>llama-swap et bench</h3><div class="f g4">${fld('llama_swap.url','URL de llama-swap (vide = désactivé)','text',{w:'w2'})}${fld('llama_swap.container','Conteneur')}${fld('llama_swap.dir','Dossier compose','text',{title:'Dossier du docker-compose.yml de llama-swap'})}
+    <p class="hint">Utiliser le point de montage (ex. <code>/mnt/data</code> si c'est un disque à part).</p></section>`,
+  llama:`<section class="sec full"><h3>llama-swap et bench</h3><div class="f g4">${fld('llama_swap.url','URL de llama-swap (vide = désactivé)','text',{w:'w2'})}${fld('llama_swap.container','Conteneur')}${fld('llama_swap.dir','Dossier compose','text',{title:'Dossier du docker-compose.yml de llama-swap'})}
     ${fld('llama_swap.config','Fichier config.yaml (lecture des modèles)','text',{w:'wf'})}${fld('aux_models','Modèles annexes','list',{w:'wf',title:'Motifs cherchés dans le nom des modèles, séparés par des virgules (embeddings, audio…)'})}
-    ${fld('bench_prompt','Prompt du bench','text',{w:'w2',ph:'vide = texte par défaut'})}${fld('bench_max_tokens','Bench : tokens','num',{title:'max_tokens demandé (llama-swap peut imposer sa limite)'})}${fld('bench_runs','Bench : essais','num',{title:'Le premier essai sert d\'échauffement, seul le dernier compte'})}</div></section>
-  <section class="sec full"><h3>Services <span class="dim" style="font-weight:400">· ordre d'affichage dans le bloc Services</span><span class="acts"><button class="btn" data-cadd="services">+ Service</button></span></h3>
+    ${fld('bench_prompt','Prompt du bench','text',{w:'w2',ph:'vide = texte par défaut'})}${fld('bench_max_tokens','Bench : tokens','num',{title:'max_tokens demandé (llama-swap peut imposer sa limite)'})}${fld('bench_runs','Bench : essais','num',{title:'Le premier essai sert d\'échauffement, seul le dernier compte'})}</div></section>`,
+  disks:`<section class="sec full"><h3>Onglet Disques</h3><div class="f g4">${fld('disk_scan.enabled','Analyse chaque nuit','bool',{title:'Sinon, seulement avec le bouton Analyser maintenant'})}${fld('disk_scan.hour','Heure de l\'analyse (0-23)','num')}${fld('disk_scan.alert','Seuil d\'alerte (%)','num',{title:'Point rouge sur l\'onglet au-delà de cette occupation (50 à 99)'})}${fld('disk_scan.docker','Analyser Docker','bool',{title:'Images, volumes et cache de build (docker system df -v)'})}
+    ${fld('disk_scan.top_dirs','Dossiers détaillés (un par ligne)','lines',{w:'w2',ph:'~',title:'Chaque sous-dossier est mesuré (plus gros dossiers, répartition des volumes)'})}${fld('disk_scan.ref_files','Autres fichiers où les modèles sont cités (un par ligne)','lines',{w:'w2',ph:'~/llama.cpp/models.ini',title:'En plus des fichiers trouvés automatiquement : config.yaml de llama-swap et fichiers de configuration des dossiers des services et des modèles'})}
+    ${fld('disk_scan.min_mb','Taille minimale d\'un fichier de modèle (Mo)','num')}</div>
+    <h3 style="margin-top:14px">Dossiers de modèles <span class="acts"><button class="btn" data-cadd="disk_scan.model_dirs">+ Dossier</button></span></h3>
+    ${(cfgGet('disk_scan.model_dirs')||[]).map((m,i)=>`<div class="lrow mdrow">${fld(`disk_scan.model_dirs.${i}.path`,'Chemin','text',{ph:'~/models'})}${fld(`disk_scan.model_dirs.${i}.label`,'Moteur ou libellé','text',{ph:'llama-swap'})}${fld(`disk_scan.model_dirs.${i}.orphans`,'Signaler les orphelins','bool',{def:true,title:'Décocher pour un dossier dont les modèles ne sont cités dans aucun fichier de configuration (ComfyUI, modèles gérés par l\'application elle-même)'})}${mv('disk_scan.model_dirs',i)}</div>`).join('')}
+    <p class="hint">Les fichiers d'au moins la taille minimale y sont listés, signalés « orphelin » si aucun fichier de configuration ne les cite et « doublon » si le même contenu existe ailleurs.</p></section>`,
+  services:`<section class="sec full"><h3>Services <span class="dim" style="font-weight:400">· ordre d'affichage dans le bloc Services</span><span class="acts"><button class="btn" data-cadd="services">+ Service</button></span></h3>
     ${freeProj.length?`<div class="hint">Projets Docker Compose présents sur la machine et pas encore déclarés :</div><div class="found">${freeProj.map((p,k)=>`<button class="pill act" data-cfound="${k}" title="${esc(p.dir)} · ${esc(p.containers.join(', '))}">+ ${esc(p.project)}${p.ports.length?' <span class="dim">:'+p.ports.join(', :')+'</span>':''}${p.gpu?' <span class="badge">gpu</span>':''}</button>`).join('')}</div>`:cfgFoundErr?`<p class="hint">Projets Docker non lus : ${esc(cfgFoundErr)}</p>`:''}
-    ${svcs.map((s,i)=>`<div class="item"><div class="ih"><b>${esc(s.name||s.id||'Nouveau service')}</b> <span class="dim mono">${esc(s.dir||'')}</span>${mv('services',i)}</div>${svcFields(i,s)}</div>`).join('')}</section>
-  <section class="sec full"><h3>Onglets intégrés <span class="acts"><button class="btn" data-cadd="tabs">+ Onglet</button></span></h3>
+    ${svcs.map((s,i)=>`<div class="lrow svrow"><button class="btn" data-csec="svc:${i}" title="Modifier ce service"><b>${esc(s.name||s.id||'Nouveau service')}</b></button><span class="dim mono">${esc(s.dir||'')}</span>${mv('services',i)}</div>`).join('')||'<p class="hint">Aucun service : « + Service » ou un projet ci-dessus.</p>'}</section>`,
+  tabs:`<section class="sec full"><h3>Onglets intégrés <span class="acts"><button class="btn" data-cadd="tabs">+ Onglet</button></span></h3>
     ${tabs.map((t,i)=>`<div class="lrow trow">${fld(`tabs.${i}.id`,'Identifiant')}${fld(`tabs.${i}.name`,'Nom de l\'onglet')}${fld(`tabs.${i}.port`,'Port','num',{title:'Port sur l\'hôte utilisé par le navigateur'})}${fld(`tabs.${i}.path`,'Chemin','text',{ph:'/'})}${fld(`tabs.${i}.url`,'ou URL complète','text',{ph:'http://192.168.1.10:8080/'})}${fld(`tabs.${i}.external`,'Nouvel onglet','bool',{title:'Ouvre l\'application dans un nouvel onglet du navigateur (application qui refuse d\'être intégrée)'})}${mv('tabs',i)}</div>`).join('')}
-    <p class="hint">Une application qui refuse l'intégration (onglet vide) : cocher « nouvel onglet », ou la servir par un proxy qui retire X-Frame-Options.</p></section>
-  </div>`;
+    <p class="hint">Une application qui refuse l'intégration (onglet vide) : cocher « nouvel onglet », ou la servir par un proxy qui retire X-Frame-Options.</p></section>`};
+  const cur=setSec.startsWith('svc:')?(()=>{const i=+setSec.slice(4),sv=svcs[i];return `<section class="sec full"><h3>${esc(sv.name||sv.id||'Nouveau service')} <span class="dim mono" style="font-weight:400">${esc(sv.dir||'')}</span>${mv('services',i)}</h3>${svcFields(i,sv)}</section>`})():H[setSec];
+  const nav=SECS.map(([k,l])=>`<button class="sn ${setSec===k?'sel':''}" data-csec="${k}">${esc(l)}</button>`+(k==='services'?svcs.map((sv,i)=>`<button class="sn sub ${setSec==='svc:'+i?'sel':''}" data-csec="svc:${i}" data-noi18n>${esc(sv.name||sv.id||'?')}</button>`).join(''):'')).join('');
+  b.innerHTML=warn+`<div class="setl"><div class="setnav" role="navigation" aria-label="Rubriques des paramètres">${nav}</div><div class="setmain">${cur}</div></div>`;
   renderSaveBar();
 }
 function renderSaveBar(){
@@ -658,11 +704,13 @@ document.addEventListener('input',e=>{if(e.target.id==='cfgjson'){cfgDirty=true;
 document.addEventListener('click',e=>{
   if(!e.target.closest('#view-settings'))return;
   const g=(a)=>e.target.closest('['+a+']')?.getAttribute(a);let v;
+  if((v=g('data-csec'))!=null){setSec=v;renderSettings();document.querySelector('#view-settings .setmain')?.scrollIntoView({block:'nearest'});return}
   if((v=g('data-cadd'))!=null){const L=cfgList(v);
-    L.push(v.endsWith('.engines')?{id:'moteur'+(L.length+1),name:'Moteur '+(L.length+1),profile:''}:v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
+    L.push(v.endsWith('model_dirs')?{path:'~/',label:'',orphans:true}:v.endsWith('.engines')?{id:'moteur'+(L.length+1),name:'Moteur '+(L.length+1),profile:''}:v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
+    if(v==='services')setSec='svc:'+(L.length-1);
     cfgDirty=true;renderSettings();return}
-  if((v=g('data-cdel'))!=null){const [k,i]=v.split(':'),L=cfgList(k);L.splice(+i,1);if(!L.length&&k.includes('.'))cfgSet(k,undefined);cfgDirty=true;renderSettings();return}
-  if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgList(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];cfgDirty=true;renderSettings();return}
+  if((v=g('data-cdel'))!=null){const [k,i]=v.split(':'),L=cfgList(k);L.splice(+i,1);if(k==='services'&&setSec.startsWith('svc:'))setSec='services';if(!L.length&&k.includes('.'))cfgSet(k,undefined);cfgDirty=true;renderSettings();return}
+  if((v=g('data-cmv'))!=null){const [k,i,d]=v.split(':'),L=cfgList(k),a=+i,b=a+(+d);if(b<0||b>=L.length)return;[L[a],L[b]]=[L[b],L[a]];if(k==='services'&&setSec==='svc:'+a)setSec='svc:'+b;cfgDirty=true;renderSettings();return}
   if((v=g('data-cfound'))!=null){const p=cfgFound.filter(x=>!x.known)[+v];if(!p)return;const L=cfgTop('services');
     let id=p.project.toLowerCase().replace(/[^a-z0-9_-]+/g,'-');while(L.some(s=>s.id===id))id+='-2';
     const s={id,name:p.project,dir:p.dir_display};
@@ -682,7 +730,7 @@ function setTab(t){tab=t;try{localStorage.setItem('fabdash.tab',t)}catch{}
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==t);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ensureFrame();
-  if(t==='updates')load();
+  if(t==='updates'||t==='disks')load();
   if(t==='help')renderHelp();
   if(t==='settings')loadSettings();
   if(t==='logs'){const el=$('#log');load().then(()=>{el.scrollTop=el.scrollHeight})}}
@@ -1000,6 +1048,7 @@ function render(){
   for(const lo of document.querySelectorAll('.ls-open')){lo.hidden=!lsHref;if(lsHref)lo.href=lsHref}
   buildTabs();
   const ud=document.querySelector('[data-tab=updates] .udot');if(ud){ud.hidden=S.updates==null;ud.classList.toggle('ok',S.updates===0);ud.title=S.updates?S.updates+' service(s) à mettre à jour':'Tous les services sont à jour'}
+  const dd=document.querySelector('[data-tab=disks] .udot');if(dd){dd.hidden=!S.disks_alert;dd.title=S.disks_alert?S.disks_alert+' volume(s) au-dessus du seuil d\'alerte':''}
   // Un bloc par service à variantes (ex. Strata), à droite du bloc llama-swap
   llmLayout();
   $('#vblocks').innerHTML=S.services.filter(s=>s.variants).map(vblock).join('');
@@ -1047,6 +1096,50 @@ function renderUpdates(u){
       ${g.commands.length?`<pre>${esc(g.commands.join('\n'))}</pre><div style="margin-top:6px"><button class="btn" data-copy="${k}">Copier les commandes</button></div>`:''}
       ${g.notes.map(n=>`<div class="un">${esc(n)}</div>`).join('')}</div>`}).join('');
 }
+// Onglet « Disques » : volumes, répartition, fichiers de modèles (orphelins, doublons), plus gros dossiers, Docker
+const fmtB=b=>{if(b==null)return '—';const u=['o','Ko','Mo','Go','To'];let i=0,v=Math.abs(b);while(v>=1024&&i<4){v/=1024;i++}return (b<0?'−':'')+v.toLocaleString(LOC,{maximumFractionDigits:i>=3&&v<100?1:0})+' '+u[i]};
+const fmtG=b=>(b>=0?'+':'−')+fmtB(Math.abs(b));
+const fmtDay=t=>t?new Date(t*1000).toLocaleDateString(LOC,{day:'numeric',month:'short',year:(Date.now()/1000-t>300*86400)?'numeric':undefined}):'—';
+const MST={used:['utilisé','okc','●'],orphan:['orphelin','warn','▲'],dup:['doublon','acc','◆'],hardlink:['lien physique','','◇']};
+const IST={used:['en service','okc'],cited:['cité dans un compose',''],rollback:['retour arrière','acc'],unused:['aucun conteneur','warn'],dangling:['pendante','warn']};
+let DSK=null,dskFlt='all';
+function renderDisks(d){
+  DSK=d;
+  $('#dskmeta').textContent=d.running?'analyse en cours…':d.scanned?`dernière analyse : ${fmtD(d.scanned)}`+(d.next?` · prochaine : ${fmtD(d.next)}`:''):d.enabled?'première analyse dans quelques minutes':'analyse nocturne désactivée';
+  const sb=document.querySelector('[data-dscan]');if(sb){sb.disabled=!!d.running;sb.innerHTML=d.running?'<span class="spin"></span>Analyse en cours…':'Analyser maintenant'}
+  if(!d.scanned){$('#dsklist').innerHTML='';return}
+  const vols=`<div class="vols">${d.volumes.map(v=>{const cls=v.pct>=d.alert_pct?'crit':v.pct>=d.alert_pct-10?'hot':'';
+    return `<div class="card ${v.alert?'alert':''}"><div class="vh"><b>${esc(v.label)}</b>${v.label!==v.path?`<span class="mono dim">${esc(v.path)}</span>`:''}<span class="pc ${v.alert?'warn':''}">${Math.round(v.pct)} %</span></div>
+      <div class="bar ${cls}"><i style="width:${Math.min(100,v.pct)}%"></i></div>
+      <div class="vf"><span>${fmtB(v.used)} / ${fmtB(v.total)}</span><span>${fmtB(v.free)} libres</span>${v.growth!=null?`<span class="${v.growth>0?'warn':''}">${fmtG(v.growth)} / ${Math.max(1,Math.round(v.span))} j</span>`:''}</div>
+      ${v.alert?`<div class="vf warn">Au-dessus du seuil d'alerte (${d.alert_pct} %)</div>`:v.days_to_alert!=null&&v.days_to_alert<90?`<div class="vf warn">Seuil de ${d.alert_pct} % : ~${v.days_to_alert} j au rythme actuel</div>`:''}</div>`}).join('')}</div>`;
+  const PC=p=>p.model?'var(--accent)':p.docker?'#7aa2f7':p.other?'var(--line2)':'color-mix(in oklab,var(--dim) 55%,transparent)';
+  const parts=d.volumes.filter(v=>v.parts&&v.parts.length).map((v,n)=>{const tot=v.parts.reduce((a,p)=>a+p.size,0)||1;
+    return `<div class="card"><div class="ch"><h3>Répartition de ${esc(v.label)}</h3>${d.recoverable&&!n?`<span class="mono okc" style="margin-left:auto">Récupérable : ${fmtB(d.recoverable)}</span>`:''}</div><div class="split">${v.parts.map(p=>`<i style="flex:${p.size/tot};background:${PC(p)}" title="${esc(p.name)} · ${fmtB(p.size)}"></i>`).join('')}</div>
+      <div class="leg">${v.parts.map(p=>`<span><i style="background:${PC(p)}"></i>${esc(p.name)} ${fmtB(p.size)}</span>`).join('')}</div>
+      <div class="un">En couleur : dossiers de modèles et Docker.</div></div>`}).join('');
+  const ms=d.models||[],no=ms.filter(m=>m.state==='orphan').length,nd=ms.filter(m=>m.state==='dup').length;
+  const shown=dskFlt==='orphan'?ms.filter(m=>m.state==='orphan'):dskFlt==='dup'?ms.filter(m=>m.state==='dup'||m.state==='hardlink'):ms;
+  const models=!d.model_dirs?`<div class="card"><h3>Fichiers de modèles</h3><p class="un">Aucun dossier de modèles déclaré : ⚙ Paramètres, section Onglet Disques, « + Dossier ».</p></div>`
+    :`<div class="card"><div class="ch"><h3>Fichiers de modèles</h3><span class="mono dim">${ms.length} fichiers · ${fmtB(ms.reduce((a,m)=>a+m.size,0))}</span>
+      <span class="flt"><button class="btn ${dskFlt==='all'?'sel':''}" data-dflt="all">Tous</button><button class="btn ${dskFlt==='orphan'?'sel':''}" data-dflt="orphan">Orphelins (${no})</button><button class="btn ${dskFlt==='dup'?'sel':''}" data-dflt="dup">Doublons (${nd})</button></span></div>
+      <div class="tw"><table class="dt"><thead><tr><th scope="col">Fichier</th><th scope="col">Dossier</th><th scope="col" class="n">Taille</th><th scope="col">Dernier accès</th><th scope="col">État</th></tr></thead><tbody>
+      ${shown.map(m=>{const st=MST[m.state]||[m.state,''];return `<tr><td class="f" title="${esc(m.path)}">${esc(m.rel)}</td><td>${esc(m.label)}</td><td class="n">${fmtB(m.size)}</td><td class="s">${fmtDay(m.atime)}</td><td><span class="${st[1]}">${st[2]||''} ${esc(st[0])}</span>${m.dup_of?`<span class="dim" title="${esc(m.dup_of)}"> · ${esc(m.dup_of.split('/').pop())}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="dim">Aucun fichier.</td></tr>'}
+      </tbody>${d.model_recoverable?`<tfoot><tr><td>Orphelins et doublons</td><td></td><td class="n">${fmtB(d.model_recoverable)}</td><td></td><td>récupérables</td></tr></tfoot>`:''}</table></div>
+      ${d.model_cmds.length?`<pre>${esc(d.model_cmds.join('\n'))}</pre><div style="margin-top:6px"><button class="btn" data-dcopy="models">Copier les commandes</button></div><div class="un">Orphelin : fichier cité par aucun fichier de configuration (config.yaml de llama-swap, fichiers des dossiers des services et des modèles, fichiers ajoutés dans les Paramètres). Vérifier avant de supprimer. Doublon : un lien physique (ln -f) libère la seconde copie.</div>`:''}</div>`;
+  const mx=Math.max(1,...(d.dirs||[]).map(x=>x.size));
+  const dirs=`<div class="card"><h3 style="margin-bottom:8px">Plus gros dossiers</h3><div class="dl">${(d.dirs||[]).map(x=>`<div title="${esc(x.path)}"><div class="r"><span>${esc(x.name)}/</span><span><span class="dim">${fmtB(x.size)}</span>${x.growth?` <span class="${x.growth>0?'warn':'okc'}">${fmtG(x.growth)}</span>`:''}</span></div><div class="bar"><i style="width:${Math.max(1,x.size/mx*100)}%"></i></div></div>`).join('')||'<span class="dim">Aucun dossier mesuré.</span>'}</div>
+    ${(d.errors||[]).length?`<div class="un" title="${esc(d.errors.join('\n'))}">${d.errors.length} dossier(s) illisible(s), non comptés (droits).</div>`:''}<div class="un">Évolution sur 7 jours à droite de la taille.</div></div>`;
+  const k=d.docker;
+  const docker=d.docker_error?`<div class="card"><h3>Docker</h3><p class="err">${esc(d.docker_error)}</p></div>`:!k?'':`<div class="card"><div class="ch"><h3>Docker · images, volumes, cache</h3><span class="mono dim">${esc(k.root)}</span>${k.recoverable?`<span class="mono okc" style="margin-left:auto">Récupérable : ${fmtB(k.recoverable)}${k.cache?' + cache '+fmtB(k.cache):''}</span>`:''}</div>
+    <div class="two"><div class="tw"><table class="dt"><thead><tr><th scope="col">Image</th><th scope="col">État</th><th scope="col" class="n">Taille propre</th><th scope="col">Créée</th></tr></thead><tbody>
+    ${k.images.map(i=>{const st=IST[i.state]||[i.state,''];return `<tr><td class="f">${esc(i.repo==='<none>'?'<none> · '+i.id:i.ref)}</td><td class="s"><span class="${st[1]}">${esc(st[0])}</span>${i.containers?` <span class="dim">· ${i.containers}</span>`:''}</td><td class="n">${fmtB(i.unique)}</td><td class="s">${esc((i.created||'').slice(0,10))}</td></tr>`}).join('')}
+    ${k.volumes.map(x=>`<tr><td class="f">volume ${esc(x.name)}</td><td class="s"><span class="${x.links?'okc':'warn'}">${x.links?'en service':'aucun conteneur'}</span></td><td class="n">${fmtB(x.size)}</td><td></td></tr>`).join('')}
+    ${k.cache?`<tr><td class="f">cache de build</td><td class="s">cache</td><td class="n">${fmtB(k.cache)}</td><td></td></tr>`:''}
+    </tbody></table></div>
+    <div>${k.commands.length?`<pre>${esc(k.commands.join('\n'))}</pre><div style="margin-top:6px"><button class="btn" data-dcopy="docker">Copier les commandes</button></div>`:'<p class="un">Rien à nettoyer.</p>'}${k.notes.map(n=>`<div class="un">${esc(n)}</div>`).join('')}</div></div></div>`;
+  $('#dsklist').innerHTML=vols+parts+`<div class="two">${models}${dirs}</div>`+docker;
+}
 function copyText(t){
   if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>copyFallback(t));
   return copyFallback(t);
@@ -1059,6 +1152,7 @@ async function load(){
   try{
     const r=await fetch('api/state');if(!r.ok)throw 0;S=await r.json();
     if(tab==='updates')renderUpdates(await (await fetch('api/updates')).json());
+    if(tab==='disks')renderDisks(await (await fetch('api/disks')).json());
     if(tab==='logs'&&logSrc!=='dash')logTxt=(await (await fetch('api/logs?src='+encodeURIComponent(logSrc))).json()).text||'(vide)';
     netErr=false;
   }catch{netErr=true;$('#title').textContent='Serveur injoignable';renderBanner();return}
@@ -1069,6 +1163,10 @@ document.addEventListener('click',e=>{
   const rl=e.target.closest('[data-reload]');
   if(rl){const f=[...document.querySelectorAll('[data-frame]')].find(x=>x.dataset.frame===rl.dataset.reload);if(f)f.removeAttribute('src');return ensureFrame()}
   const cp=e.target.closest('[data-copy]');if(cp&&UPD){const g=UPD.groups[+cp.dataset.copy];copyText(g.commands.join('\n')).then(()=>{cp.textContent='Copié ✓';setTimeout(()=>cp.textContent='Copier les commandes',1500)});return}
+  const df=e.target.closest('[data-dflt]');if(df&&DSK){dskFlt=df.dataset.dflt;return renderDisks(DSK)}
+  const dc=e.target.closest('[data-dcopy]');if(dc&&DSK){const c=dc.dataset.dcopy==='models'?DSK.model_cmds:(DSK.docker||{}).commands||[];copyText(c.join('\n')).then(()=>{dc.textContent='Copié ✓';setTimeout(()=>dc.textContent='Copier les commandes',1500)});return}
+  const ds=e.target.closest('[data-dscan]');if(ds){ds.disabled=true;ds.innerHTML='<span class="spin"></span>Analyse en cours…';
+    fetch('api/disks/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:'{}'}).then(()=>load()).catch(()=>{});return}
   const ur=e.target.closest('[data-urefresh]');if(ur){ur.disabled=true;ur.innerHTML='<span class="spin"></span>Vérification en cours…';
     fetch('api/updates/refresh',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:'{}'}).then(r=>r.json()).then(u=>{renderUpdates(u);load()}).catch(()=>{}).finally(()=>{ur.disabled=false;ur.textContent='Rafraîchir'});return}
   if(e.target.closest('[data-dismiss]')){note=null;return post('api/dismiss')}

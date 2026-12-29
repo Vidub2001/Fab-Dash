@@ -99,6 +99,17 @@ DEFAULTS = {
     # Modèles annexes (embeddings, audio…) : motifs cherchés dans l'id, sans casse. Affichés à part,
     # sans boutons, et jamais retenus comme « dernier modèle ».
     "aux_models": ["embed", "bge", "whisper", "rerank", "tts", "higgs"],
+    # Onglet Disques : analyse nocturne de l'espace disque (volumes de « disks », dossiers, modèles, Docker)
+    "disk_scan": {
+        "enabled": True,
+        "hour": 3,                       # heure de l'analyse (0-23)
+        "alert": 85,                     # seuil d'alerte en % d'occupation d'un volume
+        "top_dirs": ["~"],               # dossiers dont on mesure chaque sous-dossier
+        "model_dirs": [],                # [{"path": "~/models", "label": "llama.cpp", "orphans": true}]
+        "ref_files": [],                 # fichiers de configuration où les modèles sont cités, en plus des automatiques
+        "min_mb": 100,                   # taille minimale d'un fichier de modèle (Mo)
+        "docker": True,                  # analyser Docker (images, volumes, cache de build)
+    },
 }
 
 
@@ -360,6 +371,23 @@ def validate_user_config(user):
             vids.append(v["id"])
         if len(set(vids)) != len(vids):
             raise ConfigError(_("{0} : id de variante en double", w))
+    ds = cfg["disk_scan"]
+    if not isinstance(ds, dict) or set(ds) - set(DEFAULTS["disk_scan"]):
+        raise ConfigError(_("« disk_scan » : clé(s) inconnue(s) : ") + ", ".join(sorted(set(ds) - set(DEFAULTS["disk_scan"])) if isinstance(ds, dict) else ["?"]))
+    for k in ("enabled", "docker"):
+        if not isinstance(ds[k], bool):
+            raise ConfigError(_("« disk_scan.{0} » doit valoir true ou false", k))
+    for k, lo, hi in (("hour", 0, 23), ("alert", 50, 99), ("min_mb", 1, 100000)):
+        if not isinstance(ds[k], int) or isinstance(ds[k], bool) or not lo <= ds[k] <= hi:
+            raise ConfigError(_("« disk_scan.{0} » doit être un entier entre {1} et {2}", k, lo, hi))
+    for k in ("top_dirs", "ref_files"):
+        if not isinstance(ds[k], list) or not all(isinstance(x, str) and x.startswith(("/", "~")) for x in ds[k]):
+            raise ConfigError(_("« disk_scan.{0} » doit être une liste de chemins absolus (/…) ou commençant par ~", k))
+    if not isinstance(ds["model_dirs"], list) or not all(
+            isinstance(m, dict) and isinstance(m.get("path"), str) and m["path"].startswith(("/", "~"))
+            and isinstance(m.get("label", ""), str) and isinstance(m.get("orphans", True), bool) and not set(m) - {"path", "label", "orphans"}
+            for m in ds["model_dirs"]):
+        raise ConfigError(_("« disk_scan.model_dirs » : chaque entrée doit être {path, label, orphans} (path absolu, orphans true ou false)"))
     check_services(cfg["services"])
     re.compile("|".join(re.escape(x) for x in cfg["aux_models"]) or r"(?!)")
     return cfg
@@ -699,6 +727,8 @@ def read_gpu_stats():
     rc, out = run(["nvidia-smi", "--query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu,"
                    "temperature.gpu,power.draw,power.limit", "--format=csv,noheader,nounits"], timeout=5)
     if rc != 0:
+        if "version mismatch" in out:  # pilote mis à jour (apt) mais module du noyau encore l'ancien
+            return [], _("Pilote NVIDIA mis à jour mais pas encore chargé (« Driver/library version mismatch ») : redémarrez la machine.")
         return [], out.strip()[:200]
     gpus = []
     for line in out.strip().splitlines():
@@ -1786,7 +1816,8 @@ def snapshot():
     return {"host": os.uname().nodename, "title": CFG.get("title") or "", "subtitle": CFG.get("subtitle") or "", "lang": CFG.get("lang", "fr"), "busy": Task.busy, "target": Task.target, "error": Task.error,
             "log": list(Task.log)[-40:], "ls": ls_info,
             "services": services, "disks": disks, "links": CFG["links"], "tabs": CFG["tabs"],
-            "updates": cached("updates", 60, lambda: updates_view()["count"]) if Upd.data.get("checked") else None}
+            "updates": cached("updates", 60, lambda: updates_view()["count"]) if Upd.data.get("checked") else None,
+            "disks_alert": cached("dskalert", 60, disks_alert)}
 
 
 # Onglet Journaux : journal des actions de fab-dash, journal de llama-swap (API /logs, sinon docker logs),
@@ -2763,8 +2794,9 @@ def updates_view():
             r0 = nwr[0]
             new_ref = r0["image"].rsplit(":", 1)[0] + ":" + r0["newer"]
             svcs = sorted({r["service"] for r in nwr})
-            if held:
-                # une plage sed par service à mettre à jour : de sa ligne « <service>: » à la clé suivante de même niveau
+            if hold:
+                # un service est déclaré dans « update_hold » (même déjà à jour) : une plage sed par service à mettre
+                # à jour, de sa ligne « <service>: » à la clé suivante de même niveau, pour ne jamais toucher aux autres
                 ind = compose_indent(g["dir"])
                 sed = "sed -i " + " ".join(f"-e '/^{ind}{v}:/,/^{ind}[^ #]/ s#{r0['image']}#{new_ref}#'" for v in svcs) + " docker-compose.yml"
             else:
@@ -2874,6 +2906,469 @@ def updates_view():
     checked = Upd.data.get("checked")
     return {"checked": checked, "next": checked + UPD_EVERY if checked else None, "running": Upd.running,
             "error": Upd.data.get("error"), "count": sum(g["status"] in ("update", "restart", "rebuild") for g in out), "groups": out}
+
+
+# ================================================================ 9 bis. espace disque (onglet Disques)
+# Une fois par nuit (heure « disk_scan.hour »), fab-dash mesure :
+#   - les volumes de « disks » (occupation, évolution sur 7 jours, date estimée du seuil d'alerte) ;
+#   - la taille des sous-dossiers de « disk_scan.top_dirs » (sans suivre les liens ni changer de système de fichiers,
+#     un fichier à liens physiques multiples compté une seule fois) ;
+#   - les fichiers de modèles des dossiers « disk_scan.model_dirs » (taille, dernier accès), signalés « orphelin »
+#     quand aucun fichier de configuration ne les cite, « doublon » quand le même contenu existe ailleurs ;
+#   - Docker (docker system df -v) : images sans conteneur, images pendantes, volumes, cache de build.
+# Le résultat est enregistré dans data/disks.json. fab-dash affiche les commandes de nettoyage, il ne supprime rien.
+DISK_FILE = DATA / "disks.json"
+DISK_HIST = 60          # mesures gardées par volume et par dossier (une par nuit, soit deux mois)
+DISK_REF_EXT = (".yml", ".yaml", ".json", ".env", ".toml", ".conf", ".ini", ".sh")
+
+
+class Dsk:
+    lock = threading.Lock()
+    running = False
+    data = {}
+
+
+def load_disks():
+    try:
+        Dsk.data = json.loads(DISK_FILE.read_text())
+    except Exception:  # noqa: BLE001
+        Dsk.data = {}
+
+
+def _dsk_cfg():
+    return {**DEFAULTS["disk_scan"], **(CFG.get("disk_scan") or {})}
+
+
+def _dsk_size(s):
+    """« 9.83GB », « 512kB », « 0B » (unités décimales de Docker) -> octets."""
+    m = re.match(r"^\s*([\d.]+)\s*([kKMGTP]?)i?B\s*$", s or "")
+    if not m:
+        return 0
+    return int(float(m.group(1)) * {"": 1, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12, "P": 1e15}[m.group(2)])
+
+
+def dir_size(root, seen, errs):
+    """Taille occupée sur disque (blocs alloués) d'un dossier, sans suivre les liens ni sortir de son système de fichiers."""
+    try:
+        st = os.lstat(root)
+    except OSError:
+        errs.append(str(root))
+        return 0
+    dev, total, stack = st.st_dev, 0, [str(root)]
+    while stack:
+        d = stack.pop()
+        try:
+            with os.scandir(d) as it:
+                entries = list(it)
+        except OSError:
+            if len(errs) < 20:
+                errs.append(d)
+            continue
+        for e in entries:
+            try:
+                s = e.stat(follow_symlinks=False)
+                is_dir = e.is_dir(follow_symlinks=False)
+            except OSError:
+                continue
+            if s.st_dev != dev:
+                continue  # point de montage : autre disque
+            if is_dir:
+                stack.append(e.path)
+                continue
+            if s.st_nlink > 1:
+                k = (s.st_dev, s.st_ino)
+                if k in seen:
+                    continue
+                seen.add(k)
+            total += s.st_blocks * 512
+    return total
+
+
+def _dsk_refs():
+    """Texte des fichiers de configuration où un modèle peut être cité : config.yaml de llama-swap et son dossier,
+    fichiers de configuration des dossiers des services et des dossiers de modèles (sans descendre), fichiers de
+    « disk_scan.ref_files ». Il sert
+    seulement à chercher des noms de fichiers ; son contenu n'est ni gardé ni affiché."""
+    files = []
+    if CFG["llama_swap"].get("config"):
+        files.append(Path(CFG["llama_swap"]["config"]).expanduser())
+    dirs = {Path(s["dir"]).expanduser() for s in SERVICES.values()}
+    dirs |= {Path(m["path"]).expanduser() for m in _dsk_cfg()["model_dirs"]}  # ex. audiocpp-tts.json à côté des modèles
+    if CFG["llama_swap"].get("dir"):
+        dirs.add(Path(CFG["llama_swap"]["dir"]).expanduser())
+    if CFG["llama_swap"].get("config"):
+        dirs.add(Path(CFG["llama_swap"]["config"]).expanduser().parent)
+    for d in dirs:
+        try:
+            files += [f for f in d.iterdir() if f.is_file() and (f.suffix in DISK_REF_EXT or f.name.startswith(".env"))]
+        except OSError:
+            pass
+    files += [Path(f).expanduser() for f in _dsk_cfg()["ref_files"]]
+    out = []
+    for f in files:
+        try:
+            if f.stat().st_size < 2_000_000:
+                out.append(f.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            pass
+    return "\n".join(out)
+
+
+SPLIT_RE = re.compile(r"-\d{5}-of-\d{5}(?=\.[^.]+$)")
+
+
+def _dsk_cited(rel, refs):
+    """Le fichier (ou un de ses dossiers, ou l'ensemble d'un modèle découpé) est-il cité dans refs ?"""
+    p = Path(rel)
+    names = [p.name, SPLIT_RE.sub("", p.name)] + list(p.parts[:-1])
+    if SPLIT_RE.search(p.name):
+        names.append(SPLIT_RE.split(p.name)[0])  # préfixe commun des morceaux
+    return any(n and len(n) >= 4 and n in refs for n in names)
+
+
+def _dsk_sig(path, size):
+    import hashlib
+    h = hashlib.sha1(str(size).encode())
+    with open(path, "rb") as f:
+        h.update(f.read(1 << 20))
+        if size > 2 << 20:
+            f.seek(-(1 << 20), 2)
+            h.update(f.read(1 << 20))
+    return h.hexdigest()
+
+
+def scan_models(cfg, refs):
+    files, errs = [], []
+    for md in cfg["model_dirs"]:
+        root = Path(md["path"]).expanduser()
+        stack = [root]
+        while stack:
+            d = stack.pop()
+            try:
+                with os.scandir(d) as sd:
+                    it = list(sd)
+            except OSError:
+                errs.append(str(d))
+                continue
+            for e in it:
+                try:
+                    if e.is_dir(follow_symlinks=False):
+                        stack.append(Path(e.path))
+                        continue
+                    if not e.is_file(follow_symlinks=False):
+                        continue
+                    s = e.stat(follow_symlinks=False)
+                except OSError:
+                    continue
+                if s.st_size < cfg["min_mb"] * 1_000_000:
+                    continue
+                rel = str(Path(e.path).relative_to(root))
+                files.append({"path": e.path, "rel": rel, "dir": md["path"], "label": md.get("label") or root.name,
+                              "size": s.st_blocks * 512 if s.st_blocks else s.st_size, "mtime": s.st_mtime, "atime": s.st_atime,
+                              "ino": [s.st_dev, s.st_ino], "nlink": s.st_nlink,
+                              "state": "used" if not md.get("orphans", True) or _dsk_cited(rel, refs) else "orphan"})
+    # Doublons : même taille, puis même empreinte (début et fin du fichier) ; un lien physique n'est pas un doublon.
+    by_size = {}
+    for f in files:
+        by_size.setdefault(f["size"], []).append(f)
+    for group in by_size.values():
+        if len(group) < 2:
+            continue
+        sigs = {}
+        for f in group:
+            try:
+                sigs.setdefault(_dsk_sig(f["path"], f["size"]), []).append(f)
+            except OSError:
+                pass
+        for same in sigs.values():
+            first = same[0]
+            for f in same[1:]:
+                if f["ino"] == first["ino"]:
+                    f["state"], f["dup_of"] = "hardlink", first["path"]
+                else:
+                    f["state"], f["dup_of"] = "dup", first["path"]
+                    f["same_fs"] = f["ino"][0] == first["ino"][0]
+    for f in files:
+        f.pop("ino", None)
+    files.sort(key=lambda f: (-f["size"]))
+    return files, errs
+
+
+def _df_table(lines, i):
+    """Tableau texte de docker system df -v commençant à la ligne d'en-tête i -> liste de dictionnaires."""
+    head = lines[i]
+    cols = [(m.start(), m.group(0)) for m in re.finditer(r"\S+(?: \S+)*", head)]
+    rows = []
+    for l in lines[i + 1:]:
+        if not l.strip():
+            break
+        f = re.split(r"\s{2,}", l.strip())
+        if len(f) == len(cols):  # colonnes séparées par au moins deux espaces (cas normal)
+            rows.append({name: f[k] for k, (_s, name) in enumerate(cols)})
+        else:  # sinon, découpe aux positions des titres
+            rows.append({name: l[start:(cols[k + 1][0] if k + 1 < len(cols) else None)].strip() for k, (start, name) in enumerate(cols)})
+    return rows
+
+
+def scan_docker():
+    rc, out = run(["docker", "system", "df", "-v"], timeout=120)
+    if rc != 0:
+        raise RuntimeError(out.strip()[-200:] or "docker system df")
+    lines = out.splitlines()
+    res = {"images": [], "volumes": [], "cache": 0}
+    for i, l in enumerate(lines):
+        if l.startswith("REPOSITORY"):
+            for r in _df_table(lines, i):
+                res["images"].append({"repo": r.get("REPOSITORY", ""), "tag": r.get("TAG", ""), "id": r.get("IMAGE ID", ""),
+                                      "size": _dsk_size(r.get("SIZE")), "unique": _dsk_size(r.get("UNIQUE SIZE")),
+                                      "containers": int(r.get("CONTAINERS") or 0) if (r.get("CONTAINERS") or "0").isdigit() else 0})
+        elif l.startswith("VOLUME NAME"):
+            for r in _df_table(lines, i):
+                res["volumes"].append({"name": r.get("VOLUME NAME", ""), "links": int(r.get("LINKS") or 0) if (r.get("LINKS") or "0").isdigit() else 0,
+                                       "size": _dsk_size(r.get("SIZE"))})
+        elif l.startswith("Build cache usage:"):
+            res["cache"] = _dsk_size(l.split(":", 1)[1])
+    rc, out = run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}\t{{.CreatedAt}}"], timeout=30)
+    created = dict(x.split("\t", 1) for x in out.splitlines() if "\t" in x) if rc == 0 else {}
+    for im in res["images"]:
+        im["created"] = created.get(f"{im['repo']}:{im['tag']}", "")[:19]
+    rc, out = run(["docker", "info", "--format", "{{.DockerRootDir}}"], timeout=15)
+    root = out.strip() if rc == 0 else ""
+    try:
+        res["root"], res["root_dev"] = root, os.stat(root).st_dev
+    except OSError:
+        res["root"], res["root_dev"] = root, None
+    return res
+
+
+def _hist_add(h, key, ts, val):
+    lst = h.setdefault(key, [])
+    lst.append([ts, val])
+    del lst[:-DISK_HIST]
+
+
+def start_disk_scan():
+    """Lance l'analyse en fond si aucune n'est en cours ; renvoie False sinon."""
+    with Dsk.lock:
+        if Dsk.running:
+            return False
+        Dsk.running = True
+    _cache.pop("diskview", None)
+    threading.Thread(target=_scan_disks, daemon=True).start()
+    return True
+
+
+def scan_disks():
+    """Analyse complète dans le thread appelant (au plus une à la fois)."""
+    with Dsk.lock:
+        if Dsk.running:
+            return
+        Dsk.running = True
+    _scan_disks()
+
+
+def _scan_disks():
+    """Analyse complète, enregistrée dans data/disks.json ; Dsk.running est déjà à True."""
+    try:
+        say(_("Disques : analyse en cours…"))
+        cfg, now, old = _dsk_cfg(), time.time(), Dsk.data
+        hist = old.get("hist", {})
+        vols = []
+        for d in CFG["disks"]:
+            path, label = (d["path"], d.get("label")) if isinstance(d, dict) else (d, None)
+            p = os.path.expanduser(path)
+            try:
+                u = shutil.disk_usage(p)
+                vols.append({"path": path, "label": label or path, "total": u.total, "used": u.used, "free": u.free,
+                             "dev": os.stat(p).st_dev})
+                _hist_add(hist, "vol:" + path, now, u.used)
+            except OSError:
+                pass
+        seen, errs, dirs = set(), [], []
+        for top in cfg["top_dirs"]:
+            tp = Path(top).expanduser()
+            try:
+                kids = [e for e in os.scandir(tp) if e.is_dir(follow_symlinks=False)]
+            except OSError:
+                errs.append(str(tp))
+                continue
+            for e in kids:
+                size = dir_size(e.path, seen, errs)
+                try:
+                    dev = os.lstat(e.path).st_dev
+                except OSError:
+                    dev = None
+                dirs.append({"top": top, "name": e.name, "path": e.path, "size": size, "dev": dev})
+                _hist_add(hist, "dir:" + e.path, now, size)
+        dirs.sort(key=lambda x: -x["size"])
+        try:
+            models, merr = scan_models(cfg, _dsk_refs()) if cfg["model_dirs"] else ([], [])
+        except Exception as ex:  # noqa: BLE001
+            models, merr = [], [str(ex)[:160]]
+        dk, derr = None, None
+        if cfg["docker"]:
+            try:
+                dk = scan_docker()
+            except Exception as ex:  # noqa: BLE001
+                derr = str(ex)[:200]
+        Dsk.data = {"scanned": now, "volumes": vols, "dirs": dirs, "models": models, "docker": dk, "docker_error": derr,
+                    "errors": (errs + merr)[:20], "hist": hist}
+        try:
+            DISK_FILE.write_text(json.dumps(Dsk.data))
+        except OSError:
+            pass
+        _cache.pop("diskview", None)
+        say(_("Disques : analyse terminée ({0} dossiers, {1} fichiers de modèles)", len(dirs), len(models)))
+    finally:
+        Dsk.running = False
+
+
+def disk_scheduler():
+    """Première analyse une minute après le démarrage si aucune n'existe, puis chaque nuit à l'heure choisie."""
+    time.sleep(60)
+    while True:
+        cfg = _dsk_cfg()
+        last = Dsk.data.get("scanned", 0)
+        due = not last or (datetime.now().hour == cfg["hour"] and time.time() - last > 20 * 3600)
+        if cfg["enabled"] and due:
+            try:
+                scan_disks()
+            except Exception as e:  # noqa: BLE001
+                say(_("Disques : échec de l'analyse ({0})", str(e)[:160]))
+                Dsk.data = {**Dsk.data, "scanned": time.time()}
+        time.sleep(600)
+
+
+def _growth(hist, key, days=7):
+    """Évolution sur « days » jours (par rapport à la plus ancienne mesure si l'historique est plus court)."""
+    lst = hist.get(key) or []
+    if len(lst) < 2:
+        return None, None
+    now_ts, now_v = lst[-1]
+    ref = next((x for x in reversed(lst) if now_ts - x[0] >= days * 86400 - 3600), lst[0])
+    span = (now_ts - ref[0]) / 86400
+    return now_v - ref[1], span
+
+
+def disks_view():
+    """Réponse de /api/disks : mesures de la dernière analyse, alertes et commandes de nettoyage."""
+    import shlex
+    cfg, d = _dsk_cfg(), Dsk.data
+    hist = d.get("hist", {})
+    nxt = None
+    if cfg["enabled"]:
+        t = datetime.now().replace(minute=0, second=0, microsecond=0)
+        t = t.replace(hour=cfg["hour"])
+        nxt = t.timestamp() + (86400 if t.timestamp() <= time.time() else 0)
+    vols = []
+    for v in d.get("volumes", []):
+        try:
+            u = shutil.disk_usage(os.path.expanduser(v["path"]))  # occupation actuelle (sans attendre la nuit)
+            v = {**v, "total": u.total, "used": u.used, "free": u.free}
+        except OSError:
+            pass
+        pct = 100 * v["used"] / v["total"] if v["total"] else 0
+        g, span = _growth(hist, "vol:" + v["path"])
+        days = None
+        if g and g > 0 and span and pct < cfg["alert"]:
+            days = (cfg["alert"] / 100 * v["total"] - v["used"]) / (g / span)
+        vols.append({"path": v["path"], "label": v["label"], "total": v["total"], "used": v["used"], "free": v["free"],
+                     "pct": round(pct, 1), "growth": g, "span": span and round(span, 1), "days_to_alert": days and round(days),
+                     "alert": pct >= cfg["alert"], "dev": v.get("dev")})
+    dk = d.get("docker") or {}
+    dirs = [{**x, "growth": _growth(hist, "dir:" + x["path"])[0]} for x in d.get("dirs", [])]
+    # Répartition : pour chaque volume, ses dossiers mesurés (les 6 plus gros), Docker s'il est dessus, et le reste
+    docker_total = sum(i["unique"] for i in dk.get("images", [])) + sum(x["size"] for x in dk.get("volumes", [])) + dk.get("cache", 0)
+    devs = set()
+    for v in vols:
+        if v["dev"] in devs:  # deux chemins du même volume : une seule répartition
+            v["parts"] = []
+            continue
+        devs.add(v["dev"])
+        parts = [x for x in dirs if x["dev"] == v["dev"]]
+        top = [{"name": x["name"], "size": x["size"], "model": any(Path(m["path"]).expanduser().resolve().is_relative_to(Path(x["path"]).resolve())
+                                                                   or Path(x["path"]).resolve().is_relative_to(Path(m["path"]).expanduser().resolve())
+                                                                   for m in cfg["model_dirs"])} for x in parts[:6]]
+        rest = sum(x["size"] for x in parts[6:])
+        if rest:
+            top.append({"name": _("autres dossiers"), "size": rest})
+        if dk and dk.get("root_dev") == v["dev"] and docker_total:
+            top.append({"name": "Docker", "size": docker_total, "docker": True})
+        other = v["used"] - sum(x["size"] for x in top)
+        if other > 0:
+            top.append({"name": _("reste du volume"), "size": other, "other": True})
+        v["parts"] = top if parts or len(top) > 1 else []
+    # Modèles : orphelins et doublons récupérables, avec leurs commandes
+    models = d.get("models", [])
+    mcmds = []
+    for m in models:
+        q = shlex.quote(m["path"])
+        if m["state"] == "orphan":
+            mcmds.append(f"rm -i -- {q}")
+        elif m["state"] == "dup":
+            mcmds.append(f"ln -f -- {shlex.quote(m['dup_of'])} {q}" if m.get("same_fs") else
+                         _("# {0} : copie de {1} sur un autre disque (lien physique impossible)", m["path"], m["dup_of"]))
+    mrec = sum(m["size"] for m in models if m["state"] in ("orphan", "dup"))
+    # Docker : images sans conteneur. Gardées : celles citées dans un fichier de configuration (ex. tag figé d'un
+    # service arrêté) et, par dépôt encore utilisé, la plus récente des autres (retour arrière possible).
+    imgs, dcmds, drec, notes = [], [], 0, []
+    if dk:
+        refs = _dsk_refs()
+        used_repos = {i["repo"] for i in dk["images"] if i["containers"]}
+        cand = {}
+        for i in dk["images"]:
+            ref = f"{i['repo']}:{i['tag']}"
+            row = {**i, "ref": ref}
+            if i["containers"]:
+                row["state"] = "used"
+            elif i["repo"] == "<none>":
+                row["state"] = "dangling"
+            elif ref in refs:
+                row["state"] = "cited"
+            else:
+                row["state"] = "unused"
+                cand.setdefault(i["repo"], []).append(row)
+            imgs.append(row)
+        for repo, rows in cand.items():
+            if repo in used_repos:
+                keep = max(rows, key=lambda r: r["created"])
+                keep["state"] = "rollback"
+        rm = [r for r in imgs if r["state"] == "unused"]
+        if rm:
+            dcmds += [f"docker image rm {shlex.quote(r['ref'])}" for r in rm]
+        dang = [r for r in imgs if r["state"] == "dangling"]
+        if dang:
+            dcmds.append("docker image prune -f")
+        if dk.get("cache"):
+            dcmds.append("docker builder prune -f --filter until=168h")
+        drec = sum(r["unique"] for r in rm + dang)
+        if any(r["state"] == "rollback" for r in imgs):
+            notes.append(_("Gardée pour un retour arrière : l'image la plus récente d'un dépôt encore utilisé ; à supprimer à la main une fois la nouvelle version validée."))
+        if any(x["links"] == 0 for x in dk.get("volumes", [])):
+            notes.append(_("Volumes sans conteneur : non inclus dans les commandes (ils peuvent contenir des données) ; docker volume rm <nom> après vérification."))
+        imgs.sort(key=lambda r: ({"unused": 0, "dangling": 1, "rollback": 2, "cited": 3, "used": 4}[r["state"]], -r["unique"]))
+    return {"enabled": cfg["enabled"], "scanned": d.get("scanned"), "next": nxt, "running": Dsk.running, "alert_pct": cfg["alert"],
+            "volumes": vols, "dirs": dirs[:12], "models": models, "model_cmds": mcmds, "model_recoverable": mrec,
+            "model_dirs": bool(cfg["model_dirs"]),
+            "docker": {"images": imgs, "volumes": dk.get("volumes", []), "cache": dk.get("cache", 0), "root": dk.get("root", ""),
+                       "commands": dcmds, "recoverable": drec, "notes": notes} if dk else None,
+            "docker_error": d.get("docker_error"), "errors": d.get("errors", []),
+            "recoverable": mrec + drec + (dk.get("cache", 0) if dk else 0)}
+
+
+def disks_alert():
+    """Nombre de volumes au-dessus du seuil (point rouge de l'onglet) ; None tant qu'aucune analyse n'existe."""
+    if not Dsk.data.get("scanned"):
+        return None
+    cfg = _dsk_cfg()
+    n = 0
+    for v in Dsk.data.get("volumes", []):
+        try:
+            u = shutil.disk_usage(os.path.expanduser(v["path"]))
+            n += 100 * u.used / u.total >= cfg["alert"]
+        except OSError:
+            pass
+    return n
 
 
 # ================================================================ 10. serveur HTTP
@@ -2999,6 +3494,8 @@ class H(BaseHTTPRequestHandler):
             return self.reply(200, metrics(since))
         if u.path == "/api/updates":
             return self.reply(200, cached("updview", 15, updates_view))
+        if u.path == "/api/disks":
+            return self.reply(200, cached("diskview", 10, disks_view))
         if u.path == "/api/config":
             return self.reply(200, {"config": read_user_config(), "effective": CFG, "defaults": DEFAULTS,
                                     "file": str(CONFIG_FILE), "protected": not SETTINGS_OPEN, "password_set": bool(SETTINGS_PASSWORD),
@@ -3064,6 +3561,9 @@ class H(BaseHTTPRequestHandler):
             for k in ("updates", "updview"):
                 _cache.pop(k, None)
             return self.reply(200, cached("updview", 15, updates_view))
+        if path == "/api/disks/scan":  # analyse lancée en fond ; la page suit « running » via /api/disks
+            start_disk_scan()
+            return self.reply(200, {"ok": True})
         if path == "/api/dismiss":
             Task.error = None
             return self.reply(200, {"ok": True})
@@ -3128,7 +3628,9 @@ def main():
     load_bench()
     load_last_model()
     load_updates()
+    load_disks()
     threading.Thread(target=update_scheduler, daemon=True).start()
+    threading.Thread(target=disk_scheduler, daemon=True).start()
     threading.Thread(target=sampler, daemon=True).start()
     say(_("fab-dash démarré"))
     print(_("fab-dash sur http://{0}:{1}  (auth : {2})", bind, port, _("oui") if PASSWORD else _("non")), flush=True)

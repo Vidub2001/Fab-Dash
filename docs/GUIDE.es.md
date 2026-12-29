@@ -14,6 +14,7 @@ Las capturas muestran una máquina de ejemplo (dos GPU, llama-swap y algunos ser
 4. [Registros](#4-registros)
 5. [Pestañas integradas](#5-pestañas-integradas)
 6. [Updates](#6-updates)
+6 bis. [Espacio en disco (pestaña Discos)](#6-bis-espacio-en-disco-pestaña-discos)
 7. [Ayuda](#7-ayuda)
 8. [Apariencias](#8-apariencias)
 9. [Idiomas](#9-idiomas)
@@ -148,6 +149,18 @@ Un punto en el nombre de la pestaña lo resume: rojo si hay una actualización d
 
 ![Pestaña Updates](img/updates.webp)
 
+## 6 bis. Espacio en disco (pestaña Discos)
+
+Un análisis por noche (hora ajustable), o a petición con **Analizar ahora**. Un punto rojo en la pestaña señala un volumen por encima del umbral de alerta (85 % por defecto).
+
+- **Volúmenes** (los de `disks`): ocupación, evolución en 7 días y, si crece, número estimado de días antes del umbral.
+- **Reparto** de cada volumen entre las subcarpetas de las «carpetas detalladas» (`~` por defecto), Docker y el resto; carpetas de modelos y Docker en color.
+- **Archivos de modelos** de las carpetas declaradas: tamaño, último acceso y estado. **Huérfano**: ningún archivo de configuración cita el archivo ni una de sus carpetas (el `config.yaml` de llama-swap y su carpeta, los archivos de configuración de las carpetas de los servicios y de los modelos, los archivos que añada). **Duplicado**: mismo contenido que otro archivo (mismo tamaño, mismo principio y mismo final); un enlace físico ya existente no cuenta. Desmarque «Señalar huérfanos» para una carpeta cuya aplicación gestiona sus propios modelos (ComfyUI, por ejemplo).
+- **Carpetas más grandes**, con su evolución en 7 días. Las carpetas ilegibles (permisos) se señalan y no se cuentan.
+- **Docker** (`docker system df -v`): imágenes sin contenedor, imágenes colgantes, volúmenes, caché de build. Se conserva una imagen citada en un archivo de configuración (tag fijado de un servicio parado), así como la más reciente de las demás imágenes de un repositorio aún en uso (vuelta atrás). Los volúmenes sin contenedor se señalan pero nunca se incluyen en los comandos.
+- **Comandos para copiar**: `rm -i` para los huérfanos, `ln -f` para los duplicados del mismo disco, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash no borra nada por sí mismo.
+- Todo se ajusta en **⚙ Ajustes**, sección **Pestaña Discos** (claves `disk_scan.*`).
+
 ## 7. Ayuda
 
 La pestaña Ayuda muestra `aide.md` si existe junto a `index.html` (tu propio texto: qué modelo para qué tarea, reglas de la casa…), o si no la ayuda incluida en el idioma elegido (`aide.es.md`, `aide.en.md`, `aide.fr.md`). El archivo se vuelve a leer cada vez que se abre la pestaña: una modificación aparece sin reiniciar.
@@ -186,13 +199,14 @@ Interfaz en **francés** (por defecto), **inglés** o **español**: textos de la
 
 ## 10. Ajustes
 
-El botón ⚙ abre toda la configuración en formularios:
+El botón ⚙ abre toda la configuración en formularios. La columna de la izquierda lista las secciones (y cada servicio, que se edita en su propia página); la sección elegida ocupa el resto de la pantalla:
 
 - **General**: idioma, nombre mostrado, subtítulo, dirección de escucha, puerto, carpeta de datos (las tres últimas, marcadas ↻, solo se leen al arrancar).
 - **Discos mostrados**: puntos de montaje, en el orden que quieras.
 - **llama-swap y bench**: URL (vacía = desactivado), contenedor, carpeta compose, archivo `config.yaml`, patrones de modelos auxiliares, texto, longitud y número de pasadas del bench.
 - **Servicios**: un formulario por servicio (id, nombre, carpeta compose, puerto, URL de salud, nota, tiempo máximo de arranque, GPU). **+ Servicio** propone los **proyectos Docker Compose encontrados en la máquina** y aún no declarados. Bajo cada servicio: **+ Variante** o **+ Motor** (sección 3) y **Opciones avanzadas** (comandos de arranque y parada, procedimiento de actualización…).
 - **Pestañas integradas**: nombre, puerto y ruta o URL, casilla Nueva pestaña.
+- **Pestaña Discos**: análisis nocturno, hora, umbral de alerta, carpetas detalladas, carpetas de modelos, archivos donde se citan los modelos, Docker ([6 bis](#6-bis-espacio-en-disco-pestaña-discos)).
 - **Editar el JSON** cambia al archivo en bruto; **Comprobar** valida sin guardar; **Guardar** escribe `config.json`, guarda la versión anterior en `config.json.bak-ui` y aplica los cambios al instante, sin reiniciar.
 
 ![Pestaña Ajustes](img/guide/es-settings.webp)
@@ -226,6 +240,14 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `bench_prompt` | `""` | vacío = texto por defecto en el idioma elegido |
 | `bench_max_tokens` | `2000` | longitud pedida |
 | `bench_runs` | `2` | número de pasadas (la primera es de calentamiento) |
+| `disk_scan.enabled` | `true` | análisis de la pestaña Discos cada noche |
+| `disk_scan.hour` | `3` | hora del análisis (0-23) |
+| `disk_scan.alert` | `85` | umbral de alerta de un volumen, en % |
+| `disk_scan.top_dirs` | `["~"]` | carpetas cuyas subcarpetas se miden una a una |
+| `disk_scan.model_dirs` | `[]` | carpetas de modelos: `{"path", "label", "orphans"}` (`orphans`: señalar los archivos no citados en ninguna parte, `true` por defecto) |
+| `disk_scan.ref_files` | `[]` | archivos donde se citan los modelos, además de los encontrados automáticamente |
+| `disk_scan.min_mb` | `100` | tamaño mínimo de un archivo de modelo (MB) |
+| `disk_scan.docker` | `true` | analizar Docker |
 
 **Campos de un servicio**:
 
@@ -284,6 +306,7 @@ Navegador ── iframe ──► aplicaciones integradas (directo, sin pasar po
 | `GET /api/state` | estado completo: nombre, idioma, acción en curso, registro, llama-swap, servicios (con variantes y motores), discos, pestañas |
 | `GET /api/metrics?since=<t>` | última muestra, procesos GPU, historial desde `t` |
 | `GET /api/updates`, `POST /api/updates/refresh` | estado de las actualizaciones |
+| `GET /api/disks`, `POST /api/disks/scan` | espacio en disco, análisis a petición |
 | `GET /api/config`, `POST /api/config` | leer, comprobar (`"check": true`) o guardar la configuración |
 | `GET /api/compose-projects` | proyectos Docker Compose de la máquina |
 | `GET /api/logs?src=<fuente>` | registros |

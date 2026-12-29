@@ -14,6 +14,7 @@ The screenshots show an example machine (two GPUs, llama-swap and a few Docker C
 4. [Logs](#4-logs)
 5. [Embedded tabs](#5-embedded-tabs)
 6. [Updates](#6-updates)
+6b. [Disk space (Disks tab)](#6b-disk-space-disks-tab)
 7. [Help](#7-help)
 8. [Looks](#8-looks)
 9. [Languages](#9-languages)
@@ -148,6 +149,18 @@ A dot in the tab label sums it up: red when an update is available or a service 
 
 ![Updates tab](img/updates.webp)
 
+## 6b. Disk space (Disks tab)
+
+One scan per night (the hour is a setting), or on demand with **Scan now**. A red dot on the tab flags a volume above the alert threshold (85 % by default).
+
+- **Volumes** (those in `disks`): usage, change over 7 days and, when it grows, the estimated number of days before the threshold.
+- **Breakdown** of each volume between the subfolders of the “detailed folders” (`~` by default), Docker and the rest; model folders and Docker in colour.
+- **Model files** of the declared folders: size, last access and status. **Orphan**: no configuration file mentions the file or one of its folders (llama-swap's `config.yaml` and its folder, the configuration files in the service and model folders, the files you add). **Duplicate**: same content as another file (same size, same start and end); an existing hard link is not counted. Untick “Report orphans” for a folder whose application manages its own models (ComfyUI, for instance).
+- **Largest folders**, with their change over 7 days. Unreadable folders (permissions) are reported and not counted.
+- **Docker** (`docker system df -v`): images without a container, dangling images, volumes, build cache. An image named in a configuration file (pinned tag of a stopped service) is kept, as is the most recent of the other images of a repository still in use (rollback). Volumes without a container are reported but never included in the commands.
+- **Commands to copy**: `rm -i` for orphans, `ln -f` for duplicates on the same disk, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash deletes nothing itself.
+- Everything is set in **⚙ Settings**, **Disks tab** section (`disk_scan.*` keys).
+
 ## 7. Help
 
 The Help tab shows `aide.md` if it exists next to `index.html` (your own text: which model for which job, house rules…), otherwise the help shipped in the chosen language (`aide.en.md`, `aide.fr.md`, `aide.es.md`). The file is reread each time the tab opens: an edit shows without a restart.
@@ -186,13 +199,14 @@ Interface in **French** (default), **English** or **Spanish**: page text, server
 
 ## 10. Settings
 
-The ⚙ button opens the whole configuration as forms:
+The ⚙ button opens the whole configuration as forms. The left column lists the sections (and each service, edited on its own page); the chosen section fills the rest of the screen:
 
 - **General**: language, display name, subtitle, listen address, port, data folder (the last three, marked ↻, are only read at startup).
 - **Displayed disks**: mount points, in the order you want.
 - **llama-swap and bench**: URL (empty = disabled), container, compose folder, `config.yaml` file, side model patterns, bench prompt, length and number of runs.
 - **Services**: one form per service (id, name, compose folder, port, health URL, note, start timeout, GPU). **+ Service** suggests the **Docker Compose projects found on the machine** and not declared yet. Under each service: **+ Variant** or **+ Engine** (section 3) and **Advanced options** (start and stop commands, update procedure…).
 - **Embedded tabs**: name, port and path or URL, New tab box.
+- **Disks tab**: nightly scan, hour, alert threshold, detailed folders, model folders, files where models are named, Docker ([6b](#6b-disk-space-disks-tab)).
 - **Edit the JSON** switches to the raw file; **Check** validates without saving; **Save** writes `config.json`, keeps the previous version in `config.json.bak-ui` and applies the changes at once, without a restart.
 
 ![Settings tab](img/guide/en-settings.webp)
@@ -226,6 +240,14 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `bench_prompt` | `""` | empty = default text in the chosen language |
 | `bench_max_tokens` | `2000` | requested length |
 | `bench_runs` | `2` | number of runs (the first is a warm-up) |
+| `disk_scan.enabled` | `true` | Disks tab scan every night |
+| `disk_scan.hour` | `3` | scan hour (0-23) |
+| `disk_scan.alert` | `85` | volume alert threshold, in % |
+| `disk_scan.top_dirs` | `["~"]` | folders whose subfolders are each measured |
+| `disk_scan.model_dirs` | `[]` | model folders: `{"path", "label", "orphans"}` (`orphans`: report files named nowhere, `true` by default) |
+| `disk_scan.ref_files` | `[]` | files where models are named, in addition to the files found automatically |
+| `disk_scan.min_mb` | `100` | minimum model file size (MB) |
+| `disk_scan.docker` | `true` | scan Docker |
 
 **Service fields**:
 
@@ -284,6 +306,7 @@ Browser ── iframe ──► embedded apps (direct, not through fabdash.py)
 | `GET /api/state` | full state: name, language, running action, log, llama-swap, services (with variants and engines), disks, tabs |
 | `GET /api/metrics?since=<t>` | latest sample, GPU processes, history since `t` |
 | `GET /api/updates`, `POST /api/updates/refresh` | update state |
+| `GET /api/disks`, `POST /api/disks/scan` | disk space, on-demand scan |
 | `GET /api/config`, `POST /api/config` | read, check (`"check": true`) or save the configuration |
 | `GET /api/compose-projects` | Docker Compose projects on the machine |
 | `GET /api/logs?src=<source>` | logs |

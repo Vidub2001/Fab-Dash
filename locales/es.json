@@ -1,5 +1,6 @@
 {
  "server": {
+ "Redémarrage refusé ({0})": "Reinicio rechazado ({0})",
  "aucun redémarrage nécessaire": "no hace falta reiniciar",
  "redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »": "reinicio no permitido para esta cuenta (sudo): ejecute «sudo reboot»",
  "Redémarrage de la machine demandé (pilote NVIDIA {0} à charger)": "Reinicio de la máquina solicitado (controlador NVIDIA {0} por cargar)",

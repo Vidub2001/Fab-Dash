@@ -745,8 +745,11 @@ def read_gpu_stats():
 # Pilote NVIDIA mis à jour (apt) alors que l'ancien module est encore chargé dans le noyau : nvidia-smi répond
 # « Driver/library version mismatch » jusqu'au prochain redémarrage. fab-dash l'affiche avec les deux versions et
 # propose de redémarrer : bouton si le compte du service a le droit (sudo sans mot de passe pour
-# « systemctl reboot » seulement), sinon la commande à lancer.
+# « systemctl reboot » seulement), sinon la commande à lancer. Le droit n'est pas vérifié à l'avance (« sudo -l »
+# demande un mot de passe dès que le compte a d'autres règles sudo sans NOPASSWD) : le bouton tente la commande, et
+# un refus de sudo bascule l'affichage sur la commande à copier.
 REBOOT_CMD = ["sudo", "-n", "/usr/bin/systemctl", "reboot"]
+REBOOT_OK = None  # None : pas encore essayé ; False : sudo a refusé
 
 
 def driver_mismatch(out):
@@ -760,13 +763,7 @@ def driver_mismatch(out):
     except OSError:
         pass
     return {"kind": "driver_mismatch", "module": mod, "library": lib.group(1) if lib else "",
-            "can_reboot": cached("canreboot", 60, can_reboot), "user": pwd.getpwuid(os.getuid()).pw_name}
-
-
-def can_reboot():
-    """Le compte du service peut-il lancer « systemctl reboot » par sudo sans mot de passe ?"""
-    rc, _out = run(["sudo", "-n", "-l", "/usr/bin/systemctl", "reboot"], timeout=5)
-    return rc == 0
+            "can_reboot": REBOOT_OK is not False, "user": pwd.getpwuid(os.getuid()).pw_name}
 
 
 # Processus qui utilisent chaque GPU (nvidia-smi --query-compute-apps), rattachés à leur carte par l'uuid.
@@ -3600,10 +3597,21 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(409, {"error": _("aucun redémarrage nécessaire")})
             if Task.busy:
                 return self.reply(409, {"error": _("occupé : {0} ; réessayez à la fin de l'action", Task.busy)})
-            if not can_reboot():
-                return self.reply(403, {"error": _("redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »")})
+            global REBOOT_OK
             say(_("Redémarrage de la machine demandé (pilote NVIDIA {0} à charger)", Metrics.driver.get("library") or "?"))
-            threading.Timer(2, lambda: subprocess.Popen(REBOOT_CMD, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)).start()
+            try:
+                p = subprocess.Popen(REBOOT_CMD, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                rc = p.wait(timeout=5)
+                err = (p.stderr.read() or b"").decode(errors="replace").strip()
+            except subprocess.TimeoutExpired:
+                rc, err = 0, ""
+            except OSError as e:
+                rc, err = 1, str(e)
+            if rc != 0:
+                REBOOT_OK = False
+                say(_("Redémarrage refusé ({0})", err[:160] or rc))
+                return self.reply(403, {"error": _("redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »")})
+            REBOOT_OK = True
             return self.reply(200, {"ok": True})
         if path == "/api/dismiss":
             Task.error = None

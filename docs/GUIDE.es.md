@@ -356,6 +356,6 @@ sudo chmod 440 /etc/sudoers.d/fab-dash-reboot
 sudo visudo -cf /etc/sudoers.d/fab-dash-reboot
 ```
 
-Sin esta regla, Fab-Dash da el comando `sudo reboot` para copiar. Para evitar que las actualizaciones automáticas cambien el controlador: `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` en un archivo de `/etc/apt/apt.conf.d/`.
+Sin esta regla, el botón responde que el reinicio no está permitido y Fab-Dash da el comando `sudo reboot` para copiar. Para evitar que las actualizaciones automáticas cambien el controlador: `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` en un archivo de `/etc/apt/apt.conf.d/`.
 
 **Límites**: solo GPU NVIDIA y Linux; una acción a la vez; no está pensado para que varias personas controlen la máquina al mismo tiempo; los endpoints de la API de llama-swap usados son los de su documentación actual.

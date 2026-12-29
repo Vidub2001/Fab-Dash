@@ -351,9 +351,9 @@ cd ~/fab-dash
 **NVIDIA driver updated but not loaded yet**: after apt updates the driver, `nvidia-smi` answers “Driver/library version mismatch” until the next restart (the kernel keeps the old module). Fab-Dash shows it in the GPU state block with both versions and offers to restart. To get the **Restart the machine** button (offered only in this case), allow your account to run `systemctl reboot` through sudo, without a password and for this command only:
 
 ```bash
-echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/fab-dash-reboot
-sudo chmod 440 /etc/sudoers.d/fab-dash-reboot
-sudo visudo -cf /etc/sudoers.d/fab-dash-reboot
+printf '%s\n' "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" > /tmp/fab-dash-reboot
+sudo visudo -cf /tmp/fab-dash-reboot && sudo install -m 0440 -o root -g root /tmp/fab-dash-reboot /etc/sudoers.d/fab-dash-reboot
+sudo -l | grep reboot   # should show : (root) NOPASSWD: /usr/bin/systemctl reboot
 ```
 
 Without this rule, the button answers that the restart is not allowed and Fab-Dash gives the `sudo reboot` command to copy. To keep automatic updates from changing the driver: `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` in a file under `/etc/apt/apt.conf.d/`.

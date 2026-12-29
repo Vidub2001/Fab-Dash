@@ -287,6 +287,30 @@ pre{margin:12px 0 0;font-family:var(--mono);font-size:13.2px;line-height:1.6;col
 #view-settings .f.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1300px){#view-settings .f.g4{grid-template-columns:repeat(2,minmax(0,1fr))}#view-settings .f.g4 .w2{grid-column:1/-1}}
 #view-settings .rst{font-size:12px}
+/* Paramètres : police doublée pour la lisibilité (2026-12-29) */
+#view-settings .setl{grid-template-columns:340px minmax(0,1fr)}
+#view-settings .setnav .sn{font-size:27px;padding:10px 14px}#view-settings .setnav .sn.sub{font-size:25px;padding:6px 14px 6px 34px}
+#view-settings .sec>h3{font-size:28px}
+#view-settings label.fl{font-size:23px;gap:6px}
+#view-settings label.ck{font-size:25px;gap:12px}#view-settings label.ck input{width:22px;height:22px}
+#view-settings input[type=text],#view-settings input[type=number],#view-settings input[type=password],#view-settings textarea,#view-settings select[data-k]{font-size:25px;padding:8px 12px}
+#view-settings textarea{min-height:110px}
+#view-settings .item .ih b{font-size:28px}
+#view-settings summary{font-size:24px}
+#view-settings .hint{font-size:23px}
+#view-settings .found .pill{font-size:24px}
+#view-settings .btn{font-size:24px;padding:6px 14px}
+#view-settings .savebar .msg,#view-settings .savebar .dirty,#view-settings .warnbox{font-size:26px}
+#view-settings #cfgjson{font-size:25px}
+#view-settings .rst{font-size:22px}
+#view-settings .f.g4{grid-template-columns:repeat(2,minmax(0,1fr))}#view-settings .f{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+#view-settings .mdrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#view-settings .mdrow>.acts,#view-settings .mdrow>label.ck{grid-column:auto}
+#view-settings .trow{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-settings .svrow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto}#view-settings .svrow>.mono{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-settings .setnav .sn,#view-settings .sec>h3,#view-settings label.fl>span{letter-spacing:normal}
+#view-settings .setnav .sn{white-space:normal;line-height:1.2}
+#view-settings .vars .ih b{font-size:26px!important}#view-settings .vars .ih .dim,#view-settings .sec>h3 .dim,#view-settings .item .ih .dim{font-size:21px!important}
+@media(max-width:1300px){#view-settings .setl{grid-template-columns:minmax(0,1fr)}#view-settings .setnav{position:static;flex-direction:row;flex-wrap:wrap}}
 </style>
 <style id="theme-neon">
 /* Thème « néon » (inspiré d'Arclume) : uniquement de l'habillage, aucun bouton ni comportement modifié.

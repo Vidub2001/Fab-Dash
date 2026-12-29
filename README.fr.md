@@ -28,6 +28,7 @@ Un seul fichier Python sans dépendance, une interface en français, en anglais 
 - **Vos modèles en un clic.** Charger, décharger et mesurer (bench) les modèles de [llama-swap](https://github.com/mostlygeek/llama-swap) ; le débit mesuré (tok/s) est conservé entre les redémarrages.
 - **Vos services Docker sous la main.** Démarrer, arrêter et ouvrir vos projets Docker Compose. Le **mode exclusif** libère les GPU avant qu'un modèle ou un service GPU démarre : deux gros travaux ne se disputent jamais la VRAM.
 - **Des mises à jour sans surprise.** Une fois par semaine, Fab-Dash compare vos images Docker avec leur registre (et vérifie les dépôts git et paquets npm des images construites sur place), puis affiche les commandes exactes à lancer. Il ne les lance jamais à votre place.
+- **L'espace disque à l'œil.** Une analyse chaque nuit montre l'évolution de chaque volume et quand il atteindra le seuil d'alerte, les plus gros dossiers, les fichiers de modèles cités par aucune configuration (orphelins) ou présents en double, et les images, volumes et cache Docker récupérables, avec les commandes à copier.
 - **Réglable depuis la page.** L'onglet ⚙ Paramètres modifie `config.json` par des formulaires, propose les projets Compose déjà présents sur la machine et applique les changements sans redémarrage.
 - **Léger et privé.** Pas de base de données, pas de télémétrie, aucun appel extérieur sauf la vérification hebdomadaire des registres. Vos autres applications web peuvent s'intégrer en onglets.
 

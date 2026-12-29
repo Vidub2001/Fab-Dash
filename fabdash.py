@@ -3610,7 +3610,7 @@ class H(BaseHTTPRequestHandler):
             if rc != 0:
                 REBOOT_OK = False
                 say(_("Redémarrage refusé ({0})", err[:160] or rc))
-                return self.reply(403, {"error": _("redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »")})
+                return self.reply(403, {"error": _("redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »") + (f" [{err[:160]}]" if err else "")})
             REBOOT_OK = True
             return self.reply(200, {"ok": True})
         if path == "/api/dismiss":

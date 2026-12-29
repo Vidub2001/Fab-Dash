@@ -351,9 +351,9 @@ cd ~/fab-dash
 **Controlador NVIDIA actualizado pero aún no cargado**: tras una actualización del controlador por apt, `nvidia-smi` responde «Driver/library version mismatch» hasta el próximo reinicio (el núcleo conserva el módulo antiguo). Fab-Dash lo muestra en el bloque Estado GPU con las dos versiones y propone reiniciar. Para tener el botón **Reiniciar la máquina** (propuesto solo en este caso), permita a su cuenta ejecutar `systemctl reboot` con sudo, sin contraseña y solo para este comando:
 
 ```bash
-echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/fab-dash-reboot
-sudo chmod 440 /etc/sudoers.d/fab-dash-reboot
-sudo visudo -cf /etc/sudoers.d/fab-dash-reboot
+printf '%s\n' "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" > /tmp/fab-dash-reboot
+sudo visudo -cf /tmp/fab-dash-reboot && sudo install -m 0440 -o root -g root /tmp/fab-dash-reboot /etc/sudoers.d/fab-dash-reboot
+sudo -l | grep reboot   # debe mostrar : (root) NOPASSWD: /usr/bin/systemctl reboot
 ```
 
 Sin esta regla, el botón responde que el reinicio no está permitido y Fab-Dash da el comando `sudo reboot` para copiar. Para evitar que las actualizaciones automáticas cambien el controlador: `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` en un archivo de `/etc/apt/apt.conf.d/`.

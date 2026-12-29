@@ -351,9 +351,9 @@ cd ~/fab-dash
 **Pilote NVIDIA mis à jour, pas encore chargé** : après une mise à jour du pilote par apt, `nvidia-smi` répond « Driver/library version mismatch » jusqu'au prochain redémarrage (le noyau garde l'ancien module). Fab-Dash l'affiche dans le bloc État GPU avec les deux versions et propose de redémarrer. Pour avoir le bouton **Redémarrer la machine** (proposé seulement dans ce cas), autorisez votre compte à lancer `systemctl reboot` par sudo, sans mot de passe et pour cette seule commande :
 
 ```bash
-echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/fab-dash-reboot
-sudo chmod 440 /etc/sudoers.d/fab-dash-reboot
-sudo visudo -cf /etc/sudoers.d/fab-dash-reboot
+printf '%s\n' "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" > /tmp/fab-dash-reboot
+sudo visudo -cf /tmp/fab-dash-reboot && sudo install -m 0440 -o root -g root /tmp/fab-dash-reboot /etc/sudoers.d/fab-dash-reboot
+sudo -l | grep reboot   # doit afficher : (root) NOPASSWD: /usr/bin/systemctl reboot
 ```
 
 Sans cette règle, le bouton répond que le redémarrage n'est pas autorisé et Fab-Dash donne la commande `sudo reboot` à copier. Pour éviter que les mises à jour automatiques changent le pilote : `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` dans un fichier de `/etc/apt/apt.conf.d/`.

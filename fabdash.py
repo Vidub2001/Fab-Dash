@@ -39,7 +39,7 @@ Configuration : config.json (voir config.example.json) + variables d'environneme
   DASH_SETTINGS_PASSWORD  mot de passe exigé pour enregistrer dans l'onglet Paramètres
   DASH_SETTINGS_OPEN=1    enregistrer dans l'onglet Paramètres sans mot de passe
 """
-import base64, hmac, json, os, re, shutil, signal, subprocess, sys, threading, time
+import base64, hmac, json, os, pwd, re, shutil, signal, subprocess, sys, threading, time
 import urllib.error, urllib.parse, urllib.request
 from collections import deque
 from datetime import datetime, timezone
@@ -727,9 +727,11 @@ def read_gpu_stats():
     rc, out = run(["nvidia-smi", "--query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu,"
                    "temperature.gpu,power.draw,power.limit", "--format=csv,noheader,nounits"], timeout=5)
     if rc != 0:
-        if "version mismatch" in out:  # pilote mis à jour (apt) mais module du noyau encore l'ancien
+        Metrics.driver = driver_mismatch(out)
+        if Metrics.driver:
             return [], _("Pilote NVIDIA mis à jour mais pas encore chargé (« Driver/library version mismatch ») : redémarrez la machine.")
         return [], out.strip()[:200]
+    Metrics.driver = None
     gpus = []
     for line in out.strip().splitlines():
         f = [x.strip() for x in line.split(",")]
@@ -738,6 +740,33 @@ def read_gpu_stats():
         gpus.append({"index": num(f[0], int), "uuid": f[1], "name": f[2], "used": num(f[3]), "total": num(f[4]),
                      "util": num(f[5]), "temp": num(f[6]), "power": num(f[7]), "limit": num(f[8])})
     return gpus, None
+
+
+# Pilote NVIDIA mis à jour (apt) alors que l'ancien module est encore chargé dans le noyau : nvidia-smi répond
+# « Driver/library version mismatch » jusqu'au prochain redémarrage. fab-dash l'affiche avec les deux versions et
+# propose de redémarrer : bouton si le compte du service a le droit (sudo sans mot de passe pour
+# « systemctl reboot » seulement), sinon la commande à lancer.
+REBOOT_CMD = ["sudo", "-n", "/usr/bin/systemctl", "reboot"]
+
+
+def driver_mismatch(out):
+    if "version mismatch" not in (out or ""):
+        return None
+    lib = re.search(r"NVML library version:\s*([\d.]+)", out)
+    mod = ""
+    try:
+        m = re.search(r"Kernel Module.*?\s(\d+\.\d+(?:\.\d+)?)\s", Path("/proc/driver/nvidia/version").read_text())
+        mod = m.group(1) if m else ""
+    except OSError:
+        pass
+    return {"kind": "driver_mismatch", "module": mod, "library": lib.group(1) if lib else "",
+            "can_reboot": cached("canreboot", 60, can_reboot), "user": pwd.getpwuid(os.getuid()).pw_name}
+
+
+def can_reboot():
+    """Le compte du service peut-il lancer « systemctl reboot » par sudo sans mot de passe ?"""
+    rc, _out = run(["sudo", "-n", "-l", "/usr/bin/systemctl", "reboot"], timeout=5)
+    return rc == 0
 
 
 # Processus qui utilisent chaque GPU (nvidia-smi --query-compute-apps), rattachés à leur carte par l'uuid.
@@ -771,6 +800,7 @@ class Metrics:
     prev_cpu = None
     prev_io = None  # (instant, compteurs disques, compteurs swap) pour les débits
     hist = deque(maxlen=300)  # ~5 min à 1 Hz
+    driver = None  # pilote NVIDIA mis à jour mais pas encore chargé (driver_mismatch)
 
 
 # Charge CPU depuis /proc/stat : pour chaque cœur, le noyau donne des compteurs cumulés de temps
@@ -903,7 +933,7 @@ def take_sample():
     with Metrics.lock:
         cpu, cores = read_cpu()
         io = read_io()
-        s = {"t": round(time.time(), 2), "gpus": gpus, "gpu_error": err, "cpu": cpu, "cores": cores,
+        s = {"t": round(time.time(), 2), "gpus": gpus, "gpu_error": err, "gpu_fix": Metrics.driver, "cpu": cpu, "cores": cores,
              "cpu_model": CPU_MODEL, "cpu_temp": read_cpu_temp(), "load": [round(x, 2) for x in os.getloadavg()], "mem": mem,
              "io": io}
         Metrics.latest = s
@@ -3563,6 +3593,17 @@ class H(BaseHTTPRequestHandler):
             return self.reply(200, cached("updview", 15, updates_view))
         if path == "/api/disks/scan":  # analyse lancée en fond ; la page suit « running » via /api/disks
             start_disk_scan()
+            return self.reply(200, {"ok": True})
+        if path == "/api/system/reboot":
+            # Seulement quand un pilote NVIDIA attend d'être chargé : ce n'est pas un bouton de redémarrage général.
+            if not Metrics.driver:
+                return self.reply(409, {"error": _("aucun redémarrage nécessaire")})
+            if Task.busy:
+                return self.reply(409, {"error": _("occupé : {0} ; réessayez à la fin de l'action", Task.busy)})
+            if not can_reboot():
+                return self.reply(403, {"error": _("redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »")})
+            say(_("Redémarrage de la machine demandé (pilote NVIDIA {0} à charger)", Metrics.driver.get("library") or "?"))
+            threading.Timer(2, lambda: subprocess.Popen(REBOOT_CMD, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)).start()
             return self.reply(200, {"ok": True})
         if path == "/api/dismiss":
             Task.error = None

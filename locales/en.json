@@ -1,5 +1,8 @@
 {
  "server": {
+ "aucun redémarrage nécessaire": "no restart needed",
+ "redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »": "restart not allowed for this account (sudo): run “sudo reboot”",
+ "Redémarrage de la machine demandé (pilote NVIDIA {0} à charger)": "Machine restart requested (NVIDIA driver {0} to load)",
  "Pilote NVIDIA mis à jour mais pas encore chargé (« Driver/library version mismatch ») : redémarrez la machine.": "NVIDIA driver updated but not loaded yet (“Driver/library version mismatch”): restart the machine.",
  "Disques : analyse en cours…": "Disks: scanning…",
  "Disques : analyse terminée ({0} dossiers, {1} fichiers de modèles)": "Disks: scan finished ({0} folders, {1} model files)",
@@ -222,6 +225,23 @@
   "Mises à jour : dépôt(s) revérifié(s) : ": "Updates: repositories checked again: "
  },
  "ui": {
+ "Module chargé dans le noyau → pilote installé": "Module loaded in the kernel → installed driver",
+ "Pilote NVIDIA": "NVIDIA driver",
+ "à recharger": "to reload",
+ "Pilote": "Driver",
+ "installé": "installed",
+ "chargé": "loaded",
+ "Redémarrer la machine": "Restart the machine",
+ "Confirmer : redémarrer maintenant": "Confirm: restart now",
+ "Copier : sudo reboot": "Copy: sudo reboot",
+ "Redémarre la machine pour charger le nouveau pilote NVIDIA (les services Docker repartent selon leur politique de redémarrage)": "Restarts the machine to load the new NVIDIA driver (Docker services come back according to their restart policy)",
+ "fab-dash n'a pas le droit de redémarrer la machine : lancez cette commande dans un terminal": "fab-dash is not allowed to restart the machine: run this command in a terminal",
+ "Redémarrage nécessaire pour charger le pilote NVIDIA": "Restart needed to load NVIDIA driver",
+ "bouton « Redémarrer la machine » ci-dessus.": "“Restart the machine” button above.",
+ "Redémarrage nécessaire": "Restart needed",
+ "Pour un bouton dans fab-dash, autoriser « systemctl reboot » par sudo pour": "For a button in fab-dash, allow “systemctl reboot” through sudo for",
+ "ce compte": "this account",
+ "(guide, section 14).": "(guide, section 14).",
  "Rubriques des paramètres": "Settings sections",
  "Modifier ce service": "Edit this service",
  "Aucun service : « + Service » ou un projet ci-dessus.": "No service: “+ Service” or a project above.",

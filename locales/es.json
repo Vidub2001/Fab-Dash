@@ -1,5 +1,8 @@
 {
  "server": {
+ "aucun redémarrage nécessaire": "no hace falta reiniciar",
+ "redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »": "reinicio no permitido para esta cuenta (sudo): ejecute «sudo reboot»",
+ "Redémarrage de la machine demandé (pilote NVIDIA {0} à charger)": "Reinicio de la máquina solicitado (controlador NVIDIA {0} por cargar)",
  "Pilote NVIDIA mis à jour mais pas encore chargé (« Driver/library version mismatch ») : redémarrez la machine.": "Controlador NVIDIA actualizado pero aún no cargado («Driver/library version mismatch»): reinicie la máquina.",
  "Disques : analyse en cours…": "Discos: análisis en curso…",
  "Disques : analyse terminée ({0} dossiers, {1} fichiers de modèles)": "Discos: análisis terminado ({0} carpetas, {1} archivos de modelos)",
@@ -222,6 +225,23 @@
   "Mises à jour : dépôt(s) revérifié(s) : ": "Actualizaciones: repositorios comprobados de nuevo: "
  },
  "ui": {
+ "Module chargé dans le noyau → pilote installé": "Módulo cargado en el núcleo → controlador instalado",
+ "Pilote NVIDIA": "Controlador NVIDIA",
+ "à recharger": "por recargar",
+ "Pilote": "Controlador",
+ "installé": "instalado",
+ "chargé": "cargado",
+ "Redémarrer la machine": "Reiniciar la máquina",
+ "Confirmer : redémarrer maintenant": "Confirmar: reiniciar ahora",
+ "Copier : sudo reboot": "Copiar: sudo reboot",
+ "Redémarre la machine pour charger le nouveau pilote NVIDIA (les services Docker repartent selon leur politique de redémarrage)": "Reinicia la máquina para cargar el nuevo controlador NVIDIA (los servicios Docker vuelven según su política de reinicio)",
+ "fab-dash n'a pas le droit de redémarrer la machine : lancez cette commande dans un terminal": "fab-dash no tiene permiso para reiniciar la máquina: ejecute este comando en un terminal",
+ "Redémarrage nécessaire pour charger le pilote NVIDIA": "Hace falta reiniciar para cargar el controlador NVIDIA",
+ "bouton « Redémarrer la machine » ci-dessus.": "botón «Reiniciar la máquina» de arriba.",
+ "Redémarrage nécessaire": "Hace falta reiniciar",
+ "Pour un bouton dans fab-dash, autoriser « systemctl reboot » par sudo pour": "Para tener un botón en fab-dash, permita «systemctl reboot» con sudo para",
+ "ce compte": "esta cuenta",
+ "(guide, section 14).": "(guía, sección 14).",
  "Rubriques des paramètres": "Secciones de los ajustes",
  "Modifier ce service": "Editar este servicio",
  "Aucun service : « + Service » ou un projet ci-dessus.": "Ningún servicio: «+ Servicio» o un proyecto de arriba.",

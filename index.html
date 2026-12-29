@@ -51,6 +51,7 @@ h2{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 4px}
 @media(max-width:1100px){.gpus{grid-template-columns:minmax(0,1fr)}.gpus .gpucard,.gpus .syscard{grid-column:auto;grid-row:auto}}
 .io .v{font-family:var(--mono);font-size:12.1px;color:var(--dim);white-space:nowrap}.io .v b{font-weight:500}.io .rd{color:var(--accent)}.io .wr{color:var(--warn)}
 .spark .line.wr{stroke:var(--warn)}
+.pill.warn{color:var(--warn);border-color:color-mix(in oklab,var(--warn) 60%,transparent)}#banner .warn{color:var(--warn)}
 .udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:8px;vertical-align:middle;box-shadow:0 0 8px var(--bad)}.udot[hidden]{display:none}.udot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .upd{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}@media(max-width:1100px){.upd{grid-template-columns:minmax(0,1fr)}}.upd>.note{grid-column:1/-1}.upd .ug{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px}
 .upd .ug.update{border-color:color-mix(in oklab,var(--bad) 55%,var(--line))}
@@ -748,6 +749,9 @@ function renderBanner(){
   if(netErr)parts.push('<span class="err">fab-dash injoignable</span> <span class="dim">— nouvel essai automatique…</span>');
   else if(metErr)parts.push('<span class="err">Métriques indisponibles</span> <span class="dim">— les jauges ne sont plus à jour.</span>');
   if(!netErr&&S?.busy)parts.push(`<span class="busy">${esc(S.busy)}${S.target?' · '+esc((S.services.find(x=>x.id===S.target)||{}).name||S.target):''} en cours…</span> <button class="btn ${armed==='cancel'?'arm':''}" data-act="cancel">${armed==='cancel'?'Confirmer l’annulation':'Annuler'}</button>`);
+  const fx=M?.now?.gpu_fix;
+  if(fx&&!netErr)parts.push(fx.can_reboot?`<span class="warn">Redémarrage nécessaire pour charger le pilote NVIDIA ${esc(fx.library||'')} : bouton « Redémarrer la machine » ci-dessus.</span>`
+    :`<span class="warn">Redémarrage nécessaire : <code>sudo reboot</code>. Pour un bouton dans fab-dash, autoriser « systemctl reboot » par sudo pour ${esc(fx.user||'ce compte')} (guide, section 14).</span>`);
   const msg=note||S?.error;
   if(msg)parts.push(`<span class="err">ERREUR : ${esc(msg)}</span> <button class="btn" data-dismiss title="Effacer ce message">×</button>`);
   // Messages dans le bloc « État GPU », sous le titre (place réservée, même vide) : leur apparition ne décale plus
@@ -1038,8 +1042,12 @@ function render(){
   const loaded=(S.ls.models||[]).filter(m=>m.running).map(m=>m.name);
   const svcOn=S.services.filter(s=>s.state==='running'&&s.gpu&&!s.virtual&&!s.engines).map(s=>s.name);  // CloudCLI : compté via son moteur
   const users=[...loaded,...svcOn];
-  $('#title').innerHTML=S.busy?`${esc(S.busy)} <em>en cours</em>`:users.length?`GPU occupés par <em>${esc(users.join(' + '))}</em>`:'GPU <em>libres</em>';
-  $('#lede').innerHTML=(G.length?`<span class="pill"><span class="led ${users.length?'':'idle'}"></span><span id="gpusum">${G.length} GPU · ${(G.reduce((a,g)=>a+g.used,0)/1024).toFixed(1)} / ${Math.round(G.reduce((a,g)=>a+g.total,0)/1024)} Go</span></span>`:`<span class="pill err">${esc(M?.now?.gpu_error||'nvidia-smi indisponible')}</span>`)
+  const fix=M?.now?.gpu_fix;  // pilote NVIDIA mis à jour, pas encore chargé : redémarrage proposé
+  $('#title').innerHTML=fix&&!S.busy?'Pilote NVIDIA <em>à recharger</em>':S.busy?`${esc(S.busy)} <em>en cours</em>`:users.length?`GPU occupés par <em>${esc(users.join(' + '))}</em>`:'GPU <em>libres</em>';
+  $('#lede').innerHTML=(G.length?`<span class="pill"><span class="led ${users.length?'':'idle'}"></span><span id="gpusum">${G.length} GPU · ${(G.reduce((a,g)=>a+g.used,0)/1024).toFixed(1)} / ${Math.round(G.reduce((a,g)=>a+g.total,0)/1024)} Go</span></span>`:fix?`<span class="pill warn" title="Module chargé dans le noyau → pilote installé · ${esc(M.now.gpu_error||'')}">Pilote ${esc(fix.module||'?')} → ${esc(fix.library||'?')}</span> `
+      +(fix.can_reboot?`<button class="pill act ${armed==='reboot'?'arm':''}" data-act="reboot" ${S.busy?'disabled':''} title="Redémarre la machine pour charger le nouveau pilote NVIDIA (les services Docker repartent selon leur politique de redémarrage)">${armed==='reboot'?'Confirmer : redémarrer maintenant':'Redémarrer la machine'}</button>`
+        :`<button class="pill act" data-rbcopy title="fab-dash n'a pas le droit de redémarrer la machine : lancez cette commande dans un terminal">Copier : sudo reboot</button>`)
+    :`<span class="pill err">${esc(M?.now?.gpu_error||'nvidia-smi indisponible')}</span>`)
     +` <button class="pill act ${armed==='free'?'arm':''}" data-act="free" ${S.busy?'disabled':''} title="Décharge le modèle de llama-swap et arrête tous les services GPU">${armed==='free'?'Confirmer : tout arrêter':'Libérer les GPU'}</button>`;
   $('#ls-sub').textContent=S.ls.ok?S.ls.url:'';
   // Bouton « Ouvrir » : entrée "llama-swap" de links (config.json), sinon port de l'URL llama-swap, sur l'hôte du navigateur
@@ -1167,6 +1175,7 @@ document.addEventListener('click',e=>{
   const dc=e.target.closest('[data-dcopy]');if(dc&&DSK){const c=dc.dataset.dcopy==='models'?DSK.model_cmds:(DSK.docker||{}).commands||[];copyText(c.join('\n')).then(()=>{dc.textContent='Copié ✓';setTimeout(()=>dc.textContent='Copier les commandes',1500)});return}
   const ds=e.target.closest('[data-dscan]');if(ds){ds.disabled=true;ds.innerHTML='<span class="spin"></span>Analyse en cours…';
     fetch('api/disks/scan',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:'{}'}).then(()=>load()).catch(()=>{});return}
+  const rb=e.target.closest('[data-rbcopy]');if(rb){copyText('sudo reboot').then(()=>{rb.textContent='Copié ✓';setTimeout(()=>rb.textContent='Copier : sudo reboot',1500)});return}
   const ur=e.target.closest('[data-urefresh]');if(ur){ur.disabled=true;ur.innerHTML='<span class="spin"></span>Vérification en cours…';
     fetch('api/updates/refresh',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fab-dash'},body:'{}'}).then(r=>r.json()).then(u=>{renderUpdates(u);load()}).catch(()=>{}).finally(()=>{ur.disabled=false;ur.textContent='Rafraîchir'});return}
   if(e.target.closest('[data-dismiss]')){note=null;return post('api/dismiss')}
@@ -1181,6 +1190,7 @@ document.addEventListener('click',e=>{
   if(verb==='sbench')return post('api/bench',{service:id});
   if(verb==='unload')return post('api/unload');
   if(verb==='free')return post('api/free');
+  if(verb==='reboot')return post('api/system/reboot');
   if(verb==='cancel')return post('api/cancel');
   if(verb==='svstartv'){const [sid,vid]=id.split('|');return post('api/svc/start',{service:sid,exclusive:excl(),variant:vid})}
   if(verb==='svstart'||verb==='svswitch'){const r=S.services.find(x=>x.id===id);return post('api/svc/start',{service:id,exclusive:excl(),variant:varSel[id]??r?.variant??r?.variant_last})}

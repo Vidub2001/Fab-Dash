@@ -348,4 +348,14 @@ cd ~/fab-dash
 | Ajustes: guardado desactivado | ni `DASH_SETTINGS_PASSWORD` ni `DASH_SETTINGS_OPEN` | añadir una de ellas a `.env` y luego `sudo systemctl restart fab-dash` |
 | El servicio ya no arranca | configuración no válida (id duplicado, motor o variante incorrectos) | `journalctl -u fab-dash -n 20 --no-pager` |
 
+**Controlador NVIDIA actualizado pero aún no cargado**: tras una actualización del controlador por apt, `nvidia-smi` responde «Driver/library version mismatch» hasta el próximo reinicio (el núcleo conserva el módulo antiguo). Fab-Dash lo muestra en el bloque Estado GPU con las dos versiones y propone reiniciar. Para tener el botón **Reiniciar la máquina** (propuesto solo en este caso), permita a su cuenta ejecutar `systemctl reboot` con sudo, sin contraseña y solo para este comando:
+
+```bash
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/fab-dash-reboot
+sudo chmod 440 /etc/sudoers.d/fab-dash-reboot
+sudo visudo -cf /etc/sudoers.d/fab-dash-reboot
+```
+
+Sin esta regla, Fab-Dash da el comando `sudo reboot` para copiar. Para evitar que las actualizaciones automáticas cambien el controlador: `Unattended-Upgrade::Package-Blacklist { "nvidia-"; "libnvidia-"; };` en un archivo de `/etc/apt/apt.conf.d/`.
+
 **Límites**: solo GPU NVIDIA y Linux; una acción a la vez; no está pensado para que varias personas controlen la máquina al mismo tiempo; los endpoints de la API de llama-swap usados son los de su documentación actual.

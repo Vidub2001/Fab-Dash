@@ -1142,11 +1142,13 @@ function renderDisks(d){
       <div class="bar ${cls}"><i style="width:${Math.min(100,v.pct)}%"></i></div>
       <div class="vf"><span>${fmtB(v.used)} / ${fmtB(v.total)}</span><span>${fmtB(v.free)} libres</span>${v.growth!=null?`<span class="${v.growth>0?'warn':''}">${fmtG(v.growth)} / ${Math.max(1,Math.round(v.span))} j</span>`:''}</div>
       ${v.alert?`<div class="vf warn">Au-dessus du seuil d'alerte (${d.alert_pct} %)</div>`:v.days_to_alert!=null&&v.days_to_alert<90?`<div class="vf warn">Seuil de ${d.alert_pct} % : ~${v.days_to_alert} j au rythme actuel</div>`:''}</div>`}).join('')}</div>`;
-  const PC=p=>p.model?'var(--accent)':p.docker?'#7aa2f7':p.other?'var(--line2)':'color-mix(in oklab,var(--dim) 55%,transparent)';
+  // une couleur par dossier (palette lisible sur fond sombre et clair) ; Docker en bleu, le reste du volume en gris
+  const PAL=['#f5a623','#22d3ee','#a78bfa','#34d399','#f472b6','#facc15','#fb923c'];
+  const pcols=parts=>{let k=0;return parts.map(p=>p.docker?'#5b8def':p.other?'var(--line2)':p.name===`autres dossiers`||p.name==='other folders'||p.name==='otras carpetas'?'color-mix(in oklab,var(--dim) 45%,transparent)':PAL[k++%PAL.length])};
   const parts=d.volumes.filter(v=>v.parts&&v.parts.length).map((v,n)=>{const tot=v.parts.reduce((a,p)=>a+p.size,0)||1;
-    return `<div class="card"><div class="ch"><h3>Répartition de ${esc(v.label)}</h3>${d.recoverable&&!n?`<span class="mono okc" style="margin-left:auto">Récupérable : ${fmtB(d.recoverable)}</span>`:''}</div><div class="split">${v.parts.map(p=>`<i style="flex:${p.size/tot};background:${PC(p)}" title="${esc(p.name)} · ${fmtB(p.size)}"></i>`).join('')}</div>
-      <div class="leg">${v.parts.map(p=>`<span><i style="background:${PC(p)}"></i>${esc(p.name)} ${fmtB(p.size)}</span>`).join('')}</div>
-      <div class="un">En couleur : dossiers de modèles et Docker.</div></div>`}).join('');
+    const C=pcols(v.parts);
+    return `<div class="card"><div class="ch"><h3>Répartition de ${esc(v.label)}</h3>${d.recoverable&&!n?`<span class="mono okc" style="margin-left:auto">Récupérable : ${fmtB(d.recoverable)}</span>`:''}</div><div class="split">${v.parts.map((p,j)=>`<i style="flex:${p.size/tot};background:${C[j]}" title="${esc(p.name)} · ${fmtB(p.size)}"></i>`).join('')}</div>
+      <div class="leg">${v.parts.map((p,j)=>`<span><i style="background:${C[j]}"></i>${esc(p.name)}${p.model?' <span class="dim">(modèles)</span>':''} ${fmtB(p.size)}</span>`).join('')}</div></div>`}).join('');
   const ms=d.models||[],no=ms.filter(m=>m.state==='orphan').length,nd=ms.filter(m=>m.state==='dup').length;
   const shown=dskFlt==='orphan'?ms.filter(m=>m.state==='orphan'):dskFlt==='dup'?ms.filter(m=>m.state==='dup'||m.state==='hardlink'):ms;
   const models=!d.model_dirs?`<div class="card"><h3>Fichiers de modèles</h3><p class="un">Aucun dossier de modèles déclaré : Paramètres, section Onglet Disques, « + Dossier ».</p></div>`

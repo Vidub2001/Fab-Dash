@@ -228,6 +228,7 @@
   "Mises à jour : dépôt(s) revérifié(s) : ": "Updates: repositories checked again: "
  },
  "ui": {
+ "(modèles)": "(models)",
  "volume(s) anonyme(s)": "anonymous volume(s)",
  "Module chargé dans le noyau → pilote installé": "Module loaded in the kernel → installed driver",
  "Pilote NVIDIA": "NVIDIA driver",

@@ -29,7 +29,7 @@ Un seul fichier Python sans dépendance, une interface en français, en anglais 
 - **Vos services Docker sous la main.** Démarrer, arrêter et ouvrir vos projets Docker Compose. Le **mode exclusif** libère les GPU avant qu'un modèle ou un service GPU démarre : deux gros travaux ne se disputent jamais la VRAM.
 - **Des mises à jour sans surprise.** Une fois par semaine, Fab-Dash compare vos images Docker avec leur registre (et vérifie les dépôts git et paquets npm des images construites sur place), puis affiche les commandes exactes à lancer. Il ne les lance jamais à votre place.
 - **L'espace disque à l'œil.** Une analyse chaque nuit montre l'évolution de chaque volume et quand il atteindra le seuil d'alerte, les plus gros dossiers, les fichiers de modèles cités par aucune configuration (orphelins) ou présents en double, et les images, volumes et cache Docker récupérables, avec les commandes à copier.
-- **Réglable depuis la page.** L'onglet ⚙ Paramètres modifie `config.json` par des formulaires, propose les projets Compose déjà présents sur la machine et applique les changements sans redémarrage.
+- **Réglable depuis la page.** L'onglet Paramètres modifie `config.json` par des formulaires, propose les projets Compose déjà présents sur la machine et applique les changements sans redémarrage.
 - **Léger et privé.** Pas de base de données, pas de télémétrie, aucun appel extérieur sauf la vérification hebdomadaire des registres. Vos autres applications web peuvent s'intégrer en onglets.
 
 ## Quatre présentations
@@ -121,7 +121,7 @@ Pour mettre Fab-Dash à jour : `git pull`, puis `sudo systemctl restart fab-dash
 
 Le [guide complet](docs/GUIDE.fr.md) détaille chaque fonction, chaque clé et l'API.
 
-Tout se règle dans l'onglet ⚙ **Paramètres** : il écrit `config.json`, garde la version précédente dans `config.json.bak-ui` et applique les changements aussitôt (sauf `bind`, `port` et `data_dir`, lus au démarrage).
+Tout se règle dans l'onglet **Paramètres** : il écrit `config.json`, garde la version précédente dans `config.json.bak-ui` et applique les changements aussitôt (sauf `bind`, `port` et `data_dir`, lus au démarrage).
 
 | Clé | Défaut | Rôle |
 |---|---|---|

@@ -36,18 +36,19 @@ Fab-Dash est une page web unique pour une machine d'IA locale. Elle montre en te
 
 ![Tableau de bord](img/guide/fr-overview.webp)
 
-La page comporte quatre onglets fixes, puis un onglet par application intégrée, puis le bouton ⚙ (Paramètres) :
+La page comporte cinq onglets fixes, puis un onglet par application intégrée, puis le bouton Paramètres :
 
 | Onglet | Contenu |
 |---|---|
 | **Tableau de bord** | état des GPU, services, cartes GPU et machine, modèles llama-swap, blocs des services à variantes |
 | **Journaux** | journal des actions de Fab-Dash, journal de llama-swap, journaux de chaque service |
 | **Updates** | mises à jour des images Docker et des sources, commandes à copier |
+| **Disques** | espace disque : volumes, plus gros dossiers, fichiers de modèles (orphelins, doublons), Docker |
 | **Aide** | votre propre aide (Markdown), ou l'aide livrée avec Fab-Dash |
 | **Applications intégrées** | interface web d'une autre application, en pleine hauteur |
-| **⚙ Paramètres** | toute la configuration, en formulaires ou en JSON |
+| **Paramètres** | toute la configuration, en formulaires ou en JSON |
 
-L'en-tête affiche le logo, le nom (`title`, nom de la machine par défaut) et le sous-titre (`subtitle`), les onglets, le bouton ⚙, la liste des présentations et la date. L'onglet ouvert est mémorisé par le navigateur. La page tient sur un écran de 1920 × 1000 sans défilement.
+L'en-tête affiche le logo, le nom (`title`, nom de la machine par défaut) et le sous-titre (`subtitle`), les onglets, le bouton Paramètres, la liste des présentations et la date. L'onglet ouvert est mémorisé par le navigateur. La page tient sur un écran de 1920 × 1000 sans défilement.
 
 ## 2. Tableau de bord
 
@@ -159,7 +160,7 @@ Une analyse par nuit (heure réglable), ou à la demande avec **Analyser mainten
 - **Plus gros dossiers**, avec leur évolution sur 7 jours. Les dossiers illisibles (droits) sont signalés et non comptés.
 - **Docker** (`docker system df -v`) : images sans conteneur, images pendantes, volumes, cache de build. Une image citée dans un fichier de configuration (tag figé d'un service arrêté) est gardée, ainsi que la plus récente des autres images d'un dépôt encore utilisé (retour arrière). Les volumes sans conteneur sont signalés mais jamais inclus dans les commandes.
 - **Commandes à copier** : `rm -i` pour les orphelins, `ln -f` pour les doublons d'un même disque, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash ne supprime rien lui-même.
-- Tout se règle dans **⚙ Paramètres**, section **Onglet Disques** (clés `disk_scan.*`).
+- Tout se règle dans **Paramètres**, section **Onglet Disques** (clés `disk_scan.*`).
 
 ## 7. Aide
 
@@ -195,11 +196,11 @@ Quatre présentations, choisies dans la liste en haut à droite. Elles ne change
 
 ## 9. Langues
 
-Interface en **français** (par défaut), **anglais** ou **espagnol** : textes de la page, messages du serveur, onglets Updates et Aide, dates. La langue se choisit dans ⚙ Paramètres → Général → Langue (clé `lang`) et vaut pour tous les navigateurs. Le français est la langue source ; les traductions sont dans `locales/en.json` et `locales/es.json`.
+Interface en **français** (par défaut), **anglais** ou **espagnol** : textes de la page, messages du serveur, onglets Updates et Aide, dates. La langue se choisit dans Paramètres → Général → Langue (clé `lang`) et vaut pour tous les navigateurs. Le français est la langue source ; les traductions sont dans `locales/en.json` et `locales/es.json`.
 
 ## 10. Paramètres
 
-Le bouton ⚙ ouvre la configuration complète en formulaires. La colonne de gauche liste les rubriques (et chaque service, qui s'édite sur sa propre page) ; la rubrique choisie occupe le reste de l'écran :
+Le bouton **Paramètres** (en haut à droite) ouvre la configuration complète en formulaires. La colonne de gauche liste les rubriques (et chaque service, qui s'édite sur sa propre page) ; la rubrique choisie occupe le reste de l'écran :
 
 - **Général** : langue, nom affiché, sous-titre, adresse d'écoute, port, dossier des données (les trois derniers, marqués ↻, ne sont lus qu'au démarrage).
 - **Disques affichés** : points de montage, dans l'ordre voulu.
@@ -332,7 +333,7 @@ cd ~/fab-dash
 ./install.sh
 ```
 
-`install.sh` crée `config.json` (à partir de `config.example.json`), un `.env` avec un mot de passe aléatoire pour les Paramètres (affiché une seule fois) et le service systemd `fab-dash` sous votre compte. Ouvrez ensuite <http://127.0.0.1:8095>, puis ⚙ Paramètres pour déclarer vos services, disques et onglets. Pour ouvrir la page au réseau local : `"bind": "0.0.0.0"`, `DASH_PASSWORD` (ou `DASH_ALLOW_OPEN=1`) et, si le pare-feu est actif, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
+`install.sh` crée `config.json` (à partir de `config.example.json`), un `.env` avec un mot de passe aléatoire pour les Paramètres (affiché une seule fois) et le service systemd `fab-dash` sous votre compte. Ouvrez ensuite <http://127.0.0.1:8095>, puis Paramètres pour déclarer vos services, disques et onglets. Pour ouvrir la page au réseau local : `"bind": "0.0.0.0"`, `DASH_PASSWORD` (ou `DASH_ALLOW_OPEN=1`) et, si le pare-feu est actif, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
 
 **Mise à jour** : `git pull`, puis `sudo systemctl restart fab-dash`. Une modification d'`index.html` ou d'`aide.md` seule demande juste de recharger la page.
 

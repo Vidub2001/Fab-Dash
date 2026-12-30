@@ -29,7 +29,7 @@ A single Python file with no dependencies, an interface in English, French and S
 - **Your Docker services under control.** Start, stop and open your Docker Compose projects. The **exclusive mode** frees the GPUs before a model or a GPU service starts, so two heavy jobs never fight for VRAM.
 - **Updates without surprises.** Once a week, Fab-Dash compares your Docker images with their registry (and checks git repositories and npm packages of locally built images), then shows the exact commands to run. It never runs them for you.
 - **Disk space under watch.** A nightly scan shows each volume's growth and when it will hit the alert threshold, the largest folders, model files no configuration mentions (orphans) or stored twice (duplicates), and the Docker images, volumes and build cache you can reclaim, with the commands to copy.
-- **Configured from the page.** The ⚙ Settings tab edits `config.json` with forms, suggests the Compose projects already on the machine and applies changes without a restart.
+- **Configured from the page.** The Settings tab edits `config.json` with forms, suggests the Compose projects already on the machine and applies changes without a restart.
 - **Light and private.** No database, no telemetry, no external call except the weekly registry check. Your other web apps can be embedded as tabs.
 
 ## Four looks
@@ -121,7 +121,7 @@ To update Fab-Dash: `git pull`, then `sudo systemctl restart fab-dash` (a change
 
 The [complete guide](docs/GUIDE.md) describes every feature, every key and the API in detail.
 
-Everything can be set from the ⚙ **Settings** tab; it writes `config.json`, keeps the previous version in `config.json.bak-ui` and applies the changes at once (except `bind`, `port` and `data_dir`, read at start-up).
+Everything can be set from the **Settings** tab; it writes `config.json`, keeps the previous version in `config.json.bak-ui` and applies the changes at once (except `bind`, `port` and `data_dir`, read at start-up).
 
 | Key | Default | Description |
 |---|---|---|

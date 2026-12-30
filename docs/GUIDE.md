@@ -36,18 +36,19 @@ Fab-Dash is a single web page for a local AI machine. It shows NVIDIA GPUs, CPU,
 
 ![Dashboard](img/guide/en-overview.webp)
 
-The page has four fixed tabs, then one tab per embedded app, then the ⚙ button (Settings):
+The page has five fixed tabs, then one tab per embedded app, then the Settings button:
 
 | Tab | Content |
 |---|---|
 | **Dashboard** | GPU status, services, GPU and machine cards, llama-swap models, blocks of services with variants |
 | **Logs** | Fab-Dash action log, llama-swap log, logs of each service |
 | **Updates** | Docker image and source updates, commands to copy |
+| **Disks** | disk space: volumes, largest folders, model files (orphans, duplicates), Docker |
 | **Help** | your own help (Markdown), or the help shipped with Fab-Dash |
 | **Embedded apps** | another app's web interface, full height |
-| **⚙ Settings** | the whole configuration, as forms or as JSON |
+| **Settings** | the whole configuration, as forms or as JSON |
 
-The header shows the logo, the name (`title`, the machine name by default) and the subtitle (`subtitle`), the tabs, the ⚙ button, the list of looks and the date. The open tab is remembered by the browser. The page fits a 1920 × 1000 screen without scrolling.
+The header shows the logo, the name (`title`, the machine name by default) and the subtitle (`subtitle`), the tabs, the Settings button, the list of looks and the date. The open tab is remembered by the browser. The page fits a 1920 × 1000 screen without scrolling.
 
 ## 2. Dashboard
 
@@ -159,7 +160,7 @@ One scan per night (the hour is a setting), or on demand with **Scan now**. A re
 - **Largest folders**, with their change over 7 days. Unreadable folders (permissions) are reported and not counted.
 - **Docker** (`docker system df -v`): images without a container, dangling images, volumes, build cache. An image named in a configuration file (pinned tag of a stopped service) is kept, as is the most recent of the other images of a repository still in use (rollback). Volumes without a container are reported but never included in the commands.
 - **Commands to copy**: `rm -i` for orphans, `ln -f` for duplicates on the same disk, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash deletes nothing itself.
-- Everything is set in **⚙ Settings**, **Disks tab** section (`disk_scan.*` keys).
+- Everything is set in **Settings**, **Disks tab** section (`disk_scan.*` keys).
 
 ## 7. Help
 
@@ -195,11 +196,11 @@ Four looks, picked from the list at the top right. They only change the appearan
 
 ## 9. Languages
 
-Interface in **French** (default), **English** or **Spanish**: page text, server messages, Updates and Help tabs, dates. Pick the language in ⚙ Settings → General → Language (`lang` key); it applies to every browser. French is the source language; translations live in `locales/en.json` and `locales/es.json`.
+Interface in **French** (default), **English** or **Spanish**: page text, server messages, Updates and Help tabs, dates. Pick the language in Settings → General → Language (`lang` key); it applies to every browser. French is the source language; translations live in `locales/en.json` and `locales/es.json`.
 
 ## 10. Settings
 
-The ⚙ button opens the whole configuration as forms. The left column lists the sections (and each service, edited on its own page); the chosen section fills the rest of the screen:
+The **Settings** button (top right) opens the whole configuration as forms. The left column lists the sections (and each service, edited on its own page); the chosen section fills the rest of the screen:
 
 - **General**: language, display name, subtitle, listen address, port, data folder (the last three, marked ↻, are only read at startup).
 - **Displayed disks**: mount points, in the order you want.
@@ -332,7 +333,7 @@ cd ~/fab-dash
 ./install.sh
 ```
 
-`install.sh` creates `config.json` (from `config.example.json`), a `.env` with a random Settings password (shown once) and the `fab-dash` systemd service under your account. Then open <http://127.0.0.1:8095> and ⚙ Settings to declare your services, disks and tabs. To open the page to your local network: `"bind": "0.0.0.0"`, `DASH_PASSWORD` (or `DASH_ALLOW_OPEN=1`) and, if the firewall is on, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
+`install.sh` creates `config.json` (from `config.example.json`), a `.env` with a random Settings password (shown once) and the `fab-dash` systemd service under your account. Then open <http://127.0.0.1:8095> and Settings to declare your services, disks and tabs. To open the page to your local network: `"bind": "0.0.0.0"`, `DASH_PASSWORD` (or `DASH_ALLOW_OPEN=1`) and, if the firewall is on, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
 
 **Update**: `git pull`, then `sudo systemctl restart fab-dash`. A change to `index.html` or `aide.md` alone only needs a page reload.
 

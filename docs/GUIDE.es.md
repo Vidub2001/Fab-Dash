@@ -36,18 +36,19 @@ Fab-Dash es una única página web para una máquina de IA local. Muestra en tie
 
 ![Panel](img/guide/es-overview.webp)
 
-La página tiene cuatro pestañas fijas, luego una pestaña por aplicación integrada y después el botón ⚙ (Ajustes):
+La página tiene cinco pestañas fijas, luego una pestaña por aplicación integrada y después el botón Ajustes:
 
 | Pestaña | Contenido |
 |---|---|
 | **Panel** | estado de las GPU, servicios, tarjetas GPU y máquina, modelos de llama-swap, bloques de servicios con variantes |
 | **Registros** | registro de acciones de Fab-Dash, registro de llama-swap, registros de cada servicio |
 | **Updates** | actualizaciones de imágenes Docker y de fuentes, comandos para copiar |
+| **Discos** | espacio en disco: volúmenes, carpetas más grandes, archivos de modelos (huérfanos, duplicados), Docker |
 | **Ayuda** | tu propia ayuda (Markdown) o la ayuda incluida con Fab-Dash |
 | **Aplicaciones integradas** | la interfaz web de otra aplicación, a toda altura |
-| **⚙ Ajustes** | toda la configuración, en formularios o en JSON |
+| **Ajustes** | toda la configuración, en formularios o en JSON |
 
-La cabecera muestra el logotipo, el nombre (`title`, por defecto el nombre de la máquina) y el subtítulo (`subtitle`), las pestañas, el botón ⚙, la lista de apariencias y la fecha. El navegador recuerda la pestaña abierta. La página cabe en una pantalla de 1920 × 1000 sin desplazamiento.
+La cabecera muestra el logotipo, el nombre (`title`, por defecto el nombre de la máquina) y el subtítulo (`subtitle`), las pestañas, el botón Ajustes, la lista de apariencias y la fecha. El navegador recuerda la pestaña abierta. La página cabe en una pantalla de 1920 × 1000 sin desplazamiento.
 
 ## 2. Panel
 
@@ -159,7 +160,7 @@ Un análisis por noche (hora ajustable), o a petición con **Analizar ahora**. U
 - **Carpetas más grandes**, con su evolución en 7 días. Las carpetas ilegibles (permisos) se señalan y no se cuentan.
 - **Docker** (`docker system df -v`): imágenes sin contenedor, imágenes colgantes, volúmenes, caché de build. Se conserva una imagen citada en un archivo de configuración (tag fijado de un servicio parado), así como la más reciente de las demás imágenes de un repositorio aún en uso (vuelta atrás). Los volúmenes sin contenedor se señalan pero nunca se incluyen en los comandos.
 - **Comandos para copiar**: `rm -i` para los huérfanos, `ln -f` para los duplicados del mismo disco, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash no borra nada por sí mismo.
-- Todo se ajusta en **⚙ Ajustes**, sección **Pestaña Discos** (claves `disk_scan.*`).
+- Todo se ajusta en **Ajustes**, sección **Pestaña Discos** (claves `disk_scan.*`).
 
 ## 7. Ayuda
 
@@ -195,11 +196,11 @@ Cuatro apariencias, a elegir en la lista de arriba a la derecha. Solo cambian el
 
 ## 9. Idiomas
 
-Interfaz en **francés** (por defecto), **inglés** o **español**: textos de la página, mensajes del servidor, pestañas Updates y Ayuda, fechas. El idioma se elige en ⚙ Ajustes → General → Idioma (clave `lang`) y se aplica a todos los navegadores. El francés es el idioma de origen; las traducciones están en `locales/en.json` y `locales/es.json`.
+Interfaz en **francés** (por defecto), **inglés** o **español**: textos de la página, mensajes del servidor, pestañas Updates y Ayuda, fechas. El idioma se elige en Ajustes → General → Idioma (clave `lang`) y se aplica a todos los navegadores. El francés es el idioma de origen; las traducciones están en `locales/en.json` y `locales/es.json`.
 
 ## 10. Ajustes
 
-El botón ⚙ abre toda la configuración en formularios. La columna de la izquierda lista las secciones (y cada servicio, que se edita en su propia página); la sección elegida ocupa el resto de la pantalla:
+El botón **Ajustes** (arriba a la derecha) abre toda la configuración en formularios. La columna de la izquierda lista las secciones (y cada servicio, que se edita en su propia página); la sección elegida ocupa el resto de la pantalla:
 
 - **General**: idioma, nombre mostrado, subtítulo, dirección de escucha, puerto, carpeta de datos (las tres últimas, marcadas ↻, solo se leen al arrancar).
 - **Discos mostrados**: puntos de montaje, en el orden que quieras.
@@ -332,7 +333,7 @@ cd ~/fab-dash
 ./install.sh
 ```
 
-`install.sh` crea `config.json` (a partir de `config.example.json`), un `.env` con una contraseña aleatoria para los Ajustes (mostrada una sola vez) y el servicio systemd `fab-dash` con tu cuenta. Después abre <http://127.0.0.1:8095> y ⚙ Ajustes para declarar tus servicios, discos y pestañas. Para abrir la página a tu red local: `"bind": "0.0.0.0"`, `DASH_PASSWORD` (o `DASH_ALLOW_OPEN=1`) y, si el cortafuegos está activo, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
+`install.sh` crea `config.json` (a partir de `config.example.json`), un `.env` con una contraseña aleatoria para los Ajustes (mostrada una sola vez) y el servicio systemd `fab-dash` con tu cuenta. Después abre <http://127.0.0.1:8095> y Ajustes para declarar tus servicios, discos y pestañas. Para abrir la página a tu red local: `"bind": "0.0.0.0"`, `DASH_PASSWORD` (o `DASH_ALLOW_OPEN=1`) y, si el cortafuegos está activo, `sudo ufw allow from 192.168.1.0/24 to any port 8095 proto tcp`.
 
 **Actualización**: `git pull` y luego `sudo systemctl restart fab-dash`. Un cambio solo en `index.html` o `aide.md` basta con recargar la página.
 

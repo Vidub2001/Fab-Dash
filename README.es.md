@@ -29,7 +29,7 @@ Un único archivo Python sin dependencias, una interfaz en español, francés e 
 - **Tus servicios Docker a mano.** Inicia, detén y abre tus proyectos Docker Compose. El **modo exclusivo** libera las GPU antes de que arranque un modelo o un servicio GPU: dos trabajos pesados nunca se disputan la VRAM.
 - **Actualizaciones sin sorpresas.** Una vez por semana, Fab-Dash compara tus imágenes Docker con su registro (y comprueba los repositorios git y paquetes npm de las imágenes construidas localmente), y luego muestra los comandos exactos que hay que lanzar. Nunca los ejecuta por ti.
 - **El espacio en disco vigilado.** Un análisis cada noche muestra la evolución de cada volumen y cuándo alcanzará el umbral de alerta, las carpetas más grandes, los archivos de modelos que ninguna configuración cita (huérfanos) o duplicados, y las imágenes, volúmenes y caché Docker recuperables, con los comandos para copiar.
-- **Se configura desde la página.** La pestaña ⚙ Ajustes modifica `config.json` con formularios, propone los proyectos Compose que ya están en la máquina y aplica los cambios sin reiniciar.
+- **Se configura desde la página.** La pestaña Ajustes modifica `config.json` con formularios, propone los proyectos Compose que ya están en la máquina y aplica los cambios sin reiniciar.
 - **Ligero y privado.** Sin base de datos, sin telemetría, ninguna llamada externa salvo la comprobación semanal de los registros. Tus otras aplicaciones web pueden integrarse como pestañas.
 
 ## Cuatro apariencias
@@ -121,7 +121,7 @@ Para actualizar Fab-Dash: `git pull` y luego `sudo systemctl restart fab-dash` (
 
 La [guía completa](docs/GUIDE.es.md) detalla cada función, cada clave y la API.
 
-Todo se ajusta en la pestaña ⚙ **Ajustes**: escribe `config.json`, guarda la versión anterior en `config.json.bak-ui` y aplica los cambios al momento (salvo `bind`, `port` y `data_dir`, que se leen al arrancar).
+Todo se ajusta en la pestaña **Ajustes**: escribe `config.json`, guarda la versión anterior en `config.json.bak-ui` y aplica los cambios al momento (salvo `bind`, `port` y `data_dir`, que se leen al arrancar).
 
 | Clave | Por defecto | Función |
 |---|---|---|

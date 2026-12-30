@@ -205,7 +205,7 @@ The **Settings** button (top right) opens the whole configuration as forms. The 
 - **General**: language, display name, subtitle, listen address, port, data folder (the last three, marked ↻, are only read at startup).
 - **Displayed disks**: mount points, in the order you want.
 - **llama-swap and bench**: URL (empty = disabled), container, compose folder, `config.yaml` file, side model patterns, bench prompt, length and number of runs.
-- **Services**: one form per service (id, name, compose folder, port, health URL, note, start timeout, GPU). **+ Service** suggests the **Docker Compose projects found on the machine** and not declared yet. Under each service: **+ Variant** or **+ Engine** (section 3) and **Advanced options** (start and stop commands, update procedure…).
+- **Services**: the tiles laid out like the Services block of the dashboard (rows and columns); drag a tile with the mouse (or ← →) to change its place, llama-swap included (`llama_swap.order`). **Edit** opens the service's form (id, name, compose folder, port, health URL, note, start timeout, GPU). **+ Service** suggests the **Docker Compose projects found on the machine** and not declared yet. Under each service: **+ Variant** or **+ Engine** (section 3) and **Advanced options** (start and stop commands, update procedure…).
 - **Embedded tabs**: name, port and path or URL, New tab box.
 - **Disks tab**: nightly scan, hour, alert threshold, detailed folders, model folders, files where models are named, Docker ([6b](#6b-disk-space-disks-tab)).
 - **Edit the JSON** switches to the raw file; **Check** validates without saving; **Save** writes `config.json`, keeps the previous version in `config.json.bak-ui` and applies the changes at once, without a restart.
@@ -233,6 +233,7 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `llama_swap.url` | `http://127.0.0.1:8080` | llama-swap address; empty = disabled |
 | `llama_swap.config` | `~/docker/llama-swap-config/config.yaml` | `config.yaml` read for model details |
 | `llama_swap.container` | `llama-swap` | container whose logs are read as a fallback |
+| `llama_swap.order` | `0` | position of the llama-swap tile in the Services block (0 = first) |
 | `llama_swap.dir` | `~/docker/llama-swap` | compose folder, to restart llama-swap |
 | `services` | `[]` | Docker Compose services (below) |
 | `disks` | `["/"]` | paths, or `{"path", "label"}` |

@@ -243,7 +243,16 @@ pre{margin:12px 0 0;font-family:var(--mono);font-size:13.2px;line-height:1.6;col
 #view-settings .setnav .sn:hover{color:var(--ink);background:var(--hi)}#view-settings .setnav .sn:focus-visible{outline:1px solid var(--accent)}
 #view-settings .setnav .sn.sel{color:var(--accent);border-color:color-mix(in oklab,var(--accent) 45%,transparent);background:color-mix(in oklab,var(--accent) 7%,transparent)}
 #view-settings .setmain{min-width:0;display:grid;gap:12px}
-#view-settings .svrow{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center}#view-settings .svrow>.btn{justify-self:start}
+#view-settings .svrow{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center}
+#view-settings .svgrid{display:grid;grid-template-columns:repeat(var(--sc,3),minmax(0,1fr));gap:8px;margin-top:10px}
+#view-settings .svt{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);background:var(--bg);padding:8px 10px;cursor:grab;min-width:0;border-radius:8px}
+#view-settings .svt.fixed{cursor:default;opacity:.65}#view-settings .svt.dragging{opacity:.35}
+#view-settings .svt.over-l{box-shadow:inset 3px 0 0 var(--accent)}#view-settings .svt.over-r{box-shadow:inset -3px 0 0 var(--accent)}
+#view-settings .svt .grip{color:var(--mute);font-size:18px;line-height:1}#view-settings .svt b{white-space:nowrap}
+#view-settings .svt .mono{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-settings .svt .acts{display:flex;gap:4px;margin-left:auto;flex:none}#view-settings .svt .acts .btn{padding:3px 8px}
+#view-settings .svt b{font-size:17px}#view-settings .svt .mono{font-size:14px!important}#view-settings .svt .acts .btn{font-size:14.5px!important}
+@media(max-width:1600px){#view-settings .svgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1100px){#view-settings .svgrid{grid-template-columns:minmax(0,1fr)}}#view-settings .svrow>.btn{justify-self:start}
 @media(max-width:900px){#view-settings .setl{grid-template-columns:minmax(0,1fr)}#view-settings .setnav{position:static;flex-direction:row;flex-wrap:wrap}#view-settings .setnav .sn.sub{padding:5px 10px}}
 #view-settings .sec{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px;min-width:0}
 #view-settings .sec>h3{font-size:14px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -664,6 +673,13 @@ const svcFields=(i,s)=>`<div class="f">${fld(`services.${i}.id`,'Identifiant','t
   ${fld(`services.${i}.build_env`,'Updates : variables du build (JSON)','json',{w:'w2',ph:'{"NOM": "valeur"}'})}
   </div></details>`;
 const mv=(k,i)=>`<span class="acts"><button class="btn" data-cmv="${k}:${i}:-1" title="Monter">↑</button><button class="btn" data-cmv="${k}:${i}:1" title="Descendre">↓</button><button class="btn" data-cdel="${k}:${i}" title="Supprimer">Supprimer</button></span>`;
+// colonnes du bloc Services du tableau de bord (deux lignes, trois au-delà de 8 cases ; llama-swap compris)
+// cases du bloc Services dans l'ordre affiché : les services de config.json, llama-swap inséré à llama_swap.order
+function svTiles(){const L=(cfgGet('services')||[]).map((_,i)=>({i}));if(cfgGet('llama_swap.url'))L.splice(Math.min(+(cfgGet('llama_swap.order')??0)||0,L.length),0,{ls:true});return L}
+// nouvel ordre des cases → services[] réordonné et llama_swap.order
+function svApply(T){const old=clone(cfgList('services')),L=cfgList('services');L.length=0;T.forEach((t,k)=>{if(t.ls)cfgSet('llama_swap.order',k);else L.push(old[t.i])});cfgDirty=true;renderSettings()}
+function svMove(from,to){const T=svTiles();if(to<0||to>=T.length||to===from)return renderSettings();const [it]=T.splice(from,1);T.splice(to,0,it);svApply(T)}
+const svcCols=n=>{const t=n+(cfgGet('llama_swap.url')?1:0);return Math.max(1,Math.ceil(t/(t>8?3:2)))};
 function renderSettings(){
   if(!CF)return;const b=$('#setbody');
   $('#setmeta').textContent=cfgInfo.file||'';
@@ -690,7 +706,9 @@ function renderSettings(){
     <p class="hint">Les fichiers d'au moins la taille minimale y sont listés, signalés « orphelin » si aucun fichier de configuration ne les cite et « doublon » si le même contenu existe ailleurs.</p></section>`,
   services:`<section class="sec full"><h3>Services <span class="dim" style="font-weight:400">· ordre d'affichage dans le bloc Services</span><span class="acts"><button class="btn" data-cadd="services">+ Service</button></span></h3>
     ${freeProj.length?`<div class="hint">Projets Docker Compose présents sur la machine et pas encore déclarés :</div><div class="found">${freeProj.map((p,k)=>`<button class="pill act" data-cfound="${k}" title="${esc(p.dir)} · ${esc(p.containers.join(', '))}">+ ${esc(p.project)}${p.ports.length?' <span class="dim">:'+p.ports.join(', :')+'</span>':''}${p.gpu?' <span class="badge">gpu</span>':''}</button>`).join('')}</div>`:cfgFoundErr?`<p class="hint">Projets Docker non lus : ${esc(cfgFoundErr)}</p>`:''}
-    ${svcs.map((s,i)=>`<div class="lrow svrow"><button class="btn" data-csec="svc:${i}" title="Modifier ce service"><b>${esc(s.name||s.id||'Nouveau service')}</b></button><span class="dim mono">${esc(s.dir||'')}</span>${mv('services',i)}</div>`).join('')||'<p class="hint">Aucun service : « + Service » ou un projet ci-dessus.</p>'}</section>`,
+    ${svTiles().length?`<div class="svgrid" style="--sc:${svcCols(svcs.length)}">${svTiles().map((t,k)=>t.ls?`<div class="svt" draggable="true" data-sdrag="${k}" title="Glisser pour déplacer"><span class="grip" aria-hidden="true">⠿</span><b data-noi18n>llama-swap</b><span class="dim mono">${esc(cfgGet('llama_swap.dir')||'')}</span><span class="acts"><button class="btn" data-smv="${k}:-1" title="Avant" aria-label="Déplacer avant">←</button><button class="btn" data-smv="${k}:1" title="Après" aria-label="Déplacer après">→</button><button class="btn" data-csec="llama" title="Réglages de llama-swap">Modifier</button></span></div>`
+      :`<div class="svt" draggable="true" data-sdrag="${k}" title="Glisser pour déplacer"><span class="grip" aria-hidden="true">⠿</span><b data-noi18n>${esc(svcs[t.i].name||svcs[t.i].id||'Nouveau service')}</b><span class="dim mono">${esc(svcs[t.i].dir||'')}</span><span class="acts"><button class="btn" data-smv="${k}:-1" title="Avant" aria-label="Déplacer avant">←</button><button class="btn" data-smv="${k}:1" title="Après" aria-label="Déplacer après">→</button><button class="btn" data-csec="svc:${t.i}" title="Modifier ce service">Modifier</button><button class="btn" data-cdel="services:${t.i}" title="Supprimer ce service" aria-label="Supprimer">×</button></span></div>`).join('')}</div>
+    <p class="hint">Même disposition que le bloc Services du tableau de bord (écran de 1600 px et plus) : glissez une case à la souris pour la placer où vous voulez, puis Enregistrer.</p>`:'<p class="hint">Aucun service : « + Service » ou un projet ci-dessus.</p>'}</section>`,
   tabs:`<section class="sec full"><h3>Onglets intégrés <span class="acts"><button class="btn" data-cadd="tabs">+ Onglet</button></span></h3>
     ${tabs.map((t,i)=>`<div class="lrow trow">${fld(`tabs.${i}.id`,'Identifiant')}${fld(`tabs.${i}.name`,'Nom de l\'onglet')}${fld(`tabs.${i}.port`,'Port','num',{title:'Port sur l\'hôte utilisé par le navigateur'})}${fld(`tabs.${i}.path`,'Chemin','text',{ph:'/'})}${fld(`tabs.${i}.url`,'ou URL complète','text',{ph:'http://192.168.1.10:8080/'})}${fld(`tabs.${i}.external`,'Nouvel onglet','bool',{title:'Ouvre l\'application dans un nouvel onglet du navigateur (application qui refuse d\'être intégrée)'})}${mv('tabs',i)}</div>`).join('')}
     <p class="hint">Une application qui refuse l'intégration (onglet vide) : cocher « nouvel onglet », ou la servir par un proxy qui retire X-Frame-Options.</p></section>`};
@@ -726,6 +744,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cfgjson'){cfgDirty=true;
 document.addEventListener('click',e=>{
   if(!e.target.closest('#view-settings'))return;
   const g=(a)=>e.target.closest('['+a+']')?.getAttribute(a);let v;
+  if((v=g('data-smv'))!=null){const [k,d]=v.split(':').map(Number);return svMove(k,k+d)}
   if((v=g('data-csec'))!=null){setSec=v;renderSettings();document.querySelector('#view-settings .setmain')?.scrollIntoView({block:'nearest'});return}
   if((v=g('data-cadd'))!=null){const L=cfgList(v);
     L.push(v.endsWith('model_dirs')?{path:'~/',label:'',orphans:true}:v.endsWith('.engines')?{id:'moteur'+(L.length+1),name:'Moteur '+(L.length+1),profile:''}:v.endsWith('.variants')?{id:'v'+(L.length+1),name:'Variante '+(L.length+1),compose_service:''}:v==='services'?{id:'service'+(L.length+1),name:'Nouveau service',dir:'~/docker/'}:v==='tabs'?{id:'onglet'+(L.length+1),name:'Nouvel onglet',port:8080,path:'/'}:'/');
@@ -747,6 +766,15 @@ document.addEventListener('click',e=>{
   if(g('data-csave')!=null)return cfgPost(false);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='setpw')cfgPost(false)});
+// Paramètres → Services : glisser une case pour changer l'ordre (celui du bloc Services du tableau de bord)
+let svDrag=null;
+const svSide=(t,e)=>{const r=t.getBoundingClientRect();return e.clientX>r.left+r.width/2?'r':'l'};
+document.addEventListener('dragstart',e=>{const t=e.target.closest?.('#view-settings [data-sdrag]');if(!t)return;svDrag=+t.dataset.sdrag;t.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(svDrag))}catch{}});
+document.addEventListener('dragend',()=>{svDrag=null;document.querySelectorAll('#view-settings .svt').forEach(x=>x.classList.remove('dragging','over-l','over-r'))});
+document.addEventListener('dragover',e=>{const t=e.target.closest?.('#view-settings [data-sdrag]');if(!t||svDrag==null)return;e.preventDefault();e.dataTransfer.dropEffect='move';
+  document.querySelectorAll('#view-settings .svt').forEach(x=>{if(x!==t)x.classList.remove('over-l','over-r')});const sd=svSide(t,e);t.classList.toggle('over-l',sd==='l');t.classList.toggle('over-r',sd==='r')});
+document.addEventListener('drop',e=>{const t=e.target.closest?.('#view-settings [data-sdrag]');if(!t||svDrag==null)return;e.preventDefault();
+  const from=svDrag;let to=+t.dataset.sdrag+(svSide(t,e)==='r'?1:0);if(from<to)to--;svDrag=null;svMove(from,to)});
 function setTab(t){tab=t;try{localStorage.setItem('fabdash.tab',t)}catch{}
   $('#view-main').hidden=t!=='main';$('#view-logs').hidden=t!=='logs';
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==t);

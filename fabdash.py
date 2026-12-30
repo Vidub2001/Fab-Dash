@@ -84,6 +84,7 @@ DEFAULTS = {
         "config": "~/docker/llama-swap-config/config.yaml",
         "container": "llama-swap",
         "dir": "~/docker/llama-swap",   # dossier du docker-compose.yml (bouton Démarrer quand llama-swap est arrêté)
+        "order": 0,                     # place de la case llama-swap dans le bloc Services (0 = première)
     },
     "services": [],                     # services docker compose pilotables (onglet Paramètres)
     "disks": ["/"],
@@ -289,6 +290,8 @@ def validate_user_config(user):
     ls_ = cfg["llama_swap"]
     if not isinstance(ls_, dict) or not (ls_.get("url") == "" or _is_url(ls_.get("url"))):
         raise ConfigError(_("llama-swap : « url » doit commencer par http:// ou https://"))
+    if not isinstance(ls_.get("order", 0), int) or isinstance(ls_.get("order"), bool) or ls_.get("order", 0) < 0:
+        raise ConfigError(_("llama-swap : « order » doit être un entier positif ou nul (place de la case dans le bloc Services)"))
     for k in ("config", "container", "dir"):
         if not isinstance(ls_.get(k, ""), str):
             raise ConfigError(_("llama-swap : « {0} » doit être un texte", k))
@@ -1808,7 +1811,7 @@ def engine_row(s, state):
 # Les « lambda s=s » figent le service courant dans la fonction (sinon toutes verraient le dernier de la boucle).
 def snapshot():
     ls_info = cached("ls", 2, read_ls)
-    services = [ls_row(ls_info)] if LS_URL else []
+    services = []
     for s in SERVICES.values():
         state = cached("svc:" + s["id"], 3, lambda s=s: compose_state(s))
         if engines(s):
@@ -1829,6 +1832,8 @@ def snapshot():
                                            "draft": bool(v.get("draft")),
                                            "bench": Task.bench.get(s["id"] if k == 0 else f"{s['id']}:{v['id']}")}
                                           for k, v in enumerate(variants(s))]} if variants(s) else {})})
+    if LS_URL:  # case llama-swap à la place choisie dans les Paramètres (llama_swap.order)
+        services.insert(min(int(CFG["llama_swap"].get("order", 0) or 0), len(services)), ls_row(ls_info))
     disks = []
     for d in CFG["disks"]:
         path, label = (d["path"], d.get("label")) if isinstance(d, dict) else (d, None)

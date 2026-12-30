@@ -205,7 +205,7 @@ El botón **Ajustes** (arriba a la derecha) abre toda la configuración en formu
 - **General**: idioma, nombre mostrado, subtítulo, dirección de escucha, puerto, carpeta de datos (las tres últimas, marcadas ↻, solo se leen al arrancar).
 - **Discos mostrados**: puntos de montaje, en el orden que quieras.
 - **llama-swap y bench**: URL (vacía = desactivado), contenedor, carpeta compose, archivo `config.yaml`, patrones de modelos auxiliares, texto, longitud y número de pasadas del bench.
-- **Servicios**: un formulario por servicio (id, nombre, carpeta compose, puerto, URL de salud, nota, tiempo máximo de arranque, GPU). **+ Servicio** propone los **proyectos Docker Compose encontrados en la máquina** y aún no declarados. Bajo cada servicio: **+ Variante** o **+ Motor** (sección 3) y **Opciones avanzadas** (comandos de arranque y parada, procedimiento de actualización…).
+- **Servicios**: las casillas dispuestas como el bloque Servicios del panel (filas y columnas); arrastre una casilla con el ratón (o ← →) para cambiar su lugar, llama-swap incluido (`llama_swap.order`). **Editar** abre el formulario del servicio (id, nombre, carpeta compose, puerto, URL de salud, nota, tiempo máximo de arranque, GPU). **+ Servicio** propone los **proyectos Docker Compose encontrados en la máquina** y aún no declarados. Bajo cada servicio: **+ Variante** o **+ Motor** (sección 3) y **Opciones avanzadas** (comandos de arranque y parada, procedimiento de actualización…).
 - **Pestañas integradas**: nombre, puerto y ruta o URL, casilla Nueva pestaña.
 - **Pestaña Discos**: análisis nocturno, hora, umbral de alerta, carpetas detalladas, carpetas de modelos, archivos donde se citan los modelos, Docker ([6 bis](#6-bis-espacio-en-disco-pestaña-discos)).
 - **Editar el JSON** cambia al archivo en bruto; **Comprobar** valida sin guardar; **Guardar** escribe `config.json`, guarda la versión anterior en `config.json.bak-ui` y aplica los cambios al instante, sin reiniciar.
@@ -233,6 +233,7 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `llama_swap.url` | `http://127.0.0.1:8080` | dirección de llama-swap; vacía = desactivado |
 | `llama_swap.config` | `~/docker/llama-swap-config/config.yaml` | `config.yaml` leído para los detalles de los modelos |
 | `llama_swap.container` | `llama-swap` | contenedor cuyos registros se leen como alternativa |
+| `llama_swap.order` | `0` | posición de la casilla llama-swap en el bloque Servicios (0 = primera) |
 | `llama_swap.dir` | `~/docker/llama-swap` | carpeta compose, para reiniciar llama-swap |
 | `services` | `[]` | servicios Docker Compose (ver abajo) |
 | `disks` | `["/"]` | rutas, o `{"path", "label"}` |

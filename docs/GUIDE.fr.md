@@ -205,7 +205,7 @@ Le bouton **Paramètres** (en haut à droite) ouvre la configuration complète e
 - **Général** : langue, nom affiché, sous-titre, adresse d'écoute, port, dossier des données (les trois derniers, marqués ↻, ne sont lus qu'au démarrage).
 - **Disques affichés** : points de montage, dans l'ordre voulu.
 - **llama-swap et bench** : URL (vide = désactivé), conteneur, dossier compose, fichier `config.yaml`, motifs des modèles annexes, prompt, longueur et nombre d'essais du bench.
-- **Services** : un formulaire par service (identifiant, nom, dossier compose, port, URL de santé, note, délai de démarrage, GPU). **+ Service** propose les **projets Docker Compose trouvés sur la machine** et pas encore déclarés. Sous chaque service : **+ Variante** ou **+ Moteur** (section 3) et des **Options avancées** (commandes de démarrage et d'arrêt, procédure de mise à jour…).
+- **Services** : les cases disposées comme le bloc Services du tableau de bord (lignes et colonnes) ; glissez une case à la souris (ou ← →) pour changer sa place, llama-swap compris (`llama_swap.order`). **Modifier** ouvre le formulaire du service (identifiant, nom, dossier compose, port, URL de santé, note, délai de démarrage, GPU). **+ Service** propose les **projets Docker Compose trouvés sur la machine** et pas encore déclarés. Sous chaque service : **+ Variante** ou **+ Moteur** (section 3) et des **Options avancées** (commandes de démarrage et d'arrêt, procédure de mise à jour…).
 - **Onglets intégrés** : nom, port et chemin ou URL, case Nouvel onglet.
 - **Onglet Disques** : analyse nocturne, heure, seuil d'alerte, dossiers détaillés, dossiers de modèles, fichiers où les modèles sont cités, Docker ([6 bis](#6-bis-espace-disque-onglet-disques)).
 - **Éditer le JSON** bascule vers le fichier brut ; **Vérifier** contrôle sans enregistrer ; **Enregistrer** écrit `config.json`, garde la version précédente dans `config.json.bak-ui` et applique les changements aussitôt, sans redémarrage.
@@ -233,6 +233,7 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `llama_swap.url` | `http://127.0.0.1:8080` | adresse de llama-swap ; vide = désactivé |
 | `llama_swap.config` | `~/docker/llama-swap-config/config.yaml` | `config.yaml` lu pour le détail des modèles |
 | `llama_swap.container` | `llama-swap` | conteneur dont on lit les journaux en secours |
+| `llama_swap.order` | `0` | place de la case llama-swap dans le bloc Services (0 = première) |
 | `llama_swap.dir` | `~/docker/llama-swap` | dossier compose, pour relancer llama-swap |
 | `services` | `[]` | services Docker Compose (ci-dessous) |
 | `disks` | `["/"]` | chemins, ou `{"path", "label"}` |

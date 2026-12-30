@@ -3168,6 +3168,14 @@ def scan_docker():
     return res
 
 
+def _dsk_human(b):
+    """Taille lisible (unités binaires, comme la page)."""
+    for u in ("o", "Ko", "Mo", "Go", "To"):
+        if b < 1024 or u == "To":
+            return f"{b:.0f} {u}" if u in ("o", "Ko") else f"{b:.1f} {u}".replace(".", ",")
+        b /= 1024
+
+
 def _hist_add(h, key, ts, val):
     lst = h.setdefault(key, [])
     lst.append([ts, val])
@@ -3371,13 +3379,27 @@ def disks_view():
         drec = sum(r["unique"] for r in rm + dang)
         if any(r["state"] == "rollback" for r in imgs):
             notes.append(_("Gardée pour un retour arrière : l'image la plus récente d'un dépôt encore utilisé ; à supprimer à la main une fois la nouvelle version validée."))
-        if any(x["links"] == 0 for x in dk.get("volumes", [])):
-            notes.append(_("Volumes sans conteneur : non inclus dans les commandes (ils peuvent contenir des données) ; docker volume rm <nom> après vérification."))
+        # Volumes sans conteneur : les anonymes (nom de 64 caractères hexadécimaux, restes d'anciens conteneurs) sont
+        # proposés à la suppression par « docker volume prune » (qui, depuis Docker 23, ne touche qu'à eux) ; les volumes
+        # nommés sans conteneur peuvent contenir des données voulues : signalés, jamais dans les commandes.
+        dvols = dk.get("volumes", [])  # volumes Docker (ne pas confondre avec vols, les disques)
+        anon = [x for x in dvols if x["links"] == 0 and re.fullmatch(r"[0-9a-f]{64}", x["name"])]
+        named_free = [x for x in dvols if x["links"] == 0 and x not in anon]
+        if anon:
+            dcmds.insert(len(dcmds) - (1 if dk.get("cache") else 0), "docker volume prune -f")
+            drec += sum(x["size"] for x in anon)
+            notes.append(_("{0} volume(s) anonyme(s) sans conteneur ({1}) : restes d'anciens conteneurs. « docker volume prune -f » ne supprime que les volumes anonymes inutilisés (Docker 23 et plus ; avant, il supprime aussi les volumes nommés sans conteneur).",
+                           len(anon), _dsk_human(sum(x["size"] for x in anon))))
+        if named_free:
+            notes.append(_("Volumes nommés sans conteneur : non inclus dans les commandes (ils peuvent contenir des données) ; docker volume rm <nom> après vérification."))
         imgs.sort(key=lambda r: ({"unused": 0, "dangling": 1, "rollback": 2, "cited": 3, "used": 4}[r["state"]], -r["unique"]))
     return {"enabled": cfg["enabled"], "scanned": d.get("scanned"), "next": nxt, "running": Dsk.running, "alert_pct": cfg["alert"],
             "volumes": vols, "dirs": dirs[:12], "models": models, "model_cmds": mcmds, "model_recoverable": mrec,
             "model_dirs": bool(cfg["model_dirs"]),
-            "docker": {"images": imgs, "volumes": dk.get("volumes", []), "cache": dk.get("cache", 0), "root": dk.get("root", ""),
+            "docker": {"images": imgs, "volumes": [x for x in dk.get("volumes", []) if not re.fullmatch(r"[0-9a-f]{64}", x["name"]) or x["links"]],
+                       "anon_count": len([x for x in dk.get("volumes", []) if x["links"] == 0 and re.fullmatch(r"[0-9a-f]{64}", x["name"])]),
+                       "anon_size": sum(x["size"] for x in dk.get("volumes", []) if x["links"] == 0 and re.fullmatch(r"[0-9a-f]{64}", x["name"])),
+                       "cache": dk.get("cache", 0), "root": dk.get("root", ""),
                        "commands": dcmds, "recoverable": drec, "notes": notes} if dk else None,
             "docker_error": d.get("docker_error"), "errors": d.get("errors", []),
             "recoverable": mrec + drec + (dk.get("cache", 0) if dk else 0)}

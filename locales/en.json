@@ -1,5 +1,7 @@
 {
  "server": {
+ "{0} volume(s) anonyme(s) sans conteneur ({1}) : restes d'anciens conteneurs. « docker volume prune -f » ne supprime que les volumes anonymes inutilisés (Docker 23 et plus ; avant, il supprime aussi les volumes nommés sans conteneur).": "{0} anonymous volume(s) without a container ({1}): leftovers of old containers. “docker volume prune -f” only deletes unused anonymous volumes (Docker 23 and later; before, it also deletes named volumes without a container).",
+ "Volumes nommés sans conteneur : non inclus dans les commandes (ils peuvent contenir des données) ; docker volume rm <nom> après vérification.": "Named volumes without a container: not included in the commands (they may hold data); docker volume rm <name> after checking.",
  "Redémarrage refusé ({0})": "Restart refused ({0})",
  "aucun redémarrage nécessaire": "no restart needed",
  "redémarrage non autorisé pour ce compte (sudo) : lancez « sudo reboot »": "restart not allowed for this account (sudo): run “sudo reboot”",
@@ -226,6 +228,7 @@
   "Mises à jour : dépôt(s) revérifié(s) : ": "Updates: repositories checked again: "
  },
  "ui": {
+ "volume(s) anonyme(s)": "anonymous volume(s)",
  "Module chargé dans le noyau → pilote installé": "Module loaded in the kernel → installed driver",
  "Pilote NVIDIA": "NVIDIA driver",
  "à recharger": "to reload",

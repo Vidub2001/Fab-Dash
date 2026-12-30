@@ -1164,6 +1164,7 @@ function renderDisks(d){
     <div class="two"><div class="tw"><table class="dt"><thead><tr><th scope="col">Image</th><th scope="col">État</th><th scope="col" class="n">Taille propre</th><th scope="col">Créée</th></tr></thead><tbody>
     ${k.images.map(i=>{const st=IST[i.state]||[i.state,''];return `<tr><td class="f">${esc(i.repo==='<none>'?'<none> · '+i.id:i.ref)}</td><td class="s"><span class="${st[1]}">${esc(st[0])}</span>${i.containers?` <span class="dim">· ${i.containers}</span>`:''}</td><td class="n">${fmtB(i.unique)}</td><td class="s">${esc((i.created||'').slice(0,10))}</td></tr>`}).join('')}
     ${k.volumes.map(x=>`<tr><td class="f">volume ${esc(x.name)}</td><td class="s"><span class="${x.links?'okc':'warn'}">${x.links?'en service':'aucun conteneur'}</span></td><td class="n">${fmtB(x.size)}</td><td></td></tr>`).join('')}
+    ${k.anon_count?`<tr><td class="f">${k.anon_count} volume(s) anonyme(s)</td><td class="s"><span class="warn">aucun conteneur</span></td><td class="n">${fmtB(k.anon_size)}</td><td></td></tr>`:''}
     ${k.cache?`<tr><td class="f">cache de build</td><td class="s">cache</td><td class="n">${fmtB(k.cache)}</td><td></td></tr>`:''}
     </tbody></table></div>
     <div>${k.commands.length?`<pre>${esc(k.commands.join('\n'))}</pre><div style="margin-top:6px"><button class="btn" data-dcopy="docker">Copier les commandes</button></div>`:'<p class="un">Rien à nettoyer.</p>'}${k.notes.map(n=>`<div class="un">${esc(n)}</div>`).join('')}</div></div></div>`;

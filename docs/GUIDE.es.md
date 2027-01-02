@@ -158,7 +158,7 @@ Un análisis por noche (hora ajustable), o a petición con **Analizar ahora**. U
 - **Reparto** de cada volumen entre las subcarpetas de las «carpetas detalladas» (`~` por defecto), Docker y el resto; carpetas de modelos y Docker en color.
 - **Archivos de modelos** de las carpetas declaradas: tamaño, último acceso y estado. **Huérfano**: ningún archivo de configuración cita el archivo ni una de sus carpetas (el `config.yaml` de llama-swap y su carpeta, los archivos de configuración de las carpetas de los servicios y de los modelos, los archivos que añada). **Duplicado**: mismo contenido que otro archivo (mismo tamaño, mismo principio y mismo final); un enlace físico ya existente no cuenta. Desmarque «Señalar huérfanos» para una carpeta cuya aplicación gestiona sus propios modelos (ComfyUI, por ejemplo).
 - **Carpetas más grandes**, con su evolución en 7 días. Las carpetas ilegibles (permisos) se señalan y no se cuentan.
-- **Docker** (`docker system df -v`): imágenes sin contenedor, imágenes colgantes, volúmenes, caché de build. Se conserva una imagen citada en un archivo de configuración (tag fijado de un servicio parado), así como la más reciente de las demás imágenes de un repositorio aún en uso (vuelta atrás). Los volúmenes anónimos sin contenedor (restos de contenedores antiguos) se agrupan en una línea y se proponen a `docker volume prune -f`; los volúmenes con nombre sin contenedor se señalan pero nunca se incluyen en los comandos.
+- **Docker** (`docker system df -v`): imágenes sin contenedor, imágenes colgantes, volúmenes, caché de build. Se conserva una imagen citada por una línea `image:` activa de un compose en servicio (`docker-compose.yml` o `compose.yaml` de las carpetas de los servicios, de llama-swap y de las subcarpetas de `disk_scan.top_dirs`, sin comentarios ni compose de prueba o de copia de seguridad; tag fijado de un servicio parado), así como la más reciente de las demás imágenes de un repositorio aún en uso (vuelta atrás). Los volúmenes anónimos sin contenedor (restos de contenedores antiguos) se agrupan en una línea y se proponen a `docker volume prune -f`; los volúmenes con nombre sin contenedor se señalan pero nunca se incluyen en los comandos.
 - **Comandos para copiar**: `rm -i` para los huérfanos, `ln -f` para los duplicados del mismo disco, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash no borra nada por sí mismo.
 - Todo se ajusta en **Ajustes**, sección **Pestaña Discos** (claves `disk_scan.*`).
 
@@ -247,7 +247,7 @@ Para guardar se pide la contraseña `DASH_SETTINGS_PASSWORD` del archivo `.env` 
 | `disk_scan.alert` | `85` | umbral de alerta de un volumen, en % |
 | `disk_scan.top_dirs` | `["~"]` | carpetas cuyas subcarpetas se miden una a una |
 | `disk_scan.model_dirs` | `[]` | carpetas de modelos: `{"path", "label", "orphans"}` (`orphans`: señalar los archivos no citados en ninguna parte, `true` por defecto) |
-| `disk_scan.ref_files` | `[]` | archivos donde se citan los modelos, además de los encontrados automáticamente |
+| `disk_scan.ref_files` | `[]` | archivos donde se citan los modelos, además de los encontrados automáticamente; sus líneas `image:` activas también conservan imágenes Docker (p. ej. un compose de referencia que se quiere guardar) |
 | `disk_scan.min_mb` | `100` | tamaño mínimo de un archivo de modelo (MB) |
 | `disk_scan.docker` | `true` | analizar Docker |
 

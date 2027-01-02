@@ -3046,6 +3046,65 @@ def _dsk_refs():
     return "\n".join(out)
 
 
+COMPOSE_NAMES = ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml")
+IMAGE_LINE_RE = re.compile(r"""^\s*image:\s*["']?([^"'\s#]+)""")
+ENV_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?-([^}]*))?\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def _img_norm(ref):
+    """Référence d'image comparable à « dépôt:tag » de docker : sans digest, sans docker.io/ ni library/, tag latest par défaut."""
+    ref = ref.split("@", 1)[0]
+    for p in ("docker.io/", "index.docker.io/"):
+        if ref.startswith(p):
+            ref = ref[len(p):]
+    if ref.startswith("library/"):
+        ref = ref[len("library/"):]
+    if ":" not in ref.rsplit("/", 1)[-1]:
+        ref += ":latest"
+    return ref
+
+
+def _dsk_image_refs():
+    """Images citées par une ligne « image: » active (hors commentaire) d'un fichier compose en service :
+    docker-compose.yml (ou compose.yaml) des dossiers des services, de llama-swap et de chaque sous-dossier de
+    « disk_scan.top_dirs », plus tout fichier de « disk_scan.ref_files » (ex. un compose de référence à garder). Les autres
+    compose d'essai, de référence ou de sauvegarde (docker-compose.essai.yml, .bak…) et les commentaires ne comptent pas. ${VAR} est résolu par le .env
+    du dossier, sinon par sa valeur par défaut."""
+    dirs = {Path(s["dir"]).expanduser() for s in SERVICES.values() if s.get("dir")}
+    if CFG["llama_swap"].get("dir"):
+        dirs.add(Path(CFG["llama_swap"]["dir"]).expanduser())
+    for top in _dsk_cfg()["top_dirs"]:
+        try:
+            dirs |= {Path(e.path) for e in os.scandir(Path(top).expanduser()) if e.is_dir(follow_symlinks=False)}
+        except OSError:
+            pass
+    files = [d / n for d in dirs for n in COMPOSE_NAMES]
+    files += [Path(f).expanduser() for f in _dsk_cfg()["ref_files"]]  # tout fichier listé, quel que soit son nom
+    out = set()
+    for f in files:
+        try:
+            if not f.is_file() or f.stat().st_size > 1_000_000:
+                continue
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        env = {}
+        try:
+            for l in (f.parent / ".env").read_text(encoding="utf-8", errors="replace").splitlines():
+                if "=" in l and not l.lstrip().startswith("#"):
+                    k, v = l.split("=", 1)
+                    env[k.strip()] = v.strip().strip('"').strip("'")
+        except OSError:
+            pass
+        for l in lines:
+            m = IMAGE_LINE_RE.match(l)
+            if m:
+                ref = ENV_VAR_RE.sub(lambda g: env.get(g.group(1) or g.group(3)) or (g.group(2) or ""), m.group(1))
+                if ref and "$" not in ref:
+                    out.add(_img_norm(ref))
+    return out
+
+
 SPLIT_RE = re.compile(r"-\d{5}-of-\d{5}(?=\.[^.]+$)")
 
 
@@ -3349,11 +3408,11 @@ def disks_view():
             mcmds.append(f"ln -f -- {shlex.quote(m['dup_of'])} {q}" if m.get("same_fs") else
                          _("# {0} : copie de {1} sur un autre disque (lien physique impossible)", m["path"], m["dup_of"]))
     mrec = sum(m["size"] for m in models if m["state"] in ("orphan", "dup"))
-    # Docker : images sans conteneur. Gardées : celles citées dans un fichier de configuration (ex. tag figé d'un
+    # Docker : images sans conteneur. Gardées : celles citées par une ligne « image: » active d'un compose en service (ex. tag figé d'un
     # service arrêté) et, par dépôt encore utilisé, la plus récente des autres (retour arrière possible).
     imgs, dcmds, drec, notes = [], [], 0, []
     if dk:
-        refs = _dsk_refs()
+        irefs = _dsk_image_refs()
         used_repos = {i["repo"] for i in dk["images"] if i["containers"]}
         cand = {}
         for i in dk["images"]:
@@ -3363,7 +3422,7 @@ def disks_view():
                 row["state"] = "used"
             elif i["repo"] == "<none>":
                 row["state"] = "dangling"
-            elif ref in refs:
+            elif _img_norm(ref) in irefs:
                 row["state"] = "cited"
             else:
                 row["state"] = "unused"

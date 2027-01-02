@@ -158,7 +158,7 @@ Une analyse par nuit (heure réglable), ou à la demande avec **Analyser mainten
 - **Répartition** de chaque volume entre les sous-dossiers des « dossiers détaillés » (`~` par défaut), Docker et le reste ; dossiers de modèles et Docker en couleur.
 - **Fichiers de modèles** des dossiers déclarés : taille, dernier accès et état. **Orphelin** : aucun fichier de configuration ne cite le fichier, ni l'un de ses dossiers (le `config.yaml` de llama-swap et son dossier, les fichiers de configuration des dossiers des services et des modèles, les fichiers que vous ajoutez). **Doublon** : même contenu qu'un autre fichier (même taille, même début et même fin) ; un lien physique déjà en place n'est pas compté. Décochez « Signaler les orphelins » pour un dossier dont l'application gère elle-même les modèles (ComfyUI par exemple).
 - **Plus gros dossiers**, avec leur évolution sur 7 jours. Les dossiers illisibles (droits) sont signalés et non comptés.
-- **Docker** (`docker system df -v`) : images sans conteneur, images pendantes, volumes, cache de build. Une image citée dans un fichier de configuration (tag figé d'un service arrêté) est gardée, ainsi que la plus récente des autres images d'un dépôt encore utilisé (retour arrière). Les volumes anonymes sans conteneur (restes d'anciens conteneurs) sont regroupés sur une ligne et proposés à `docker volume prune -f` ; les volumes nommés sans conteneur sont signalés mais jamais inclus dans les commandes.
+- **Docker** (`docker system df -v`) : images sans conteneur, images pendantes, volumes, cache de build. Une image citée par une ligne `image:` active d'un compose en service (`docker-compose.yml` ou `compose.yaml` des dossiers des services, de llama-swap et des sous-dossiers de `disk_scan.top_dirs`, hors commentaires et hors compose d'essai ou de sauvegarde ; tag figé d'un service arrêté) est gardée, ainsi que la plus récente des autres images d'un dépôt encore utilisé (retour arrière). Les volumes anonymes sans conteneur (restes d'anciens conteneurs) sont regroupés sur une ligne et proposés à `docker volume prune -f` ; les volumes nommés sans conteneur sont signalés mais jamais inclus dans les commandes.
 - **Commandes à copier** : `rm -i` pour les orphelins, `ln -f` pour les doublons d'un même disque, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash ne supprime rien lui-même.
 - Tout se règle dans **Paramètres**, section **Onglet Disques** (clés `disk_scan.*`).
 
@@ -247,7 +247,7 @@ L'enregistrement demande le mot de passe `DASH_SETTINGS_PASSWORD` du fichier `.e
 | `disk_scan.alert` | `85` | seuil d'alerte d'un volume, en % |
 | `disk_scan.top_dirs` | `["~"]` | dossiers dont chaque sous-dossier est mesuré |
 | `disk_scan.model_dirs` | `[]` | dossiers de modèles : `{"path", "label", "orphans"}` (`orphans` : signaler les fichiers cités nulle part, `true` par défaut) |
-| `disk_scan.ref_files` | `[]` | fichiers où les modèles sont cités, en plus des fichiers trouvés automatiquement |
+| `disk_scan.ref_files` | `[]` | fichiers où les modèles sont cités, en plus des fichiers trouvés automatiquement ; leurs lignes `image:` actives gardent aussi des images Docker (ex. un compose de référence à conserver) |
 | `disk_scan.min_mb` | `100` | taille minimale d'un fichier de modèle (Mo) |
 | `disk_scan.docker` | `true` | analyser Docker |
 

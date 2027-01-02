@@ -158,7 +158,7 @@ One scan per night (the hour is a setting), or on demand with **Scan now**. A re
 - **Breakdown** of each volume between the subfolders of the “detailed folders” (`~` by default), Docker and the rest; model folders and Docker in colour.
 - **Model files** of the declared folders: size, last access and status. **Orphan**: no configuration file mentions the file or one of its folders (llama-swap's `config.yaml` and its folder, the configuration files in the service and model folders, the files you add). **Duplicate**: same content as another file (same size, same start and end); an existing hard link is not counted. Untick “Report orphans” for a folder whose application manages its own models (ComfyUI, for instance).
 - **Largest folders**, with their change over 7 days. Unreadable folders (permissions) are reported and not counted.
-- **Docker** (`docker system df -v`): images without a container, dangling images, volumes, build cache. An image named in a configuration file (pinned tag of a stopped service) is kept, as is the most recent of the other images of a repository still in use (rollback). Anonymous volumes without a container (leftovers of old containers) are grouped on one line and offered to `docker volume prune -f`; named volumes without a container are reported but never included in the commands.
+- **Docker** (`docker system df -v`): images without a container, dangling images, volumes, build cache. An image named by an active `image:` line of a compose file in use (`docker-compose.yml` or `compose.yaml` in the service folders, the llama-swap folder and the subfolders of `disk_scan.top_dirs`; comments and test or backup compose files do not count; pinned tag of a stopped service) is kept, as is the most recent of the other images of a repository still in use (rollback). Anonymous volumes without a container (leftovers of old containers) are grouped on one line and offered to `docker volume prune -f`; named volumes without a container are reported but never included in the commands.
 - **Commands to copy**: `rm -i` for orphans, `ln -f` for duplicates on the same disk, `docker image rm`, `docker image prune -f`, `docker builder prune -f --filter until=168h`. Fab-Dash deletes nothing itself.
 - Everything is set in **Settings**, **Disks tab** section (`disk_scan.*` keys).
 
@@ -247,7 +247,7 @@ Saving asks for the `DASH_SETTINGS_PASSWORD` password from the `.env` file (crea
 | `disk_scan.alert` | `85` | volume alert threshold, in % |
 | `disk_scan.top_dirs` | `["~"]` | folders whose subfolders are each measured |
 | `disk_scan.model_dirs` | `[]` | model folders: `{"path", "label", "orphans"}` (`orphans`: report files named nowhere, `true` by default) |
-| `disk_scan.ref_files` | `[]` | files where models are named, in addition to the files found automatically |
+| `disk_scan.ref_files` | `[]` | files where models are named, in addition to the files found automatically; their active `image:` lines also keep Docker images (e.g. a reference compose file you want to keep) |
 | `disk_scan.min_mb` | `100` | minimum model file size (MB) |
 | `disk_scan.docker` | `true` | scan Docker |
 
